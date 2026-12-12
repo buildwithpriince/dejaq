@@ -13,6 +13,9 @@ server-dist/
 # source papers (not ours to publish)
 raw-papers/
 
+# Embarko: live deploymentId our code is built on (written by npm run deploy)
+.embarko-base
+
 # archives of the build docs
 *.zip
 
