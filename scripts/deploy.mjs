@@ -8,7 +8,7 @@
 // into a tool call, which drops package-lock.json (too big to retype safely).
 // This sends the real files, lockfile included.
 //
-// The Embarko key is read ONLY from the EMBARKO_KEY environment variable. It is
+// The Embarko key is read ONLY from the DEPLOY_TOKEN environment variable. It is
 // never printed, logged or written to disk; any server reply that echoes it is
 // redacted before printing.
 //
@@ -233,7 +233,7 @@ async function upload({ root, gz, key, note, version }) {
     if (json?.error) lines.push(`error: ${redact(json.error)}`);
     if (json?.next) lines.push(`next: ${redact(json.next)}`);
     if (!json) lines.push(redact(text.slice(0, 500)));
-    if (res.status === 401) lines.push("Check that EMBARKO_KEY is a valid Embarko key with access to this app.");
+    if (res.status === 401) lines.push("Check that DEPLOY_TOKEN is a valid Embarko key with access to this app.");
     throw new Error(lines.join("\n  "));
   }
   for (const w of json?.warnings ?? []) console.warn(`warning: ${w.code}: ${redact(w.detail ?? "")}`);
@@ -321,7 +321,7 @@ const HELP = `usage: npm run deploy -- [--dry-run] [--note "why"] [--allow-dirty
   --note TEXT    one sentence on what this deploy changes (shown in Embarko's history)
   --allow-dirty  deploy even with uncommitted changes (default: refuse)
 
-The Embarko key is read from the EMBARKO_KEY environment variable only.`;
+The Embarko key is read from the DEPLOY_TOKEN environment variable only.`;
 
 async function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -332,12 +332,12 @@ async function main() {
   }
 
   // Check the key before doing any work, so a real deploy fails fast and clearly.
-  const key = (process.env.EMBARKO_KEY ?? "").trim();
+  const key = (process.env.DEPLOY_TOKEN ?? "").trim();
   if (!args.dryRun && !key) {
     throw new Error(
-      "EMBARKO_KEY is not set.\n" +
+      "DEPLOY_TOKEN is not set.\n" +
         "  Create an Embarko key at https://embarko.ai/app/settings/developer, then in PowerShell:\n" +
-        "    $env:EMBARKO_KEY = '<your key>'; npm run deploy\n" +
+        "    $env:DEPLOY_TOKEN = '<your key>'; npm run deploy\n" +
         "  (Set it in your shell only. Never put it in a file in this repo.)",
     );
   }

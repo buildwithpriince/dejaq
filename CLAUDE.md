@@ -76,7 +76,7 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
 - **Deploys go through `npm run deploy` only** (`scripts/deploy.mjs`): it uploads
   the repo as a .tar.gz straight from disk, `package-lock.json` included, and
   waits until live or failed. Run `npm run deploy -- --dry-run` first and read
-  the file list. The Embarko key comes only from the `EMBARKO_KEY` environment
+  the file list. The Embarko key comes only from the `DEPLOY_TOKEN` environment
   variable (set it in the shell, never in a file). Never deploy by retyping
   files into the Embarko connector: it drops the lockfile, and one wrong
   character breaks the build. The connector is fine for reading status, logs,
