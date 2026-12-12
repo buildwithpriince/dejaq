@@ -1,0 +1,40 @@
+/* déjà q design tokens. Source: CLAUDE.md "Design rules" + docs/design mockups. */
+
+:root {
+  /* colour */
+  --paper: #ece9e1;
+  --paper-dot: #d6d2c6;
+  --ink: #121212;
+  --ink-soft: #3a3a3a; /* secondary text on paper (mockups); 10.6:1 on paper */
+  --ink-muted: #4a4a4a; /* meta text on white slips; 8.9:1 on white */
+  --stamp-red: #e2412f;
+  --violet: #4b3fd6;
+  --lime: #c8f04b;
+  --receipt: #f6f4ee;
+  --passport-navy: #1d2b4f;
+  --passport-gold: #d8b86a;
+  --green-stamp: #1f7a4d;
+  --white: #ffffff;
+
+  /* type: self-hosted via @fontsource (see src/main.tsx) */
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-passport: "Cormorant SC", Georgia, serif; /* passport screens only; loaded in Phase 6 */
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-black: 800;
+
+  /* paper background: dot grid from the mockups */
+  --paper-dots: radial-gradient(var(--paper-dot) 0.8px, transparent 0.8px);
+  --paper-dots-size: 6px 6px;
+
+  /* die-cut sticker: white outline + soft shadow */
+  --sticker-outline: 3px solid var(--white);
+  --sticker-shadow: 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
+
+  /* layout */
+  --page-max: 560px;
+  --gutter: 20px;
+  --touch-min: 44px;
+}

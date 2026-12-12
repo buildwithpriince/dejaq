@@ -30,7 +30,7 @@ So: a single Node app where Express serves both `/api/*` and the built Vite SPA.
 
 - Frontend: React 18 + TypeScript + Vite, React Router, plain CSS modules +
   CSS variables (no Tailwind, so the stamped look stays hand-made).
-- Backend: Node 20+, Express, TypeScript (compiled with `tsc` to `server-dist/`).
+- Backend: Node 22.12+ (better-sqlite3 13 and vitest 5 need it), Express, TypeScript (compiled with `tsc` to `server-dist/`).
 - Shared code: `shared/` holds code used by both sides (radar.ts, time.ts, types).
   The server compiles it with `tsconfig.server.json` (includes `server/` and
   `shared/`, outDir `server-dist`); the frontend imports it via the Vite alias

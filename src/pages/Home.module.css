@@ -1,0 +1,21 @@
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 18px 14px 0;
+}
+
+/* Mockup (B2-Sticker-Home): 112px / 96px, weight 800, -7px tracking at 390px wide.
+   Scales with the viewport so it stays big at 360px and grows on desktop. */
+.wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-black);
+  font-size: clamp(88px, 28.7vw, 160px);
+  line-height: 0.857;
+  letter-spacing: -0.0625em;
+  color: var(--ink);
+}
+
+.q {
+  color: var(--stamp-red);
+}
