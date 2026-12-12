@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules/
+dist/
+server-dist/
+
+# secrets
+.env*
+!.env.example
+
+# runtime data (never next to the code in production)
+.data/
+
+# source papers (not ours to publish)
+raw-papers/
+
+# archives of the build docs
+*.zip
+
+# test / tooling output
+coverage/
+*.log
+.DS_Store
+Thumbs.db

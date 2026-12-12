@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>déjà q — Squad terminal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#121212}a:hover{color:#E2412F}
+.mono{font-family:'Space Mono',monospace}
+.ink{filter:url(#ink);mix-blend-mode:multiply}
+.flap{position:relative;width:38px;height:56px;border-radius:6px;background:linear-gradient(#232323 50%,#181818 50%);color:#F5F2E8;font-family:'Space Mono',monospace;font-weight:700;font-size:34px;line-height:56px;text-align:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.6),0 2px 0 #000}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:#0A0A0A}
+.colon{width:10px;text-align:center;font-family:'Space Mono',monospace;font-weight:700;font-size:26px;color:#5C5C5C}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) 40px 118px;align-items:center;height:30px;border-top:1px solid #222;font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.6px;color:#F5F2E8}
+.notch{position:absolute;width:20px;height:20px;border-radius:50%;background:#ECE9E1}
+</style>
+</helmet>
+<svg aria-hidden="true" width="0" height="0" style="position: absolute"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="17" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.55" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feDisplacementMap in="s" in2="n" scale="2"/></filter></svg>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background-color: #ECE9E1; background-image: radial-gradient(#D6D2C6 0.8px, transparent 0.8px); background-size: 6px 6px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: #121212">
+
+  <div style="padding: 16px 20px 0; display: flex; justify-content: space-between; align-items: center; height: 44px">
+    <span style="font-size: 26px; line-height: 26px; font-weight: 800; letter-spacing: -1.4px">déjà<span style="color: #E2412F"> q</span></span>
+    <a href="#invite" style="display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 2px solid #121212; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>invite
+    </a>
+  </div>
+
+  <div style="padding: 0 20px; margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end">
+    <div>
+      <div class="mono" style="font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #3A3A3A">TERMINAL BKB-7Q · SQUAD ONLY</div>
+      <h1 style="margin: 2px 0 0; font-size: 36px; line-height: 38px; font-weight: 800; letter-spacing: -1.8px">the backbenchers<span style="color: #E2412F">.</span></h1>
+    </div>
+  </div>
+
+  <div style="margin: 16px 20px 0; background: #111111; border-radius: 18px; padding: 16px 16px 12px; box-shadow: 0 18px 30px rgba(18,18,18,0.22)">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span class="mono" style="font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #C8F04B">● LOCKED IN TOGETHER TODAY</span>
+      <span class="mono" style="font-size: 10px; color: #8A8A8A">LIVE</span>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 12px">
+      <span class="flap">{{h1}}</span><span class="flap">{{h2}}</span><span class="colon">:</span>
+      <span class="flap">{{m1}}</span><span class="flap">{{m2}}</span><span class="colon">:</span>
+      <span class="flap" style="color: #C8F04B">{{s1}}</span><span class="flap" style="color: #C8F04B">{{s2}}</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 40px 118px; margin-top: 16px; padding-bottom: 6px; font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1.2px; color: #8A8A8A">
+      <span>ALIAS</span><span>SUBJ</span><span style="text-align: right">STATUS</span>
+    </div>
+    <div class="brow"><span>LOWKEY_TOPPER</span><span>DS</span><span style="text-align: right; color: #C8F04B">IN FLIGHT 1:12</span></div>
+    <div class="brow"><span>NIGHT_OWL_07</span><span>OOPJ</span><span style="text-align: right; color: #C8F04B">IN FLIGHT 0:48</span></div>
+    <div class="brow"><span style="color: #FFFFFF">CHAI_AND_CODE ◂</span><span>AM3</span><span style="text-align: right; color: #FFC94D">BOARDING</span></div>
+    <div class="brow"><span>BACKBENCH_CEO</span><span>—</span><span style="text-align: right; color: #FF7A66">DELAYED · BREAK</span></div>
+    <div class="brow"><span style="color: #8A8A8A">SYLLABUS_SPEED</span><span style="color: #8A8A8A">—</span><span style="text-align: right; color: #8A8A8A">LANDED</span></div>
+  </div>
+
+  <div style="padding: 0 20px; margin-top: 20px; display: flex; justify-content: space-between; align-items: baseline">
+    <span style="font-size: 18px; font-weight: 800; letter-spacing: -0.4px">top flyers · aura</span>
+    <span role="tablist" style="display: inline-flex; background: #DCD7CB; border-radius: 999px; padding: 3px">
+      <button role="tab" aria-selected="true" style="all: unset; cursor: pointer; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #121212; color: #ECE9E1">all-time</button>
+      <button role="tab" aria-selected="false" style="all: unset; cursor: pointer; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: #121212">this week</button>
+    </span>
+  </div>
+
+  <div style="position: relative; margin: 10px 20px 0; height: 118px; display: flex; background: #C8F04B; border-radius: 14px; overflow: hidden">
+    <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between">
+      <div class="mono" style="display: flex; gap: 8px; font-size: 9.5px; font-weight: 700"><span>COOKED</span><span>→</span><span>NOT COOKED</span></div>
+      <div style="font-size: 26px; line-height: 26px; font-weight: 800; letter-spacing: -1px">lowkey_topper</div>
+      <div class="mono" style="display: flex; gap: 14px; font-size: 9.5px"><span>SEAT <b>1A</b></span><span>TIER <b>AURA GOD</b></span><span>AURA <b>12,410</b></span></div>
+    </div>
+    <div aria-hidden="true" style="width: 0; border-left: 2px dashed rgba(18,18,18,0.4); margin: 10px 0"></div>
+    <div style="width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+      <span style="font-size: 44px; line-height: 40px; font-weight: 800; letter-spacing: -2px">01</span>
+      <span aria-hidden="true" style="width: 56px; height: 18px; background: repeating-linear-gradient(90deg, #121212 0 2px, transparent 2px 4px, #121212 4px 5px, transparent 5px 7px)"></span>
+    </div>
+    <span aria-hidden="true" class="notch" style="right: 74px; top: -10px"></span>
+    <span aria-hidden="true" class="notch" style="right: 74px; bottom: -10px"></span>
+    <span class="ink" style="position: absolute; left: 150px; top: 12px; border: 2.5px solid #E2412F; color: #E2412F; padding: 2px 7px; border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; transform: rotate(-9deg)">FIRST CLASS</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 20px 0">
+    <div style="position: relative; background: #121212; color: #ECE9E1; border-radius: 12px; padding: 10px 12px; height: 74px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+      <div class="mono" style="display: flex; justify-content: space-between; font-size: 9px; color: #BDB8AD"><span>SEAT 2B</span><span>02</span></div>
+      <div style="font-size: 16px; font-weight: 800; letter-spacing: -0.4px">night_owl_07</div>
+      <div class="mono" style="font-size: 9px; color: #C8F04B">AURA 9,840 · FINAL BOSS</div>
+    </div>
+    <div style="position: relative; background: #E2412F; color: #FFFFFF; border-radius: 12px; padding: 10px 12px; height: 74px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+      <div class="mono" style="display: flex; justify-content: space-between; font-size: 9px"><span>SEAT 3C</span><span>03</span></div>
+      <div style="font-size: 16px; font-weight: 800; letter-spacing: -0.4px">chai_and_code <span class="mono" style="font-size: 9px; font-weight: 400">(you)</span></div>
+      <div class="mono" style="font-size: 9px">AURA 4,525 · FINAL BOSS</div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 16px">
+    <a href="#lockin" style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 24px; background: #121212; color: #ECE9E1; border-radius: 999px; font-size: 17px; font-weight: 700; text-decoration: none">board the session
+      <span style="width: 42px; height: 42px; border-radius: 50%; background: #C8F04B; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { t: 3 * 3600 + 42 * 60 + 18 }; }
+  componentDidMount() { this.iv = setInterval(() => this.setState({ t: this.state.t + 1 }), 1000); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const t = this.state.t;
+    const p = (n) => String(n).padStart(2, '0');
+    const h = p(Math.floor(t / 3600) % 100), m = p(Math.floor(t / 60) % 60), s = p(t % 60);
+    return { h1: h[0], h2: h[1], m1: m[0], m2: m[1], s1: s[0], s2: s[1] };
+  }
+}
+</script>
+</body>
+</html>

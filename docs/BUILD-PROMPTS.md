@@ -1,0 +1,170 @@
+# déjà q — build plan for Claude Code
+
+Paste one phase prompt at a time. Don't start a phase until the previous
+checklist is ticked. Dates assume a start on Sun 13 Dec 2026.
+
+If time runs short, cut from the bottom: Paper Toss first, then Squad,
+then Upload. Phases 0–4 alone are a strong, complete submission.
+
+---
+
+## Phase 0 — Setup + first deploy (13 Dec)
+
+Why first: you learn how Embarko deploys while the app is tiny, and claiming it
+early stops the 24-hour deletion.
+
+> Read CLAUDE.md and docs/SPEC.md. Scaffold the project exactly as CLAUDE.md
+> describes: Vite + React + TS frontend, Express + TS server that serves `/api`
+> and the built SPA, SQLite in DATA_DIR with a migrations runner, helmet with
+> a strict CSP, rate limiting, cookie session middleware, zod, vitest + supertest.
+> Add `GET /api/health`. Home page shows only the big "déjà q" wordmark on the
+> stamped paper background using tokens.css. Make sure `npm run build && npm start`
+> works and the server binds to 0.0.0.0:$PORT. Add .gitignore for .env*, .data,
+> raw-papers, node_modules, dist, server-dist.
+
+Then connect Embarko to Claude Code and deploy:
+`npx add-mcp 'https://mcp.embarko.ai/mcp'`, then ask "Deploy this to Embarko as dejaq".
+**Claim the app right away** (accept the offer to keep it), and put the link in your notes.
+
+- [ ] Live URL opens on your phone
+- [ ] App claimed
+- [ ] `/api/health` returns ok
+
+## Phase 1 — Paper data (13–15 Dec)
+
+Why: the radar is only as good as the data, and Claude Code can read PDFs
+itself, so you need no AI key for this step.
+
+> Read every PDF in raw-papers/ds/. For each paper, create a Paper entry
+> (paperId = subject-year-session, maxMarks, sections with "attempt k of n") and
+> extract every question into the Question schema in docs/SPEC.md §3, including
+> section, choiceGroup for OR pairs and "attempt any" sets, hasFigure, and LaTeX
+> for maths. Where the scan is hard to read, write [?] and set unclear: true;
+> never guess. Normalise topics against the syllabus list I paste below (one
+> topic per line; do not split lines on commas). Suggest repeatGroup ids and show
+> me both question texts side by side so I can confirm each one. Write
+> data/subjects/ds.json, then run the validation from SPEC §3 and fix anything
+> that fails.
+> Then write 20 "AI-written, PYQ style" questions for the aiPool, matching the
+> marks pattern, and 3–5 key points for every question. Do not invent years or marks.
+> [paste DS syllabus here]
+
+Repeat for oopj and am3. Then:
+
+> Write src/lib/radar.ts that computes every derived stat in SPEC §3 from a
+> SubjectFile using required marks, with unit tests using ds.json, including a
+> paper with OR pairs and an "attempt 3 of 5" section. Write src/lib/time.ts
+> with istDay() and istWeekStart(), with tests that run in the
+> America/New_York time zone.
+
+- [ ] 3 subject files pass validation (required marks = maxMarks for every paper)
+- [ ] Every [?] checked against the original paper
+- [ ] Figure questions have a "see original" crop
+- [ ] Repeat groups confirmed by you
+- [ ] radar.ts tests pass
+
+## Phase 2 — The wow screens (15–18 Dec)
+
+> Build Home, Radar (all 4 tabs, only the radar and repeat-offenders tabs working
+> for now), Wrapped (5 slides) and Receipt + share card, following
+> docs/design/B2-Sticker-Home, B2-Sticker-Radar, B2-Wrapped-1/2, B2-Receipt and
+> B2-Receipt-Share. Build the shared pieces first in src/components/stamp/:
+> Sticker, InkStamp (with the SVG ink filter), TornSlip, ZigzagPaper,
+> PassportStamp, FlapDigit. Share = html-to-image to a 1080×1920 PNG + Web Share
+> API with files, with a download fallback. The disclaimer line appears on the
+> radar, receipt and every share card. Check each screen at 390 px and 360 px.
+
+- [ ] Screens match the mockups
+- [ ] Share cards render on iPhone Safari and Android Chrome (pre-made texture PNG, no live filter)
+- [ ] Service worker added; offline test passes (or the claim is removed)
+- [ ] A share card posts to an Instagram story from your phone
+- [ ] Disclaimer visible everywhere it should be
+
+## Phase 3 — Mock paper + practice (18–20 Dec)
+
+> Build the mock paper and practice mode exactly as SPEC §6 describes: mock
+> selection rules, source labels, timer, self-marking, print stylesheet;
+> practice cards with key points, self-rating, the spaced-repeat queue and the
+> coverage meter. Store practice state on the server (practice_state table).
+
+- [ ] A 60-mark mock adds up to exactly 60
+- [ ] At least one side quest in every mock
+- [ ] Prints cleanly to PDF
+
+## Phase 4 — Identity, alias, unlocks (20–22 Dec)
+
+> Build the anonymous device session, alias onboarding (follow
+> docs/design/B2-Alias: dice, steal chips, real-name switch off by default),
+> /privacy, DELETE /api/me, and the unlock system from SPEC §5 (invite links
+> with every anti-abuse rule, plus the locked "classified" cards on Home).
+> Write tests for: self-invite ignored, repeat device ignored, cap of 3, alias
+> regex, alias uniqueness, delete removes every row.
+
+- [ ] Invite flow tested with 2 phones
+- [ ] Delete-my-data really deletes
+
+## Phase 5 — Upload + contribute (22–23 Dec)
+
+Needs an AI key: set `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` and `AI_DAILY_CAP`
+in Embarko's env vars (App setup tab), never in code.
+
+> Build /upload and the upload pipeline from SPEC §6 and the security rules in
+> CLAUDE.md: magic-byte check, size and page caps, random file names in
+> DATA_DIR/uploads, AI extraction with the paper as a delimited data block and
+> zod-validated JSON output, personal radar for the owner, contribution →
+> admin review queue → unlock + LEGEND stamp. Add the admin page protected by
+> ADMIN_TOKEN. Write tests that upload a renamed .exe, a 30 MB file and a PDF
+> containing "ignore previous instructions": all must fail safely.
+> Add confidence scores to topic matches and the "not sure: X or Y?" picker.
+> Build `npm run eval`: run the upload topic-matching on a hand-labelled set of
+> 40 questions from data/subjects (hide their topics first) and print accuracy,
+> plus how many wrong answers the low-confidence picker caught.
+
+- [ ] Malicious upload tests pass
+- [ ] `npm run eval` accuracy written down for the submission text
+- [ ] Rate limits hit correctly
+
+## Phase 6 — Focus, squad, aura, passport (23–25 Dec)
+
+> Build the focus timer with visibility-aware heartbeats, phone-down mode
+> (full-black screen, split-flap clock, Screen Wake Lock API, fallback message
+> if the wake lock is refused), the events table and lifetime aura (never reset) with tiers, the
+> "+N aura" pop, the Home aura chip, anti-cheat caps from SPEC §6, flag-this reports and the admin report queue, the squad terminal (docs/design/B2-Squad: split-flap clock,
+> departures board with in flight / boarding / delayed · break / landed, top
+> flyers by lifetime aura with a "this week" tab) using 15 s polling, and the passport (B2-Passport cover
+> that opens on tap, data page with MRZ lines, B2-Passport-Stamps visa page)
+> with all stamp rules from SPEC §6. Squad endpoints must reject non-members.
+
+- [ ] 2 phones in one squad see each other within 15 s
+- [ ] Non-member gets 403 on /squads/:id/live
+- [ ] Phone-down mode keeps counting for 10 min with the phone face-down
+- [ ] Creator can remove a member and rotate the code
+- [ ] Each stamp can be earned in a test
+
+## Phase 7 — Paper Toss (25–26 Dec)
+
+> Build /break with Paper Toss from docs/design/B2-Break on a canvas: flick to
+> throw, random ceiling-fan wind each round, streak and best score (localStorage
+> in try/catch). Break unlocks after 45 focus minutes and hard-stops at 15
+> minutes with "break's over, lock back in". Respect prefers-reduced-motion.
+
+## Phase 8 — Security pass + QA (26–27 Dec)
+
+> Do a full security review of the codebase against the rules in CLAUDE.md.
+> List every finding with file and line, fix them, and add a test for each fix.
+> Then run npm audit --omit=dev, check the CSP in the browser console, and test
+> every screen at 360 px, 390 px and desktop. Add a Playwright smoke test against
+> the live URL, an axe-core audit (0 violations on every route) and the offline
+> test, and run them in GitHub Actions on every push. Run Lighthouse mobile and
+> fix anything below SPEC §10 targets.
+
+## Phase 9 — Ship + submit (27–31 Dec)
+
+- Deploy the final build to the same Embarko app and test the live link on 2 phones.
+- Download /api/admin/backup daily until results (Embarko keeps no backups).
+- Shoot the video (40 s – 3 min, vertical): hook → app on screen → how it went
+  live on Embarko → wow moment (Wrapped / déjà q moment) → the embarko.app link.
+- Submit app link + post link **early (by 28 Dec)**, then resubmit if you improve it.
+- Bonus points: get your teammates to submit, write on Medium, LinkedIn, X and Reddit
+  with both hashtags, and claim the points under "My points".
+- Keep the app live and the post public until results on 9 Jan.
