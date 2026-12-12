@@ -86,6 +86,52 @@ Repeat for oopj and am3. Then:
 - [ ] A share card posts to an Instagram story from your phone
 - [ ] Disclaimer visible everywhere it should be
 
+**Ships with the Phase 2 deploy** (one deploy for the phase: `npm run deploy -- --dry-run`,
+then `npm run deploy`; see "Embarko platform notes" in CLAUDE.md):
+
+- [ ] `app.set("trust proxy", 2)` in server/app.ts (Embarko has two proxies; 1 gives
+      the edge's IP). Update its comment, and add a supertest case where two
+      X-Forwarded-For hops resolve to the first (client) address.
+- [ ] After the deploy, on the phone's network (laptop on the phone's hotspot):
+      `npm run check:ip` shows (a) `req.ip` equals the phone's public IP: PASS
+- [ ] Spoofing test: (b) a fake `X-Forwarded-For` sent with curl does NOT change
+      `req.ip`: PASS (same `npm run check:ip` run; it compares the rate limiter's
+      `pk` key with and without `X-Forwarded-For: 203.0.113.9`)
+- [ ] CSP meta tag (plan below) in the built index.html; zero CSP violations on
+      every route; Embarko badge still shows; share card still renders
+- [ ] Badge hash check: `node scripts/badge-hashes.mjs` after the deploy prints
+      the same three hashes as the meta tag
+
+**CSP plan (tested 13 Dec 2026 on a scratch page in Chromium: zero violations,
+badge renders; with wrong hashes the badge is blocked, so the test is real).**
+Embarko replaces our CSP header, but a `<meta http-equiv>` CSP is still enforced
+*in addition to* its header, so the stricter of the two wins. The badge needs
+exactly three things our strict policy blocks: its inline `<script>`, the inline
+`<style>` it writes into its shadow root, and one `style` attribute it sets with
+`setAttribute` (its `.style.setProperty` calls are CSSOM and allowed). It loads
+nothing from other origins. Allow those three by hash and nothing else:
+
+```html
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D597iuj10czYy2i7EZuqQ8Y6TvK88+XjQPxxjWmeNaI='; style-src 'self' 'sha256-k4jpl6LuXKff69AEuVIh9VPw2gJLacufeZA/K1nJbSw=' 'unsafe-hashes' 'sha256-tI3c3coSv3XqVvLuiCYKCKoxrE9VFhqhFaldpL0OgiE='; style-src-attr 'unsafe-hashes' 'sha256-tI3c3coSv3XqVvLuiCYKCKoxrE9VFhqhFaldpL0OgiE='; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+```
+
+- Hashes: script = the badge `<script>` body; style = the CSS string it puts in
+  `<style>`; attribute = its `HOST_STYLE` string (the one `'unsafe-hashes'` entry is
+  repeated in `style-src` for browsers without `style-src-attr`). Same values on
+  every route and every request on 13 Dec.
+- Inject it with a small Vite plugin (`transformIndexHtml`, `apply: "build"`,
+  `injectTo: "head-prepend"`) so it is the first thing in `<head>`, before any
+  script, and so `npm run dev` (whose HMR uses inline scripts) is untouched.
+- Keep the helmet header too (it protects local runs and any host that doesn't
+  rewrite it). `frame-ancestors` can't go in a meta tag; X-Frame-Options DENY
+  already covers framing and reaches the browser.
+- React `style={{}}` is CSSOM and allowed. Never add `style="..."` attributes to
+  index.html or rely on inline `<style>`/`<script>` of our own.
+- Risk: if Embarko changes its badge (or the plan text inside it, e.g. after an
+  upgrade), the hashes stop matching and the **badge disappears**; our app keeps
+  working. That's why the badge hash check runs after every deploy. To re-hash
+  the live badge: `node scripts/badge-hashes.mjs`
+
 ## Phase 3 — Mock paper + practice (18–20 Dec)
 
 > Build the mock paper and practice mode exactly as SPEC §6 describes: mock
