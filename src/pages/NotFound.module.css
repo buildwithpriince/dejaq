@@ -1,0 +1,44 @@
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 48px var(--gutter);
+}
+
+.code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+}
+
+.title {
+  margin: 6px 0 24px;
+  font-size: 44px;
+  line-height: 1;
+  font-weight: var(--weight-black);
+  letter-spacing: -2px;
+}
+
+.accent {
+  color: var(--stamp-red);
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.home:hover {
+  color: var(--paper);
+  background: var(--stamp-red);
+}

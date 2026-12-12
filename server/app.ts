@@ -42,6 +42,8 @@ export function createApp({ db, spaDir = SPA_DIR }: AppDeps) {
           formAction: ["'self'"],
         },
       },
+      // Matches frame-ancestors 'none' for older browsers.
+      xFrameOptions: { action: "deny" },
     }),
   );
 

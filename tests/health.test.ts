@@ -25,6 +25,7 @@ describe("GET /api/health", () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).not.toMatch(/googleapis|gstatic|unsafe-inline|unsafe-eval/);
     expect(res.headers["x-powered-by"]).toBeUndefined();
+    expect(res.headers["x-frame-options"]).toBe("DENY");
   });
 
   it("returns 503 when the database is down", async () => {
