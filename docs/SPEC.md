@@ -326,7 +326,7 @@ CREATE TABLE devices (
   alias_key TEXT UNIQUE,            -- lower(alias): case-insensitive uniqueness, portable SQL
   uses_real_name INTEGER NOT NULL DEFAULT 0,
   invite_code TEXT NOT NULL UNIQUE,
-  invited_by TEXT REFERENCES devices(id),
+  invited_by TEXT REFERENCES devices(id) ON DELETE SET NULL,
   created_at INTEGER NOT NULL
 );
 CREATE TABLE unlocks (

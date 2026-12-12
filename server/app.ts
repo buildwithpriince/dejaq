@@ -1,0 +1,102 @@
+import { existsSync } from "node:fs";
+import { extname, join } from "node:path";
+import cookieParser from "cookie-parser";
+import express, { type ErrorRequestHandler } from "express";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
+import type { DB } from "./lib/db/index.js";
+import type { Env } from "./lib/env.js";
+import { SPA_DIR } from "./lib/paths.js";
+import { sessionMiddleware } from "./lib/session.js";
+import { healthRouter } from "./routes/health.js";
+
+export type AppDeps = {
+  db: DB;
+  env: Env;
+  /** Folder with the built SPA. Defaults to dist/ at the project root. */
+  spaDir?: string;
+};
+
+// env is part of the contract now (Phase 4 needs it for sessionCookieOptions).
+export function createApp({ db, spaDir = SPA_DIR }: AppDeps) {
+  const app = express();
+
+  app.disable("x-powered-by");
+  // Embarko sits behind one reverse proxy; this makes req.ip the client address.
+  app.set("trust proxy", 1);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'self'"],
+          imgSrc: ["'self'", "data:", "blob:"],
+          fontSrc: ["'self'", "data:"],
+          styleSrc: ["'self'"],
+          connectSrc: ["'self'"],
+          frameAncestors: ["'none'"],
+          objectSrc: ["'none'"],
+          // Not covered by default-src, so set them explicitly.
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+        },
+      },
+    }),
+  );
+
+  // Global limit: 300 requests / 15 min per IP, on the API only (static files
+  // are cheap and one page load fetches several of them).
+  const globalLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({ error: "too many requests, slow down" });
+    },
+  });
+
+  const api = express.Router();
+  api.use(globalLimit);
+  api.use(express.json({ limit: "100kb" }));
+  api.use(cookieParser());
+  api.use(sessionMiddleware(db));
+  api.use(healthRouter(db));
+  api.use((_req, res) => {
+    res.status(404).json({ error: "not found" });
+  });
+  app.use("/api", api);
+
+  // Built SPA: hashed assets are immutable; index.html must always revalidate.
+  app.use(
+    "/assets",
+    express.static(join(spaDir, "assets"), { immutable: true, maxAge: "1y", index: false }),
+  );
+  app.use(express.static(spaDir, { index: false, maxAge: "1h" }));
+
+  // Client-side routes fall back to index.html. Paths with a file extension
+  // that didn't match a real file are a plain 404, not the HTML shell.
+  const indexHtml = join(spaDir, "index.html");
+  app.get("/{*path}", (req, res) => {
+    if (extname(req.path) || !existsSync(indexHtml)) {
+      res.status(404).type("text/plain").send("not found");
+      return;
+    }
+    res.set("Cache-Control", "no-cache").sendFile(indexHtml);
+  });
+
+  const onError: ErrorRequestHandler = (err, req, res, _next) => {
+    const status =
+      typeof err?.status === "number" && err.status >= 400 && err.status < 500 ? err.status : 500;
+    if (status >= 500) {
+      // Log method, path and the error only: never cookies, bodies or IPs.
+      console.error(`[error] ${req.method} ${req.path}:`, err);
+    }
+    if (res.headersSent) return;
+    res.status(status).json({ error: status === 500 ? "something went wrong" : "bad request" });
+  };
+  app.use(onError);
+
+  return app;
+}
