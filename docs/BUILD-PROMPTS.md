@@ -16,7 +16,10 @@ early stops the 24-hour deletion.
 > Read CLAUDE.md and docs/SPEC.md. Scaffold the project exactly as CLAUDE.md
 > describes: Vite + React + TS frontend, Express + TS server that serves `/api`
 > and the built SPA, SQLite in DATA_DIR with a migrations runner, helmet with
-> a strict CSP, rate limiting, cookie session middleware, zod, vitest + supertest.
+> a strict self-only CSP, rate limiting, cookie session middleware (reads the
+> cookie and a `requireSession` guard only; `POST /api/session` is Phase 4),
+> `trust proxy` 1, zod, vitest + supertest. Put code shared by client and server
+> in `shared/` (Vite alias `@shared`). Self-host the fonts.
 > Add `GET /api/health`. Home page shows only the big "déjà q" wordmark on the
 > stamped paper background using tokens.css. Make sure `npm run build && npm start`
 > works and the server binds to 0.0.0.0:$PORT. Add .gitignore for .env*, .data,
@@ -25,10 +28,13 @@ early stops the 24-hour deletion.
 Then connect Embarko to Claude Code and deploy:
 `npx add-mcp 'https://mcp.embarko.ai/mcp'`, then ask "Deploy this to Embarko as dejaq".
 **Claim the app right away** (accept the offer to keep it), and put the link in your notes.
+On the first deploy, verify `req.ip` is the real client IP with a temporary
+check (never log the full IP), then remove the check.
 
 - [ ] Live URL opens on your phone
 - [ ] App claimed
 - [ ] `/api/health` returns ok
+- [ ] `req.ip` verified behind the proxy, temporary check removed
 
 ## Phase 1 — Paper data (13–15 Dec)
 
@@ -51,9 +57,9 @@ itself, so you need no AI key for this step.
 
 Repeat for oopj and am3. Then:
 
-> Write src/lib/radar.ts that computes every derived stat in SPEC §3 from a
+> Write shared/radar.ts that computes every derived stat in SPEC §3 from a
 > SubjectFile using required marks, with unit tests using ds.json, including a
-> paper with OR pairs and an "attempt 3 of 5" section. Write src/lib/time.ts
+> paper with OR pairs and an "attempt 3 of 5" section. Write shared/time.ts
 > with istDay() and istWeekStart(), with tests that run in the
 > America/New_York time zone.
 

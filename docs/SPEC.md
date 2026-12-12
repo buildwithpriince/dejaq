@@ -100,7 +100,7 @@ type SubjectFile = {
 };
 ```
 
-### Derived stats (computed in `src/lib/radar.ts`, shared with the server)
+### Derived stats (computed in `shared/radar.ts`, used by client and server)
 All marks maths uses **required marks**: a question inside a choice set counts as
 marks × attempt / of (an OR pair counts half each). Without this a 60-mark paper
 with choices looks like 90 marks and every percentage is wrong.
@@ -137,7 +137,7 @@ question texts side by side; Prince confirms by hand. "Explain stack" and
 - Suggestions to "steal" are generated, not hardcoded real people.
 - "Use my real name instead" is off by default. When on, show:
   "your squad will see this name".
-- Aliases are unique (case-insensitive). The server re-checks the regex, then
+- Aliases are unique (case-insensitive, enforced by the `alias_key` column). The server re-checks the regex, then
   normalises number-for-letter swaps (0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a) and
   removes `_` before checking a blocklist of offensive words.
 - `/privacy`: what we store (alias, device id hash, study activity, squad
@@ -322,7 +322,8 @@ streak + best score (stored locally only).
 CREATE TABLE devices (
   id TEXT PRIMARY KEY,              -- random 16-byte hex
   session_hash TEXT NOT NULL UNIQUE,
-  alias TEXT UNIQUE COLLATE NOCASE,
+  alias TEXT,                       -- as typed, shown to users
+  alias_key TEXT UNIQUE,            -- lower(alias): case-insensitive uniqueness, portable SQL
   uses_real_name INTEGER NOT NULL DEFAULT 0,
   invite_code TEXT NOT NULL UNIQUE,
   invited_by TEXT REFERENCES devices(id),
@@ -385,9 +386,11 @@ CREATE TABLE invite_ip_limits (
   ip_prefix_hash TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL,
   PRIMARY KEY (ip_prefix_hash, day)
 );
-PRAGMA foreign_keys = ON;  -- set on every connection
-PRAGMA journal_mode = WAL;
 ```
+
+Connection settings are applied in `server/lib/db/` on every connection, not in
+migrations: `PRAGMA foreign_keys = ON` and `PRAGMA journal_mode = WAL`.
+The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 
 ## 8. API (all under `/api`, JSON, session cookie)
 
