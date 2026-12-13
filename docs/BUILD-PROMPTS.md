@@ -63,11 +63,16 @@ Repeat for oopj and am3. Then:
 > with istDay() and istWeekStart(), with tests that run in the
 > America/New_York time zone.
 
-- [ ] 3 subject files pass validation (required marks = maxMarks for every paper)
-- [ ] Every [?] checked against the original paper
-- [ ] Figure questions have a "see original" crop
-- [ ] Repeat groups confirmed by you
-- [ ] radar.ts tests pass
+Decision (13 Dec): ship Phase 1 with DS only, build the app on it, then add
+oopj and am3 the same way. Phase 2 may start on DS alone.
+
+- [x] ds.json passes validation (required marks = maxMarks for all 4 papers)
+- [ ] oopj.json and am3.json pass validation (deferred, see decision above)
+- [x] Every [?] checked against the original paper (DS: one left, 2026 Q3(2)(ii),
+      because the paper itself prints 7 weights for 8 items)
+- [x] Figure questions have a "see original" crop (DS)
+- [x] Repeat groups confirmed by you (DS)
+- [x] radar.ts tests pass
 
 ## Phase 2 — The wow screens (15–18 Dec)
 
