@@ -8,22 +8,33 @@ import type { DB } from "./lib/db/index.js";
 import type { Env } from "./lib/env.js";
 import { SPA_DIR } from "./lib/paths.js";
 import { sessionMiddleware } from "./lib/session.js";
+import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { healthRouter } from "./routes/health.js";
+import { subjectsRouter } from "./routes/subjects.js";
 
 export type AppDeps = {
   db: DB;
   env: Env;
   /** Folder with the built SPA. Defaults to dist/ at the project root. */
   spaDir?: string;
+  /** Preloaded subject data. Defaults to data/subjects/ at the project root. */
+  subjects?: SubjectStore;
 };
 
+/**
+ * Embarko has two proxies in front of the app: X-Forwarded-For arrives as
+ * [client, Embarko edge] and the socket peer is a second proxy. Trusting 2 hops
+ * makes req.ip the real client and ignores anything a client prepends itself.
+ * (1 would give the edge's IP, so every user would share one rate limit.)
+ */
+export const TRUST_PROXY_HOPS = 2;
+
 // env is part of the contract now (Phase 4 needs it for sessionCookieOptions).
-export function createApp({ db, spaDir = SPA_DIR }: AppDeps) {
+export function createApp({ db, spaDir = SPA_DIR, subjects = loadSubjects() }: AppDeps) {
   const app = express();
 
   app.disable("x-powered-by");
-  // Embarko sits behind one reverse proxy; this makes req.ip the client address.
-  app.set("trust proxy", 1);
+  app.set("trust proxy", TRUST_PROXY_HOPS);
 
   app.use(
     helmet({
@@ -65,6 +76,7 @@ export function createApp({ db, spaDir = SPA_DIR }: AppDeps) {
   api.use(cookieParser());
   api.use(sessionMiddleware(db));
   api.use(healthRouter(db));
+  api.use(subjectsRouter(subjects));
   api.use((_req, res) => {
     res.status(404).json({ error: "not found" });
   });

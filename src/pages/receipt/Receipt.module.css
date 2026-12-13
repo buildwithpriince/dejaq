@@ -1,0 +1,328 @@
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 14px var(--gutter) calc(110px + var(--badge-clear));
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin-left: -12px;
+}
+
+.printing {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.status {
+  margin: 24px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* the printer slot the receipt comes out of */
+.slot {
+  height: 12px;
+  margin: 10px -4px -6px;
+  border-radius: 6px;
+  background: var(--ink);
+}
+
+/* ---------- receipt paper (also used inside nothing else: the share card has its own) */
+.paper {
+  position: relative;
+  padding: 26px 20px 30px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 19px;
+  color: var(--ink);
+  filter: drop-shadow(0 10px 14px rgba(18, 18, 18, 0.12));
+  animation: dq-print 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes dq-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -24px;
+  }
+  to {
+    clip-path: inset(0 0 -40px 0);
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper {
+    animation: none;
+  }
+}
+
+.brand {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 42px;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.center {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.dash,
+.dashBold {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1.5px dashed var(--ink);
+}
+
+.dashBold {
+  border-top-width: 2.5px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 1px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+
+.table .num {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+
+.bar {
+  letter-spacing: -1px;
+}
+
+.side {
+  color: var(--stamp-red-ink);
+  font-style: italic;
+}
+
+.section {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li,
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.list li span:last-child,
+.kv span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.flap {
+  font-size: 18px;
+}
+
+.barcode {
+  height: 46px;
+  margin: 18px 0 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 4px,
+    var(--ink) 4px 5px,
+    transparent 5px 8px,
+    var(--ink) 8px 11px,
+    transparent 11px 12px,
+    var(--ink) 12px 13px,
+    transparent 13px 16px
+  );
+}
+
+.thanks {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.disclaimer {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.clocked {
+  position: absolute;
+  right: 14px;
+  bottom: 104px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+/* ---------- actions */
+.actions {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--page-max);
+  display: flex;
+  gap: 10px;
+  padding: 12px var(--gutter) calc(max(14px, env(safe-area-inset-bottom)) + var(--badge-clear));
+  background: linear-gradient(to top, var(--paper) 70%, rgba(236, 233, 225, 0));
+  z-index: 5;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 54px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  flex: 1;
+  background: var(--stamp-red-fill);
+  color: var(--white);
+}
+
+.secondary {
+  padding: 0 22px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.secondary:hover {
+  color: var(--paper);
+}
+
+/* ---------- share card body (inside CardFrame, red theme) */
+.share {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.shareTitle {
+  margin: 0;
+  font-size: 50px;
+  line-height: 44px;
+  font-weight: 800;
+  letter-spacing: -2.8px;
+}
+
+.mini {
+  position: relative;
+  margin: 16px 16px 0;
+  padding: 18px 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--ink);
+}
+
+.miniBrand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.mini .dash {
+  margin: 8px 0;
+}
+
+.kvBold {
+  font-weight: 700;
+}
+
+.miniBarcode {
+  height: 26px;
+  margin-top: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 4px,
+    var(--ink) 4px 5px,
+    transparent 5px 8px,
+    var(--ink) 8px 11px,
+    transparent 11px 12px
+  );
+}
+
+.miniStamp {
+  position: absolute;
+  right: 6px;
+  top: 8px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.shareLine {
+  margin: 14px 0 0;
+  font-size: 22px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}

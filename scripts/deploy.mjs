@@ -48,6 +48,8 @@ export const EXCLUDED_DIRS = new Set([
   "dist",
   "server-dist",
   "raw-papers",
+  "test-results", // Playwright output
+  "playwright-report",
 ]);
 
 /** Files never packed, at any depth. */

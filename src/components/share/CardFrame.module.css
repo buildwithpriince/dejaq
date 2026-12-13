@@ -1,0 +1,126 @@
+/* Fixed 360×640: html-to-image renders it at 3× for a 1080×1920 story image.
+   --k scales the shared slide content down from screen size. */
+.card {
+  --k: 0.84;
+  position: relative;
+  width: 360px;
+  height: 640px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 22px 18px;
+  font-family: var(--font-display);
+  box-sizing: border-box;
+}
+
+.night {
+  background: var(--night);
+  color: var(--paper);
+  --muted: var(--on-night-muted);
+}
+.lime {
+  background: var(--lime);
+  color: var(--ink);
+  --muted: var(--ink-soft);
+}
+.violet {
+  background: var(--violet);
+  color: var(--white);
+  --muted: #e4e1ff;
+}
+.paper {
+  background-color: var(--paper);
+  color: var(--ink);
+  --muted: var(--ink-soft);
+}
+.red {
+  background: var(--stamp-red);
+  color: var(--ink);
+  --muted: var(--ink);
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 7px 7px;
+  pointer-events: none;
+}
+.night .dots,
+.violet .dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+.kicker {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 10px;
+}
+
+.foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 68px;
+  line-height: 62px;
+  font-weight: 800;
+  letter-spacing: -4.5px;
+}
+
+.q {
+  color: var(--stamp-red);
+}
+.red .q {
+  color: var(--white);
+}
+
+.url {
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--night);
+  color: var(--paper);
+  outline: 3px solid var(--white);
+  font-size: 13px;
+  font-weight: 700;
+}
+.night .url {
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+}
+
+.disclaimer {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 12px;
+  color: var(--muted);
+}
+
+/* ink on stamp red is 4.49:1, so the small print gets a receipt strip */
+.red .disclaimer {
+  padding: 3px 8px;
+  background: var(--receipt);
+  color: var(--ink);
+}

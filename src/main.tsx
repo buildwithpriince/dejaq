@@ -1,3 +1,4 @@
+import "./lib/zod-jitless"; // must stay the first import
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -7,6 +8,7 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource/space-mono/latin-400.css";
 import "@fontsource/space-mono/latin-700.css";
 import "./styles/global.css";
+import "./styles/stamps.css";
 
 import App from "./App";
 

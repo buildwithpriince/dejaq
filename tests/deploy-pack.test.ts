@@ -36,6 +36,8 @@ beforeAll(() => {
   put("dist/index.html");
   put("server-dist/server/index.js");
   put("raw-papers/ds-2024.pdf");
+  put("test-results/.last-run.json");
+  put("playwright-report/index.html");
   put("seed.db");
   put("seed.db-wal");
   put("docs.zip");
@@ -54,7 +56,7 @@ describe("deploy tarball", () => {
     expect(files).toContain("server/index.ts");
     expect(files).toContain(".gitignore");
     for (const f of files) {
-      expect(f).not.toMatch(/(^|\/)(node_modules|\.git|\.data|dist|server-dist|raw-papers)\//);
+      expect(f).not.toMatch(/(^|\/)(node_modules|\.git|\.data|dist|server-dist|raw-papers|test-results|playwright-report)\//);
       expect(f).not.toMatch(/(^|\/)\.env/);
       expect(f).not.toMatch(/\.(db|db-wal|zip)$/);
       expect(f).not.toBe(".embarko-base");

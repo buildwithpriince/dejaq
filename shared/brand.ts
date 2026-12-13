@@ -4,3 +4,6 @@
 export const APP_NAME = "déjà q";
 export const TAGLINE = "you've seen this question before.";
 export const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
+
+/** Public address, printed on share cards. */
+export const APP_HOST = "dejaq.embarko.app";
