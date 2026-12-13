@@ -42,13 +42,16 @@ Papers available: 2024, 2025, 2026 for each. Pre-2023 papers come from contribut
 Preloaded subjects are processed once, offline, and committed as JSON.
 At runtime the radar needs no AI call. This makes it fast, cheap and safe.
 
-1. Put scans/PDFs in `raw-papers/<subject>/<year>.pdf` (git-ignored).
-2. `scripts/extract-papers.ts` sends each paper to the AI provider and gets back
-   questions as JSON (schema below). Prince reviews and fixes the JSON by hand.
-3. `scripts/build-radar.ts` groups repeated questions, computes stats and
-   writes `data/subjects/<code>.json`.
-4. The same script asks the AI for a pool of ~20 "AI-written, PYQ style"
-   questions per subject, also reviewed by hand, stored in the same file.
+1. Put scans/PDFs in `raw-papers/<subject>/` (git-ignored).
+2. Claude Code reads the PDFs directly (no AI key needed) and writes
+   `data/subjects/<code>.json` (schema below). Prince reviews every `[?]`,
+   topic and suggested repeat group by hand.
+3. `npm run validate:data` (`scripts/validate-subjects.ts`, checks in
+   `shared/subject.ts`) refuses the file if any check below fails; the same
+   check runs in `npm test`. Stats are computed at read time by `shared/radar.ts`.
+4. Claude Code writes a pool of ~20 "AI-written, PYQ style" questions per
+   subject and 3–5 key points per question, also reviewed by hand, stored in
+   the same file.
 
 ### Paper and question schema
 ```ts
@@ -57,7 +60,10 @@ type Paper = {
   year: number;
   session: "endsem" | "midsem" | "remedial";
   maxMarks: number;      // marks a student actually has to answer, e.g. 60
-  sections: { name: string; attempt: number; of: number }[]; // "Section B: attempt 3 of 5"
+  sections: { name: string; attempt: number; of: number }[]; // top-level questions; all compulsory so far
+  choiceGroups: { id: string; attempt: number; of: number }[];
+  // an OR pair is { attempt: 1, of: 2 }; "answer any two" of three parts is { attempt: 2, of: 3 }.
+  // Choice is always modelled here; a section with attempt < of is rejected.
 };
 
 type Question = {

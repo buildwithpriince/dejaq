@@ -1,0 +1,1082 @@
+{
+  "code": "ds",
+  "name": "Data Structures",
+  "years": [2023, 2024, 2025, 2026],
+  "papers": [
+    {
+      "paperId": "ds-2023-endsem",
+      "year": 2023,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q1a", "attempt": 1, "of": 2 },
+        { "id": "q1b", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q3-2", "attempt": 2, "of": 3 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    },
+    {
+      "paperId": "ds-2024-endsem",
+      "year": 2024,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q1a", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q3-2", "attempt": 1, "of": 2 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    },
+    {
+      "paperId": "ds-2025-endsem",
+      "year": 2025,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q1c", "attempt": 1, "of": 2 },
+        { "id": "q2a", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q2c", "attempt": 1, "of": 2 },
+        { "id": "q3a", "attempt": 1, "of": 2 },
+        { "id": "q3b", "attempt": 1, "of": 2 },
+        { "id": "q4a", "attempt": 1, "of": 2 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    },
+    {
+      "paperId": "ds-2026-endsem",
+      "year": 2026,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q2a", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q2c", "attempt": 1, "of": 2 },
+        { "id": "q3-1", "attempt": 1, "of": 2 },
+        { "id": "q3-2", "attempt": 1, "of": 2 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    }
+  ],
+  "syllabusTopics": [
+    { "unit": "Introduction and Overview", "topic": "Data structure basics and operations", "inCurrentSyllabus": true },
+    { "unit": "Introduction and Overview", "topic": "Algorithm notation and complexity", "inCurrentSyllabus": true },
+    { "unit": "Introduction and Overview", "topic": "Arrays and strings", "inCurrentSyllabus": true },
+
+    { "unit": "Linked Lists", "topic": "Singly linked lists", "inCurrentSyllabus": true },
+    { "unit": "Linked Lists", "topic": "Doubly linked lists", "inCurrentSyllabus": true },
+    { "unit": "Linked Lists", "topic": "Circular linked lists", "inCurrentSyllabus": true },
+    { "unit": "Linked Lists", "topic": "Applications of linked lists", "inCurrentSyllabus": true },
+
+    { "unit": "Stacks", "topic": "Stack operations and array representation", "inCurrentSyllabus": true },
+    { "unit": "Stacks", "topic": "Expression conversion (infix, prefix, postfix)", "inCurrentSyllabus": true },
+    { "unit": "Stacks", "topic": "Applications of stacks", "inCurrentSyllabus": true },
+
+    { "unit": "Queues", "topic": "Linear queues", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Circular queues", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Deques", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Priority queues", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Applications of queues", "inCurrentSyllabus": true },
+
+    { "unit": "Trees", "topic": "Tree terminology and binary trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Binary tree traversals", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Threaded binary trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Binary search trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Heaps and heap sort", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "AVL trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Huffman trees and weighted path length", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "General trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "B-trees and B+ trees", "inCurrentSyllabus": true },
+
+    { "unit": "Graphs", "topic": "Graph terminology and representation", "inCurrentSyllabus": true },
+    { "unit": "Graphs", "topic": "Graph traversal (BFS and DFS)", "inCurrentSyllabus": true },
+    { "unit": "Graphs", "topic": "Applications of graphs", "inCurrentSyllabus": true },
+
+    { "unit": "Sorting and Searching", "topic": "Insertion, selection and bubble sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Merge sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Quick sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Radix sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Linear and binary search", "inCurrentSyllabus": true },
+
+    { "unit": "Hashing", "topic": "Hash tables and hash functions", "inCurrentSyllabus": true },
+    { "unit": "Hashing", "topic": "Collision resolution", "inCurrentSyllabus": true },
+
+    { "unit": "File Structures", "topic": "Fields, records and files", "inCurrentSyllabus": true },
+    { "unit": "File Structures", "topic": "File organisation (sequential, indexed, relative)", "inCurrentSyllabus": true },
+    { "unit": "File Structures", "topic": "Indexing and multi-key access", "inCurrentSyllabus": true }
+  ],
+  "questions": [
+    {
+      "id": "ds-2023-endsem-q1a-i", "paperId": "ds-2023-endsem", "qno": "1(a)(i)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Create a program for performing arithmetic operations on long integers.",
+      "marks": 7, "unit": "Linked Lists", "topic": "Applications of linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q1a-ii", "paperId": "ds-2023-endsem", "qno": "1(a)(ii)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Create a program to convert infix to postfix expression using stack.",
+      "marks": 7, "unit": "Stacks", "topic": "Expression conversion (infix, prefix, postfix)", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q1b-i", "paperId": "ds-2023-endsem", "qno": "1(b)(i)", "section": "Section I", "choiceGroup": "q1b",
+      "text": "How does stack support Depth First Search? Demonstrate using an example.",
+      "marks": 10, "unit": "Stacks", "topic": "Applications of stacks", "topic2": "Graph traversal (BFS and DFS)", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q1b-ii", "paperId": "ds-2023-endsem", "qno": "1(b)(ii)", "section": "Section I", "choiceGroup": "q1b",
+      "text": "Demonstrate the applications of hashing in the Rabin-Karp algorithm.",
+      "marks": 10, "unit": "Hashing", "topic": "Hash tables and hash functions", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q2a", "paperId": "ds-2023-endsem", "qno": "2(a)", "section": "Section I",
+      "text": "Implement a circular queue using arrays (all operations). Give two real world examples where a circular queue is used in the context of a computer system.",
+      "marks": 8, "unit": "Queues", "topic": "Circular queues", "style": "code", "source": "pyq", "repeatGroup": "circular-queue-ops"
+    },
+    {
+      "id": "ds-2023-endsem-q2b-i", "paperId": "ds-2023-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Evaluate the use of stack data structure in recursion. Also, describe the advantages and disadvantages of the same.",
+      "marks": 10, "unit": "Stacks", "topic": "Applications of stacks", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q2b-ii", "paperId": "ds-2023-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Write a program to demonstrate implementation of graphs (adjacency list representation of graphs) using linked list.",
+      "marks": 10, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q3-1", "paperId": "ds-2023-endsem", "qno": "3(1)", "section": "Section II",
+      "text": "Draw the AVL tree for the following entries in the following order: 35, 50, 40, 25, 30, 60, 78, 20, 28. How many left rotations and right rotations occur?",
+      "marks": 8, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "repeatGroup": "avl-construct"
+    },
+    {
+      "id": "ds-2023-endsem-q3-2-i", "paperId": "ds-2023-endsem", "qno": "3(2)(i)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Think of a scenario where a queue is more suitable than a stack and another scenario where a tree is more suitable than a graph.",
+      "marks": 5, "unit": "Queues", "topic": "Applications of queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q3-2-ii", "paperId": "ds-2023-endsem", "qno": "3(2)(ii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Compare B and B+ tree.",
+      "marks": 5, "unit": "Trees", "topic": "B-trees and B+ trees", "style": "theory", "source": "pyq", "repeatGroup": "b-vs-bplus-tree"
+    },
+    {
+      "id": "ds-2023-endsem-q3-2-iii", "paperId": "ds-2023-endsem", "qno": "3(2)(iii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "What is a singly linked list, and how does it differ from an array? Provide an example of a situation where a singly linked list is more advantageous than an array.",
+      "marks": 5, "unit": "Linked Lists", "topic": "Singly linked lists", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q4a", "paperId": "ds-2023-endsem", "qno": "4(a)", "section": "Section II",
+      "text": "Search the number 50 from the given data using binary search technique. Illustrate the searching process. 10, 14, 20, 39, 41, 45, 49, 50, 60. Draw the binary search tree for the given inputs above.",
+      "marks": 7, "unit": "Sorting and Searching", "topic": "Linear and binary search", "topic2": "Binary search trees", "style": "numerical", "source": "pyq", "repeatGroup": "binary-search-50"
+    },
+    {
+      "id": "ds-2023-endsem-q4b-i", "paperId": "ds-2023-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Implement undo and redo features of a text editor.",
+      "marks": 10, "unit": "Stacks", "topic": "Applications of stacks", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q4b-ii", "paperId": "ds-2023-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Write a program to maintain a directory of names using linked list.",
+      "marks": 10, "unit": "Linked Lists", "topic": "Applications of linked lists", "style": "code", "source": "pyq"
+    },
+
+    {
+      "id": "ds-2024-endsem-q1a-i", "paperId": "ds-2024-endsem", "qno": "1(a)(i)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Define a stack and explain its primary operations.",
+      "marks": 5, "unit": "Stacks", "topic": "Stack operations and array representation", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q1a-ii", "paperId": "ds-2024-endsem", "qno": "1(a)(ii)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Describe the differences between a queue and a priority queue.",
+      "marks": 5, "unit": "Queues", "topic": "Priority queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q1b", "paperId": "ds-2024-endsem", "qno": "1(b)", "section": "Section I",
+      "text": "Illustrate how a queue can be used in a restaurant order system.",
+      "marks": 10, "unit": "Queues", "topic": "Applications of queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q2a", "paperId": "ds-2024-endsem", "qno": "2(a)", "section": "Section I",
+      "text": "Convert the following infix expressions to their prefix and postfix equivalents using stack. 1. A*B+C/D 2. (A*B) + (C/D)-(D+E)",
+      "marks": 10, "unit": "Stacks", "topic": "Expression conversion (infix, prefix, postfix)", "style": "numerical", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q2b-i", "paperId": "ds-2024-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Differentiate between open addressing and chaining in hashing with examples.",
+      "marks": 10, "unit": "Hashing", "topic": "Collision resolution", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q2b-ii", "paperId": "ds-2024-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "State and explain collision resolution techniques in hashing.",
+      "marks": 10, "unit": "Hashing", "topic": "Collision resolution", "style": "theory", "source": "pyq", "repeatGroup": "collision-techniques"
+    },
+    {
+      "id": "ds-2024-endsem-q3-1", "paperId": "ds-2024-endsem", "qno": "3(1)", "section": "Section II",
+      "text": "Create a binary search tree from the following sequence of numbers: 45, 32, 78, 10, 55, 90. Show each insertion step.",
+      "marks": 10, "unit": "Trees", "topic": "Binary search trees", "style": "diagram", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q3-2-i", "paperId": "ds-2024-endsem", "qno": "3(2)(i)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Create an AVL tree from the following sequence of numbers: 50, 20, 70, 10, 30, 60, 80. Show each balancing step.",
+      "marks": 10, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "repeatGroup": "avl-construct"
+    },
+    {
+      "id": "ds-2024-endsem-q3-2-ii", "paperId": "ds-2024-endsem", "qno": "3(2)(ii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Define the terms \"connected graph\", \"disconnected graph\" and \"strongly connected graph\". Provide examples for each type.",
+      "marks": 10, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q4a", "paperId": "ds-2024-endsem", "qno": "4(a)", "section": "Section II",
+      "text": "Discuss the importance of hashing in data structures. Provide examples of applications where hashing is used extensively.",
+      "marks": 5, "unit": "Hashing", "topic": "Hash tables and hash functions", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q4b-i", "paperId": "ds-2024-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Evaluate the suitability of using a graph data structure to represent networks. Discuss the pros and cons.",
+      "marks": 10, "unit": "Graphs", "topic": "Applications of graphs", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q4b-ii", "paperId": "ds-2024-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Write and explain the algorithm for insertion and deletion in a circular queue.",
+      "marks": 10, "unit": "Queues", "topic": "Circular queues", "style": "code", "source": "pyq", "repeatGroup": "circular-queue-ops"
+    },
+
+    {
+      "id": "ds-2025-endsem-q1a", "paperId": "ds-2025-endsem", "qno": "1(a)", "section": "Section I",
+      "text": "Define Abstract Data Type (ADT). Give two simple examples from daily life and map them to basic ADTs.",
+      "marks": 5, "unit": "Introduction and Overview", "topic": "Data structure basics and operations", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q1b", "paperId": "ds-2025-endsem", "qno": "1(b)", "section": "Section I",
+      "text": "Write pseudocode to insert a new node after a given key and to delete the first node.",
+      "marks": 5, "unit": "Linked Lists", "topic": "Singly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q1c-i", "paperId": "ds-2025-endsem", "qno": "1(c)(i)", "section": "Section I", "choiceGroup": "q1c",
+      "text": "Explain linear queue operations with front/rear movement. Show enqueue/dequeue sequence on a size-5 array for inputs: 1, 2, 3, dequeue, dequeue, 4, 5, 6.",
+      "marks": 5, "unit": "Queues", "topic": "Linear queues", "style": "numerical", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q1c-ii", "paperId": "ds-2025-endsem", "qno": "1(c)(ii)", "section": "Section I", "choiceGroup": "q1c",
+      "text": "Write a code for inserting a new node at the end of doubly linked list.",
+      "marks": 5, "unit": "Linked Lists", "topic": "Doubly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2a-i", "paperId": "ds-2025-endsem", "qno": "2(a)(i)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "Implement a stack using an array. Write push, pop, and peek with overflow/underflow checks.",
+      "marks": 7, "unit": "Stacks", "topic": "Stack operations and array representation", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2a-ii", "paperId": "ds-2025-endsem", "qno": "2(a)(ii)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "Write a pseudocode to implement circular linked list with any two operations.",
+      "marks": 7, "unit": "Linked Lists", "topic": "Circular linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2b-i", "paperId": "ds-2025-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Define a binary tree. Show array and linked representations with a small example.",
+      "marks": 6, "unit": "Trees", "topic": "Tree terminology and binary trees", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2b-ii", "paperId": "ds-2025-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Given sorted data 10, 14, 20, 39, 41, 45, 49, 50, 60, search 50 using binary search and trace steps. Draw the BST for the same inputs.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Linear and binary search", "topic2": "Binary search trees", "style": "numerical", "source": "pyq", "repeatGroup": "binary-search-50"
+    },
+    {
+      "id": "ds-2025-endsem-q2c-i", "paperId": "ds-2025-endsem", "qno": "2(c)(i)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Explain tree traversals. Perform in-order traversal and pre-order traversal on the tree: root 40; children 20, 60; grandchildren 10, 30, 50, 70.",
+      "marks": 7, "unit": "Trees", "topic": "Binary tree traversals", "style": "numerical", "source": "pyq", "repeatGroup": "tree-traversal-root-40"
+    },
+    {
+      "id": "ds-2025-endsem-q2c-ii", "paperId": "ds-2025-endsem", "qno": "2(c)(ii)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Write a pseudocode for Prim's algorithm.",
+      "marks": 7, "unit": "Graphs", "topic": "Applications of graphs", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q3a-i", "paperId": "ds-2025-endsem", "qno": "3(a)(i)", "section": "Section II", "choiceGroup": "q3a",
+      "text": "Implement and explain quick sort with example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Quick sort", "style": "code", "source": "pyq", "repeatGroup": "quick-sort"
+    },
+    {
+      "id": "ds-2025-endsem-q3a-ii", "paperId": "ds-2025-endsem", "qno": "3(a)(ii)", "section": "Section II", "choiceGroup": "q3a",
+      "text": "Implement and explain merge sort with a worked example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Merge sort", "style": "code", "source": "pyq", "repeatGroup": "merge-sort"
+    },
+    {
+      "id": "ds-2025-endsem-q3b-i", "paperId": "ds-2025-endsem", "qno": "3(b)(i)", "section": "Section II", "choiceGroup": "q3b",
+      "text": "Explain adjacency list and adjacency matrices.",
+      "marks": 10, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "theory", "source": "pyq", "repeatGroup": "graph-representation"
+    },
+    {
+      "id": "ds-2025-endsem-q3b-ii", "paperId": "ds-2025-endsem", "qno": "3(b)(ii)", "section": "Section II", "choiceGroup": "q3b",
+      "text": "Explain hashing techniques in brief.",
+      "marks": 10, "unit": "Hashing", "topic": "Hash tables and hash functions", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q3c", "paperId": "ds-2025-endsem", "qno": "3(c)", "section": "Section II",
+      "text": "Construct AVL tree: 21, 26, 30, 9, 4, 14, 28, 18, 15, 10, 2, 3, 7 (show every step).",
+      "marks": 7, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "repeatGroup": "avl-construct"
+    },
+    {
+      "id": "ds-2025-endsem-q4a-i", "paperId": "ds-2025-endsem", "qno": "4(a)(i)", "section": "Section II", "choiceGroup": "q4a",
+      "text": "Which one is better between AVL tree and B-tree? Explain in brief.",
+      "marks": 6, "unit": "Trees", "topic": "B-trees and B+ trees", "topic2": "AVL trees", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q4a-ii", "paperId": "ds-2025-endsem", "qno": "4(a)(ii)", "section": "Section II", "choiceGroup": "q4a",
+      "text": "What are the properties of priority queue? Explain two representations of priority queue.",
+      "marks": 6, "unit": "Queues", "topic": "Priority queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q4b-i", "paperId": "ds-2025-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Delete 52 in the given AVL tree, maintaining the balance factor property.",
+      "marks": 6, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "hasFigure": true, "figureCrop": "/figures/ds/ds-2025-endsem-q4b-i.jpg"
+    },
+    {
+      "id": "ds-2025-endsem-q4b-ii", "paperId": "ds-2025-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Compare DFS and BFS algorithms in terms of time and space.",
+      "marks": 6, "unit": "Graphs", "topic": "Graph traversal (BFS and DFS)", "style": "theory", "source": "pyq", "repeatGroup": "dfs-vs-bfs"
+    },
+
+    {
+      "id": "ds-2026-endsem-q1a", "paperId": "ds-2026-endsem", "qno": "1(a)", "section": "Section I",
+      "text": "Define data structure. Explain any four fundamental operations on any data structure.",
+      "marks": 5, "unit": "Introduction and Overview", "topic": "Data structure basics and operations", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q1b", "paperId": "ds-2026-endsem", "qno": "1(b)", "section": "Section I",
+      "text": "Explain heap sort with the help of an example.",
+      "marks": 5, "unit": "Trees", "topic": "Heaps and heap sort", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q1c", "paperId": "ds-2026-endsem", "qno": "1(c)", "section": "Section I",
+      "text": "Write a program to find the third highest number in an array of 10 elements without sorting the array.",
+      "marks": 5, "unit": "Introduction and Overview", "topic": "Arrays and strings", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2a-i", "paperId": "ds-2026-endsem", "qno": "2(a)(i)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "Write a program of a circular queue using singly linked list of n elements, along with that define enqueue and dequeue operations of queue.",
+      "marks": 7, "unit": "Queues", "topic": "Circular queues", "topic2": "Singly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2a-ii", "paperId": "ds-2026-endsem", "qno": "2(a)(ii)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "In an array of n elements, two stacks are implemented: one stack from left to right in the array and another stack from right to left. Define the overflow condition and underflow condition for both the stacks.",
+      "marks": 7, "unit": "Stacks", "topic": "Stack operations and array representation", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2b-i", "paperId": "ds-2026-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "What are the conditions to make a binary tree an AVL tree? Explain single rotation as well as double rotation of AVL tree.",
+      "marks": 6, "unit": "Trees", "topic": "AVL trees", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2b-ii", "paperId": "ds-2026-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Write a program to reverse a singly linked list.",
+      "marks": 6, "unit": "Linked Lists", "topic": "Singly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2c-i", "paperId": "ds-2026-endsem", "qno": "2(c)(i)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Explain tree traversals. Perform post-order and pre-order traversal on the tree: root 40; children 20, 60; grandchildren 10, 30, 50, 70.",
+      "marks": 7, "unit": "Trees", "topic": "Binary tree traversals", "style": "numerical", "source": "pyq", "repeatGroup": "tree-traversal-root-40"
+    },
+    {
+      "id": "ds-2026-endsem-q2c-ii", "paperId": "ds-2026-endsem", "qno": "2(c)(ii)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Is it possible to make a unique binary tree if we know the pre-order and post-order traversals? If yes, justify it; if no, prove it (with the help of an example for both cases).",
+      "marks": 7, "unit": "Trees", "topic": "Binary tree traversals", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q3-1-i", "paperId": "ds-2026-endsem", "qno": "3(1)(i)", "section": "Section II", "choiceGroup": "q3-1",
+      "text": "Implement and explain quick sort with a worked example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Quick sort", "style": "code", "source": "pyq", "repeatGroup": "quick-sort"
+    },
+    {
+      "id": "ds-2026-endsem-q3-1-ii", "paperId": "ds-2026-endsem", "qno": "3(1)(ii)", "section": "Section II", "choiceGroup": "q3-1",
+      "text": "What are the conditions for a tree to be called a binary search tree? Insert elements 50, 55, 60, 65, 45, 40, 35, 32 in a binary search tree and delete all the above elements in reverse order.",
+      "marks": 6, "unit": "Trees", "topic": "Binary search trees", "style": "diagram", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q3-2-i", "paperId": "ds-2026-endsem", "qno": "3(2)(i)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Compare B+ trees and B-trees.",
+      "marks": 10, "unit": "Trees", "topic": "B-trees and B+ trees", "style": "theory", "source": "pyq", "repeatGroup": "b-vs-bplus-tree"
+    },
+    {
+      "id": "ds-2026-endsem-q3-2-ii", "paperId": "ds-2026-endsem", "qno": "3(2)(ii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Construct the tree T with minimum weighted path length. Suppose A, B, C, D, E, F, G and H are 8 data items, and suppose they are assigned weights as follows: Data item: A B C D E F G; Weight: 22 5 11 19 2 11 25 [?]",
+      "marks": 10, "unit": "Trees", "topic": "Huffman trees and weighted path length", "style": "diagram", "source": "pyq", "unclear": true
+    },
+    {
+      "id": "ds-2026-endsem-q3-3", "paperId": "ds-2026-endsem", "qno": "3(3)", "section": "Section II",
+      "text": "Define graph. How is a graph represented in computer memory?",
+      "marks": 7, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "theory", "source": "pyq", "repeatGroup": "graph-representation"
+    },
+    {
+      "id": "ds-2026-endsem-q4a", "paperId": "ds-2026-endsem", "qno": "4(a)", "section": "Section II",
+      "text": "Write a program of merge sort and explain with example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Merge sort", "style": "code", "source": "pyq", "repeatGroup": "merge-sort"
+    },
+    {
+      "id": "ds-2026-endsem-q4b-i", "paperId": "ds-2026-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "What is collision in hashing? Describe any three collision techniques.",
+      "marks": 6, "unit": "Hashing", "topic": "Collision resolution", "style": "theory", "source": "pyq", "repeatGroup": "collision-techniques"
+    },
+    {
+      "id": "ds-2026-endsem-q4b-ii", "paperId": "ds-2026-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Compare DFS and BFS algorithms with typical applications (topological sort, shortest path on unweighted graphs).",
+      "marks": 6, "unit": "Graphs", "topic": "Graph traversal (BFS and DFS)", "style": "theory", "source": "pyq", "repeatGroup": "dfs-vs-bfs"
+    }
+  ],
+  "aiPool": [
+    {
+      "id": "ds-ai-q01", "paperId": "ds-ai", "qno": "AI-1",
+      "text": "Define time complexity and space complexity. Explain Big-O, Big-Omega and Big-Theta notation with one example each.",
+      "marks": 6, "unit": "Introduction and Overview", "topic": "Algorithm notation and complexity", "style": "theory", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q02", "paperId": "ds-ai", "qno": "AI-2",
+      "text": "What is a sparse matrix? Show the triplet (row, column, value) representation of a 4 x 4 sparse matrix of your choice.",
+      "marks": 5, "unit": "Introduction and Overview", "topic": "Arrays and strings", "style": "theory", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q03", "paperId": "ds-ai", "qno": "AI-3",
+      "text": "Represent the polynomial 5x^3 + 4x^2 + 2 using a linked list and write an algorithm to add two polynomials stored this way.",
+      "marks": 7, "unit": "Linked Lists", "topic": "Applications of linked lists", "style": "code", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q04", "paperId": "ds-ai", "qno": "AI-4",
+      "text": "Write an algorithm to delete the node with a given key from a doubly linked list. Handle the first, middle and last node cases.",
+      "marks": 6, "unit": "Linked Lists", "topic": "Doubly linked lists", "style": "code", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q05", "paperId": "ds-ai", "qno": "AI-5",
+      "text": "Evaluate the postfix expression 6 2 3 + - 3 8 2 / + * using a stack. Show the stack after each symbol.",
+      "marks": 6, "unit": "Stacks", "topic": "Applications of stacks", "style": "numerical", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q06", "paperId": "ds-ai", "qno": "AI-6",
+      "text": "What is a deque? Explain input-restricted and output-restricted deques and write the insert and delete operations at both ends of an array-based deque.",
+      "marks": 7, "unit": "Queues", "topic": "Deques", "style": "code", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q07", "paperId": "ds-ai", "qno": "AI-7",
+      "text": "What is a threaded binary tree? Explain how threads replace NULL pointers and how they allow in-order traversal without a stack.",
+      "marks": 6, "unit": "Trees", "topic": "Threaded binary trees", "style": "theory", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q08", "paperId": "ds-ai", "qno": "AI-8",
+      "text": "How is a general tree converted into a binary tree? Explain the left-child right-sibling representation with an example.",
+      "marks": 7, "unit": "Trees", "topic": "General trees", "style": "diagram", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q09", "paperId": "ds-ai", "qno": "AI-9",
+      "text": "Build a max-heap by inserting 15, 5, 20, 1, 17, 10, 30 one at a time. Show the heap after each insertion.",
+      "marks": 7, "unit": "Trees", "topic": "Heaps and heap sort", "style": "diagram", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q10", "paperId": "ds-ai", "qno": "AI-10",
+      "text": "Construct a Huffman tree for characters a, b, c, d, e, f with frequencies 5, 9, 12, 13, 16, 45 and write the code for each character.",
+      "marks": 10, "unit": "Trees", "topic": "Huffman trees and weighted path length", "style": "diagram", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q11", "paperId": "ds-ai", "qno": "AI-11",
+      "text": "Insert 10, 20, 30, 40, 50, 60, 70 into an empty B-tree of order 3. Show the tree after every split.",
+      "marks": 10, "unit": "Trees", "topic": "B-trees and B+ trees", "style": "diagram", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q12", "paperId": "ds-ai", "qno": "AI-12",
+      "text": "A graph has edges A-B, A-C, B-D, C-D and D-E. Write the BFS and DFS orders starting from A, visiting neighbours in alphabetical order.",
+      "marks": 6, "unit": "Graphs", "topic": "Graph traversal (BFS and DFS)", "style": "numerical", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q13", "paperId": "ds-ai", "qno": "AI-13",
+      "text": "Explain Dijkstra's shortest path algorithm with a small example. Why does it fail when the graph has negative edge weights?",
+      "marks": 7, "unit": "Graphs", "topic": "Applications of graphs", "style": "theory", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q14", "paperId": "ds-ai", "qno": "AI-14",
+      "text": "Sort 34, 8, 64, 51, 32, 21 using insertion sort. Show the array after each pass.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Insertion, selection and bubble sort", "style": "numerical", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q15", "paperId": "ds-ai", "qno": "AI-15",
+      "text": "Sort 170, 45, 75, 90, 802, 24, 2, 66 using radix sort. Show the order after each pass.",
+      "marks": 7, "unit": "Sorting and Searching", "topic": "Radix sort", "style": "numerical", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q16", "paperId": "ds-ai", "qno": "AI-16",
+      "text": "Compare linear search and binary search. When is linear search the better choice?",
+      "marks": 5, "unit": "Sorting and Searching", "topic": "Linear and binary search", "style": "theory", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q17", "paperId": "ds-ai", "qno": "AI-17",
+      "text": "Insert the keys 23, 43, 13, 27, 37 into a hash table of size 10 using h(k) = k mod 10 and linear probing. Show the final table.",
+      "marks": 6, "unit": "Hashing", "topic": "Collision resolution", "style": "numerical", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q18", "paperId": "ds-ai", "qno": "AI-18",
+      "text": "Define field, record and file using a student database as the example. Differentiate fixed-length and variable-length records.",
+      "marks": 5, "unit": "File Structures", "topic": "Fields, records and files", "style": "theory", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q19", "paperId": "ds-ai", "qno": "AI-19",
+      "text": "Explain sequential, indexed and relative (random) file organisation. Compare them in terms of access time and cost of updates.",
+      "marks": 10, "unit": "File Structures", "topic": "File organisation (sequential, indexed, relative)", "style": "theory", "source": "ai"
+    },
+    {
+      "id": "ds-ai-q20", "paperId": "ds-ai", "qno": "AI-20",
+      "text": "What is multi-key file organisation? Explain inverted lists and multi-lists with an example.",
+      "marks": 6, "unit": "File Structures", "topic": "Indexing and multi-key access", "style": "theory", "source": "ai"
+    }
+  ],
+  "keyPoints": {
+    "ds-2023-endsem-q1a-i": [
+      "Store each long integer as a linked list of digits (or digit groups), least significant digit first.",
+      "Add node by node from the head, passing the carry (sum / 10) to the next node.",
+      "Subtraction borrows the same way; compare the two numbers first to decide the sign.",
+      "The list grows as needed, so numbers far beyond int or long fit without overflow."
+    ],
+    "ds-2023-endsem-q1a-ii": [
+      "Scan left to right: operands go straight to the output.",
+      "Push '('; on ')' pop to the output until the matching '(' and discard both brackets.",
+      "For an operator, pop while the stack top has higher or equal precedence, then push it.",
+      "At the end, pop everything left on the stack to the output.",
+      "Example: A+B*C gives ABC*+."
+    ],
+    "ds-2023-endsem-q1b-i": [
+      "DFS goes as deep as possible before backtracking: the last vertex found is explored first (LIFO), which is a stack.",
+      "Iterative DFS: push the start vertex; pop, visit it if unvisited, push its unvisited neighbours.",
+      "Recursive DFS uses the call stack in exactly the same way.",
+      "A visited array stops any vertex being processed twice.",
+      "Trace a small graph and show the stack contents at every step."
+    ],
+    "ds-2023-endsem-q1b-ii": [
+      "Hash the pattern and every text window of the same length; compare characters only when the hashes match.",
+      "Rolling hash: drop the leading character and add the next one in O(1), so each new window is cheap.",
+      "Different strings can share a hash (a spurious hit), so the character check is still needed.",
+      "Average time O(n + m); worst case O(nm) when many windows collide."
+    ],
+    "ds-2023-endsem-q2a": [
+      "Enqueue moves rear = (rear + 1) % size and dequeue moves front = (front + 1) % size, so freed slots are reused.",
+      "Empty: front == -1 (or count == 0). Full: (rear + 1) % size == front.",
+      "Write enqueue, dequeue, peek and display, each checking full or empty first.",
+      "Real-world uses: CPU round-robin scheduling, keyboard and I/O buffers, network packet buffers, audio and video streaming buffers."
+    ],
+    "ds-2023-endsem-q2b-i": [
+      "Each call pushes an activation record (parameters, local variables, return address) onto the call stack.",
+      "Returning pops that record and resumes the caller: the last call finishes first (LIFO).",
+      "Advantages: short, natural code for trees, divide and conquer and backtracking.",
+      "Disadvantages: memory for every pending call, call overhead, and stack overflow if recursion is too deep.",
+      "Any recursive function can be rewritten with an explicit stack."
+    ],
+    "ds-2023-endsem-q2b-ii": [
+      "Keep an array of head pointers, one per vertex; each list holds that vertex's neighbours.",
+      "Node: vertex number and next pointer (plus a weight for weighted graphs).",
+      "addEdge(u, v) inserts v into u's list, and u into v's list for an undirected graph.",
+      "Print each vertex followed by its list to show the graph.",
+      "Space is O(V + E), much less than a matrix for sparse graphs."
+    ],
+    "ds-2023-endsem-q3-1": [
+      "Insert as in a BST, then check balance factors (height of left minus height of right) from the new node upward.",
+      "Inserting 40 is an RL case at 35 (right at 50, then left at 35); 30 is an LR case at 35; 78 is an RR case at 50.",
+      "Final tree: root 40; 30 (children 25, 35) and 60 (children 50, 78); 25 has children 20 and 28.",
+      "Counting each single rotation: 3 left and 2 right (one RL, one LR, one RR fix)."
+    ],
+    "ds-2023-endsem-q3-2-i": [
+      "Queue over stack when arrival order must be kept (FIFO): printer jobs, ticket counters, BFS.",
+      "A stack fits undo and backtracking, where the newest item is handled first.",
+      "Tree over graph for hierarchical data with one parent per node: folders, family trees, org charts.",
+      "A tree has no cycles and exactly one path between two nodes, so traversal is simpler."
+    ],
+    "ds-2023-endsem-q3-2-ii": [
+      "B-tree: keys and data in every node; a search can end at an internal node.",
+      "B+ tree: data only in the leaves; internal nodes hold copies of keys for routing.",
+      "B+ tree leaves are linked, so range queries and sequential scans are fast.",
+      "B+ internal nodes hold more keys, so the tree is shorter; databases and file systems mostly use B+ trees."
+    ],
+    "ds-2023-endsem-q3-2-iii": [
+      "A singly linked list is a chain of nodes, each with data and a pointer to the next node; the last points to NULL.",
+      "Arrays are contiguous with O(1) access by index; a linked list needs O(n) traversal.",
+      "Linked lists grow and shrink at runtime; insert or delete at a known node is O(1) with no shifting.",
+      "Arrays have no pointer overhead and better cache use.",
+      "Example: a playlist or to-do list with frequent inserts and deletes in the middle."
+    ],
+    "ds-2023-endsem-q4a": [
+      "Binary search needs sorted data: compare with the middle and discard half each step.",
+      "low=0, high=8, mid=4 (41): 50 > 41, so low = 5. mid=6 (49): 50 > 49, so low = 7. mid=7 (50): found.",
+      "Found in 3 comparisons; binary search is O(log n).",
+      "Inserting this sorted data in order gives a right-skewed BST (every node has only a right child), height 9.",
+      "Searching a skewed BST is O(n), like a linked list; AVL trees avoid this."
+    ],
+    "ds-2023-endsem-q4b-i": [
+      "Use two stacks: an undo stack and a redo stack.",
+      "Every new edit is pushed onto the undo stack and the redo stack is cleared.",
+      "Undo: pop from undo, reverse the change, push it onto redo.",
+      "Redo: pop from redo, apply it again, push it back onto undo.",
+      "Check for an empty stack before every pop."
+    ],
+    "ds-2023-endsem-q4b-ii": [
+      "Each node stores a name and a next pointer.",
+      "Keep the list in alphabetical order: walk to the right position before inserting.",
+      "Operations: insert, delete by name, search and display all.",
+      "A linked list suits a directory that changes size often: no fixed size and no shifting."
+    ],
+    "ds-2024-endsem-q1a-i": [
+      "A stack is a linear structure where insertion and deletion happen at one end, the top (LIFO).",
+      "push adds at the top (overflow if full); pop removes from the top (underflow if empty).",
+      "peek reads the top without removing it; isEmpty and isFull check the state.",
+      "All of these operations are O(1)."
+    ],
+    "ds-2024-endsem-q1a-ii": [
+      "Queue: FIFO, the element that arrived first leaves first.",
+      "Priority queue: the element with the highest priority leaves first, whatever its arrival time.",
+      "Equal priorities are usually served in arrival order.",
+      "Priority queues are usually built on heaps: O(log n) insert and delete.",
+      "Uses: a queue for printer jobs; a priority queue for CPU scheduling and Dijkstra's algorithm."
+    ],
+    "ds-2024-endsem-q1b": [
+      "Each new order is enqueued at the rear when the customer places it.",
+      "The kitchen dequeues from the front, so orders are cooked first come, first served.",
+      "front points to the next order to cook, rear to the latest order.",
+      "A circular queue reuses slots on a fixed-size order board; overflow means the board is full.",
+      "A priority queue variant could fast-track takeaway or urgent orders."
+    ],
+    "ds-2024-endsem-q2a": [
+      "Precedence: * and / before + and -; equal precedence is processed left to right.",
+      "Expression 1, A*B+C/D: postfix AB*CD/+, prefix +*AB/CD.",
+      "Expression 2: postfix AB*CD/+DE+-, prefix -+*AB/CD+DE.",
+      "Show the stack and the output after every scanned symbol.",
+      "For prefix, reverse the expression (swapping brackets), convert, then reverse the result."
+    ],
+    "ds-2024-endsem-q2b-i": [
+      "Chaining: each slot holds a linked list; colliding keys are added to that list.",
+      "Open addressing: every key lives in the table itself; on a collision, probe other slots (linear, quadratic, double hashing).",
+      "Chaining works with load factor above 1; open addressing needs it below 1.",
+      "Deleting is simple with chaining; open addressing needs a 'deleted' marker so searches don't stop early.",
+      "Example: with h(k) = k mod 10, keys 12, 22 and 32 all hash to slot 2."
+    ],
+    "ds-2024-endsem-q2b-ii": [
+      "A collision is when two different keys hash to the same slot.",
+      "Separate chaining: a linked list per slot.",
+      "Linear probing: try (h + i) mod m; simple but causes primary clustering.",
+      "Quadratic probing: try (h + i*i) mod m; reduces primary clustering.",
+      "Double hashing: try (h1 + i*h2) mod m, so the step size depends on the key."
+    ],
+    "ds-2024-endsem-q3-1": [
+      "Insert by comparing from the root: smaller goes left, larger goes right.",
+      "45 is the root; 32 goes left and 78 right; 10 is left of 32; 55 is left of 78; 90 is right of 78.",
+      "Draw the tree after each insertion.",
+      "In-order traversal gives 10, 32, 45, 55, 78, 90 (sorted), a quick check that the tree is right."
+    ],
+    "ds-2024-endsem-q3-2-i": [
+      "Insert as in a BST and check every balance factor after each insertion.",
+      "For 50, 20, 70, 10, 30, 60, 80 every balance factor stays between -1 and 1: no rotation is needed.",
+      "Final tree: root 50; 20 (children 10, 30); 70 (children 60, 80), a perfectly balanced tree of height 3.",
+      "Still show the balance factors after every step, and say clearly that no rotation was required."
+    ],
+    "ds-2024-endsem-q3-2-ii": [
+      "Connected (undirected graph): there is a path between every pair of vertices.",
+      "Disconnected: at least one pair of vertices has no path; the graph splits into components.",
+      "Strongly connected (directed graph): for every pair u, v there is a path from u to v and from v to u.",
+      "Draw one small example of each."
+    ],
+    "ds-2024-endsem-q4a": [
+      "Hashing maps a key to a table index with a hash function: O(1) average search, insert and delete.",
+      "That beats linear search O(n) and binary search O(log n).",
+      "Applications: compiler symbol tables, database indexes, caches, password storage, sets and dictionaries.",
+      "It needs a good hash function and a collision strategy."
+    ],
+    "ds-2024-endsem-q4b-i": [
+      "Vertices model devices or people, edges model links; weights model cost, distance or bandwidth.",
+      "Pro: ready-made algorithms for shortest paths, spanning trees, BFS/DFS and connectivity.",
+      "Pro: any topology fits, including cycles and many-to-many links.",
+      "Con: big networks need a lot of memory (an adjacency matrix is O(V*V)) and some algorithms are expensive.",
+      "Con: networks that change often need constant updates."
+    ],
+    "ds-2024-endsem-q4b-ii": [
+      "Insert: if (rear + 1) % N == front, overflow; else rear = (rear + 1) % N and store the item (set front = 0 on the first insert).",
+      "Delete: if front == -1, underflow; else take queue[front]; if front == rear, reset both to -1, else front = (front + 1) % N.",
+      "The modulo wrap-around reuses space freed by deletions, unlike a linear queue.",
+      "Trace a few inserts and deletes to show the wrap."
+    ],
+    "ds-2025-endsem-q1a": [
+      "An ADT says what data is stored and what operations are allowed, not how they are implemented.",
+      "Ticket counter line: a queue ADT (enqueue, dequeue, FIFO).",
+      "Pile of plates: a stack ADT (push, pop, LIFO).",
+      "The same ADT can be implemented with an array or a linked list."
+    ],
+    "ds-2025-endsem-q1b": [
+      "Insert after key: walk from head until node->data == key; report it if the key isn't found.",
+      "newNode->next = cur->next, then cur->next = newNode (in this order, or the rest of the list is lost).",
+      "Delete first: if head is NULL, report underflow; else temp = head, head = head->next, free(temp).",
+      "Both are O(1) once the position is known."
+    ],
+    "ds-2025-endsem-q1c-i": [
+      "Enqueue 1, 2, 3: front = 0, rear = 2.",
+      "Dequeue twice removes 1 and 2: front = 2, rear = 2, only 3 is left.",
+      "Enqueue 4 and 5: rear = 4, the last index.",
+      "Enqueue 6: overflow, because rear = size - 1 even though slots 0 and 1 are free.",
+      "That wasted space is the reason circular queues exist."
+    ],
+    "ds-2025-endsem-q1c-ii": [
+      "A node has prev, data and next.",
+      "If the list is empty, the new node becomes head.",
+      "Otherwise walk to the last node (or use a tail pointer): last->next = newNode, newNode->prev = last.",
+      "Set newNode->next = NULL.",
+      "O(n) without a tail pointer, O(1) with one."
+    ],
+    "ds-2025-endsem-q2a-i": [
+      "Use an array stack[MAX] and top = -1.",
+      "push: if top == MAX - 1, overflow; else stack[++top] = x.",
+      "pop: if top == -1, underflow; else return stack[top--].",
+      "peek: if not empty, return stack[top].",
+      "Every operation is O(1)."
+    ],
+    "ds-2025-endsem-q2a-ii": [
+      "In a circular linked list the last node points back to the first instead of NULL.",
+      "Keeping a pointer to the last node gives the head as last->next, so inserting at either end is O(1).",
+      "Insert at beginning: new->next = last->next; last->next = new.",
+      "Traversal stops when it gets back to the starting node, not at NULL.",
+      "Handle the single-node case separately when deleting."
+    ],
+    "ds-2025-endsem-q2b-i": [
+      "A binary tree: every node has at most two children, left and right.",
+      "Array: root at index 0, children of i at 2i + 1 and 2i + 2.",
+      "Linked: each node holds data, a left pointer and a right pointer.",
+      "Arrays suit complete trees; a skewed tree wastes most of the array.",
+      "Show both for a small tree, e.g. A with children B and C."
+    ],
+    "ds-2025-endsem-q2b-ii": [
+      "low=0, high=8, mid=4 (41): go right. mid=6 (49): go right. mid=7 (50): found in 3 comparisons.",
+      "Each step halves the range, so binary search is O(log n).",
+      "Inserting 10, 14, ... 60 in this order gives a right-skewed BST of height 9.",
+      "A skewed BST is no faster than a linked list; balanced trees such as AVL fix this."
+    ],
+    "ds-2025-endsem-q2c-i": [
+      "In-order (left, root, right): 10, 20, 30, 40, 50, 60, 70.",
+      "Pre-order (root, left, right): 40, 20, 10, 30, 60, 50, 70.",
+      "In-order of a BST always comes out sorted, a quick self-check.",
+      "Write the recursive function for each traversal."
+    ],
+    "ds-2025-endsem-q2c-ii": [
+      "Prim's algorithm builds a minimum spanning tree of a connected, weighted, undirected graph.",
+      "Start from any vertex; repeatedly add the cheapest edge that joins the tree to a new vertex.",
+      "Keep key[v] (cheapest edge to the tree), parent[v] and inMST[v].",
+      "Stop after V - 1 edges.",
+      "O(V*V) with an adjacency matrix, O(E log V) with a min-heap."
+    ],
+    "ds-2025-endsem-q3a-i": [
+      "Divide and conquer: pick a pivot and partition so smaller elements go left and larger go right.",
+      "Sort the two parts recursively; no merge step is needed.",
+      "Average O(n log n); worst case O(n*n), e.g. sorted input with the first element as pivot.",
+      "In place, not stable.",
+      "Trace one full partition on a small array."
+    ],
+    "ds-2025-endsem-q3a-ii": [
+      "Split the array into halves until every part has one element.",
+      "Merge two sorted halves by repeatedly taking the smaller front element.",
+      "O(n log n) in every case, but needs O(n) extra space.",
+      "Stable: equal elements keep their order.",
+      "Show the split tree and every merge on a small array."
+    ],
+    "ds-2025-endsem-q3b-i": [
+      "Adjacency matrix: a V x V array, a[i][j] = 1 (or the weight) if there is an edge from i to j.",
+      "Adjacency list: for each vertex, a linked list of its neighbours.",
+      "Matrix: O(V*V) space, O(1) edge check; best for dense graphs.",
+      "List: O(V + E) space, faster to visit neighbours; best for sparse graphs.",
+      "An undirected graph gives a symmetric matrix."
+    ],
+    "ds-2025-endsem-q3b-ii": [
+      "A hash function maps a key to a table index.",
+      "Division method: h(k) = k mod m, with m preferably prime.",
+      "Mid-square method: square the key and take the middle digits.",
+      "Folding method: split the key into parts and add them.",
+      "A good hash function spreads keys evenly; collisions still have to be resolved."
+    ],
+    "ds-2025-endsem-q3c": [
+      "Insert in BST order and fix the lowest unbalanced ancestor after each insertion (LL, RR, LR or RL).",
+      "Inserting 30 (RR), 4 (LL), 14 (LR), 28 (RL), 15 (RL), 10 (RL), 2 (LL), 3 (LR) and 7 (LR) each triggers a rotation.",
+      "Final tree: root 14; 4 (children 3, 9) and 21 (children 15, 28); 3 has left child 2; 9 has 7 and 10; 15 has right child 18; 28 has 26 and 30.",
+      "Show the balance factors after every step; that is what the question asks for."
+    ],
+    "ds-2025-endsem-q4a-i": [
+      "AVL: binary and height-balanced (balance factor within -1..1), O(log n); built for data in memory.",
+      "B-tree: multiway (many keys per node), all leaves on the same level; built for data on disk.",
+      "Big B-tree nodes mean fewer disk reads, so it wins for databases and file systems.",
+      "AVL wins for smaller in-memory sets with frequent lookups.",
+      "Neither is better in general: it depends on where the data lives."
+    ],
+    "ds-2025-endsem-q4a-ii": [
+      "Every element has a priority; the highest priority leaves first; equal priorities leave in arrival order.",
+      "Representation 1: an array or linked list, kept sorted (O(n) insert, O(1) delete) or unsorted (the reverse).",
+      "Representation 2: a binary heap, O(log n) insert and delete.",
+      "Another option: one ordinary queue per priority level."
+    ],
+    "ds-2025-endsem-q4b-i": [
+      "Delete as in a BST: remove a leaf directly; replace a node that has one child by that child; for two children use the in-order successor or predecessor.",
+      "Walk back up to the root, updating balance factors.",
+      "Fix any node with balance factor +2 or -2 by a single or double rotation; a deletion can need rotations at more than one level.",
+      "Show the balance factor of every node after the fix."
+    ],
+    "ds-2025-endsem-q4b-ii": [
+      "BFS uses a queue and explores level by level; DFS uses a stack (or recursion) and goes deep first.",
+      "Time for both: O(V + E) with adjacency lists, O(V*V) with a matrix.",
+      "Space: BFS holds a whole level (up to O(V)); DFS holds the current path (up to O(V)).",
+      "BFS finds shortest paths in unweighted graphs; DFS suits cycle detection and topological sort."
+    ],
+    "ds-2026-endsem-q1a": [
+      "A data structure is a way of organising data in memory so it can be used efficiently.",
+      "Traversing: visiting every element once.",
+      "Searching: finding the location of an element.",
+      "Inserting and deleting: adding or removing an element.",
+      "Also worth naming: sorting and merging."
+    ],
+    "ds-2026-endsem-q1b": [
+      "Build a max-heap from the array (sift down from the last non-leaf node up to the root).",
+      "Swap the root (the largest) with the last element, shrink the heap by one and sift the new root down.",
+      "Repeat until one element is left; the array is now sorted in ascending order.",
+      "O(n log n) in every case, in place, not stable.",
+      "Show the heap after every swap on a small array."
+    ],
+    "ds-2026-endsem-q1c": [
+      "Keep three variables first, second and third, starting at the smallest possible value.",
+      "If x > first: third = second, second = first, first = x.",
+      "Else if x > second (and x != first): third = second, second = x. Else if x > third (and x != second): third = x.",
+      "One pass over the 10 elements, O(n), no sorting.",
+      "Say how duplicates are handled."
+    ],
+    "ds-2026-endsem-q2a-i": [
+      "Nodes form a singly linked list whose last node (rear) points back to front.",
+      "Enqueue: create a node; if empty, front = rear = node; else rear->next = node, rear = node; then rear->next = front.",
+      "Dequeue: if empty, underflow; if front == rear, free it and empty the queue; else front = front->next and rear->next = front.",
+      "No fixed size: it overflows only when memory runs out."
+    ],
+    "ds-2026-endsem-q2a-ii": [
+      "Stack 1 starts at index 0 and grows right (top1 = -1); stack 2 starts at n - 1 and grows left (top2 = n).",
+      "Overflow (for both stacks): top1 + 1 == top2, the array is full.",
+      "Underflow: stack 1 when top1 == -1; stack 2 when top2 == n.",
+      "Uses all n slots, unlike giving each stack a fixed half."
+    ],
+    "ds-2026-endsem-q2b-i": [
+      "AVL tree: a BST where every node's balance factor (height of left minus height of right) is -1, 0 or +1.",
+      "Single rotation: the LL case is fixed by a right rotation, the RR case by a left rotation.",
+      "Double rotation: LR is a left rotation on the child then a right rotation on the node; RL is the mirror image.",
+      "This keeps the height O(log n), so search, insert and delete stay O(log n).",
+      "Draw before and after diagrams for each rotation."
+    ],
+    "ds-2026-endsem-q2b-ii": [
+      "Use three pointers: prev = NULL, cur = head, next.",
+      "Loop while cur != NULL: next = cur->next; cur->next = prev; prev = cur; cur = next.",
+      "At the end, head = prev.",
+      "O(n) time and O(1) extra space; a recursive version also works."
+    ],
+    "ds-2026-endsem-q2c-i": [
+      "Pre-order (root, left, right): 40, 20, 10, 30, 60, 50, 70.",
+      "Post-order (left, right, root): 10, 30, 20, 50, 70, 60, 40.",
+      "In-order (left, root, right) would give 10, 20, 30, 40, 50, 60, 70.",
+      "Write the recursive function for each traversal."
+    ],
+    "ds-2026-endsem-q2c-ii": [
+      "Not unique in general: pre-order and post-order don't say whether a single child is a left or a right child.",
+      "Example: pre-order A B and post-order B A fit both 'B is the left child of A' and 'B is the right child of A'.",
+      "It is unique for a full binary tree (every node has 0 or 2 children).",
+      "In-order together with pre-order (or post-order) always gives a unique tree."
+    ],
+    "ds-2026-endsem-q3-1-i": [
+      "Pick a pivot and partition: smaller elements to its left, larger to its right; the pivot is now in its final place.",
+      "Recursively sort the left and right parts.",
+      "Average O(n log n); worst case O(n*n) when the pivot is always the smallest or largest.",
+      "In place, not stable.",
+      "Trace one partition step by step, showing the i and j pointers."
+    ],
+    "ds-2026-endsem-q3-1-ii": [
+      "BST: for every node, keys in the left subtree are smaller and keys in the right subtree are larger.",
+      "Inserting 50, 55, 60, 65, 45, 40, 35, 32: 50 is the root; 55, 60, 65 run down the right; 45, 40, 35, 32 run down the left.",
+      "Deleting in reverse order (32, 35, 40, 45, 65, 60, 55, 50): each node is a leaf when it is deleted, so it is simply removed.",
+      "Also state the other delete cases: one child (link the child up), two children (use the in-order successor).",
+      "Draw the tree after every insert and delete."
+    ],
+    "ds-2026-endsem-q3-2-i": [
+      "B-tree: keys and records in every node; B+ tree: records only in the leaves.",
+      "B+ tree internal nodes hold only keys, so they fit more keys and the tree is shorter.",
+      "B+ tree leaves are linked in order, making range queries and full scans fast.",
+      "In a B-tree a search may stop early at an internal node; in a B+ tree it always reaches a leaf.",
+      "Both are balanced multiway trees with all leaves on the same level."
+    ],
+    "ds-2026-endsem-q3-2-ii": [
+      "Huffman's algorithm: repeatedly join the two smallest weights into a new node whose weight is their sum.",
+      "Continue until one tree is left; it has the minimum weighted path length.",
+      "Weighted path length = sum of (weight x depth) over all the leaves.",
+      "The paper lists 8 data items but prints only 7 weights; state the weight you assume for H.",
+      "Show the list of weights after every merge."
+    ],
+    "ds-2026-endsem-q3-3": [
+      "A graph G = (V, E): a set of vertices and a set of edges joining pairs of vertices.",
+      "Graphs can be directed or undirected, weighted or unweighted.",
+      "Adjacency matrix: a V x V array, O(V*V) space.",
+      "Adjacency list: a linked list of neighbours for each vertex, O(V + E) space.",
+      "Use a matrix for dense graphs and lists for sparse ones."
+    ],
+    "ds-2026-endsem-q4a": [
+      "mergeSort(a, l, r): if l < r, find mid, sort both halves recursively, then merge them.",
+      "merge() copies the two sorted halves and repeatedly takes the smaller front element.",
+      "O(n log n) in every case; O(n) extra space; stable.",
+      "Show the split tree and the merges on a small example."
+    ],
+    "ds-2026-endsem-q4b-i": [
+      "A collision happens when two different keys hash to the same slot.",
+      "Separate chaining: each slot keeps a linked list of its keys.",
+      "Linear probing: try the next slot, (h + i) mod m.",
+      "Quadratic probing: try (h + i*i) mod m.",
+      "Double hashing: step by a second hash, (h1 + i*h2) mod m."
+    ],
+    "ds-2026-endsem-q4b-ii": [
+      "BFS: queue, level by level. DFS: stack or recursion, depth first. Both are O(V + E).",
+      "BFS gives the shortest path (fewest edges) in an unweighted graph.",
+      "DFS gives a topological sort of a DAG (vertices in reverse finishing order) and detects cycles.",
+      "Other uses: BFS for web crawling and peer-to-peer networks; DFS for mazes and connected components."
+    ],
+    "ds-ai-q01": [
+      "Time complexity: how the number of steps grows with input size n; space complexity: how the extra memory grows.",
+      "Big-O: an upper bound, e.g. linear search is O(n).",
+      "Big-Omega: a lower bound, e.g. any comparison sort is Omega(n log n).",
+      "Big-Theta: a tight bound (both), e.g. merge sort is Theta(n log n).",
+      "Constants and lower-order terms are dropped: 3n*n + 5n is O(n*n)."
+    ],
+    "ds-ai-q02": [
+      "A sparse matrix has most of its elements equal to zero.",
+      "Triplet form stores only the non-zero elements as (row, column, value).",
+      "The first row usually holds (rows, columns, number of non-zero values).",
+      "Saves memory and time when non-zeros are few; a linked representation also works."
+    ],
+    "ds-ai-q03": [
+      "Each node holds a coefficient, an exponent and a next pointer, kept in decreasing order of exponent.",
+      "5x^3 + 4x^2 + 2 becomes (5,3) -> (4,2) -> (2,0).",
+      "Add: walk both lists; equal exponents add coefficients; otherwise copy the term with the larger exponent.",
+      "Append whatever is left of either list; drop terms whose coefficient becomes 0.",
+      "O(m + n) for lists of m and n terms."
+    ],
+    "ds-ai-q04": [
+      "Search from head for the node whose data equals the key; report it if not found.",
+      "First node: head = node->next; if head is not NULL, head->prev = NULL.",
+      "Last node: node->prev->next = NULL.",
+      "Middle node: node->prev->next = node->next; node->next->prev = node->prev.",
+      "Free the node; O(n) for the search, O(1) for the unlinking."
+    ],
+    "ds-ai-q05": [
+      "Operands are pushed; an operator pops two (second pop is the left operand), applies, and pushes the result.",
+      "6 2 3 + gives 6 5; - gives 1.",
+      "3 8 2 / gives 1 3 4; + gives 1 7; * gives 7.",
+      "The final value left on the stack is 7."
+    ],
+    "ds-ai-q06": [
+      "A deque (double-ended queue) allows insertion and deletion at both front and rear.",
+      "Input-restricted: insert at one end only, delete at both ends.",
+      "Output-restricted: delete at one end only, insert at both ends.",
+      "Array version is circular: front = (front - 1 + N) % N for insert-front, rear = (rear + 1) % N for insert-rear.",
+      "Check full and empty before every insert and delete."
+    ],
+    "ds-ai-q07": [
+      "In a binary tree with n nodes, n + 1 pointers are NULL; threads reuse them.",
+      "A NULL right pointer points to the in-order successor; a NULL left pointer to the in-order predecessor.",
+      "A flag in each node tells a real child apart from a thread.",
+      "In-order traversal just follows successors, with no stack and no recursion."
+    ],
+    "ds-ai-q08": [
+      "In a general tree a node can have any number of children.",
+      "Left-child right-sibling: the left pointer goes to the first child, the right pointer to the next sibling.",
+      "Every general tree becomes a binary tree this way, with the root having no right child.",
+      "Draw the general tree, then the converted binary tree, for a small example."
+    ],
+    "ds-ai-q09": [
+      "Insert at the next free position, then sift up while the parent is smaller.",
+      "After 15, 5, 20: 20 5 15 (20 swaps with 15).",
+      "After 1, 17: 20 17 15 1 5 (17 swaps with 5).",
+      "After 10, 30: 30 17 20 1 5 10 15 (30 swaps with 15, then with 20).",
+      "Each insertion is O(log n)."
+    ],
+    "ds-ai-q10": [
+      "Repeatedly join the two smallest frequencies: 5+9=14, 12+13=25, 14+16=30, 25+30=55, 45+55=100.",
+      "Taking left as 0 and right as 1: f=0, c=100, d=101, a=1100, b=1101, e=111.",
+      "Code lengths stay the same whichever side you call 0; the exact bits can differ.",
+      "Total bits = 45x1 + 12x3 + 13x3 + 5x4 + 9x4 + 16x3 = 224.",
+      "No code is a prefix of another, so decoding is unambiguous."
+    ],
+    "ds-ai-q11": [
+      "Order 3: at most 2 keys per node; a third key splits the node and the middle key moves up.",
+      "30 splits [10 20 30]: 20 becomes the root. 50 splits [30 40 50]: 40 moves up, root [20 40].",
+      "70 splits [50 60 70]: 60 moves up, making the root [20 40 60], which splits again with 40 as the new root.",
+      "Final tree: root 40; 20 (children 10, 30); 60 (children 50, 70). All leaves are on the same level.",
+      "The tree grows in height only when the root splits."
+    ],
+    "ds-ai-q12": [
+      "BFS (queue) from A: A, B, C, D, E.",
+      "DFS (stack or recursion) from A: A, B, D, C, E.",
+      "Show the queue for BFS and the stack for DFS at every step.",
+      "Mark vertices as visited so D isn't added twice."
+    ],
+    "ds-ai-q13": [
+      "Finds the shortest distances from one source to every vertex in a graph with non-negative weights.",
+      "Start with dist[source] = 0 and every other distance infinite.",
+      "Repeatedly pick the unvisited vertex with the smallest distance and relax its edges: dist[v] = min(dist[v], dist[u] + w).",
+      "A negative edge can make an already-finalised vertex cheaper later, which the algorithm never revisits.",
+      "O(V*V) with an array, O((V + E) log V) with a min-heap."
+    ],
+    "ds-ai-q14": [
+      "Each pass takes the next element and inserts it into the sorted part on its left.",
+      "Pass 1: 8 34 64 51 32 21. Pass 2: 8 34 64 51 32 21. Pass 3: 8 34 51 64 32 21.",
+      "Pass 4: 8 32 34 51 64 21. Pass 5: 8 21 32 34 51 64.",
+      "O(n*n) worst case, O(n) when already sorted; stable and in place."
+    ],
+    "ds-ai-q15": [
+      "Sort by one digit at a time, from units to the largest place, keeping each pass stable.",
+      "Units: 170 90 802 2 24 45 75 66.",
+      "Tens: 802 2 24 45 66 170 75 90.",
+      "Hundreds: 2 24 45 66 75 90 170 802.",
+      "O(d x (n + 10)) for d digits; no comparisons between elements."
+    ],
+    "ds-ai-q16": [
+      "Linear search checks every element: O(n), works on unsorted data.",
+      "Binary search halves the range each step: O(log n), needs sorted data with index access.",
+      "Linear search is better for small or unsorted lists, or for a single search where sorting would cost more.",
+      "Binary search does not suit linked lists, since there is no direct access to the middle."
+    ],
+    "ds-ai-q17": [
+      "Home slot is k mod 10; on a collision, try the next slot until one is free.",
+      "23 goes to 3; 43 collides at 3 and goes to 4; 13 collides at 3 and 4 and goes to 5.",
+      "27 goes to 7; 37 collides at 7 and goes to 8.",
+      "Final table: 3:23, 4:43, 5:13, 7:27, 8:37; all other slots empty.",
+      "Keys piling up next to each other (slots 3-5) is primary clustering."
+    ],
+    "ds-ai-q18": [
+      "Field: one data item, e.g. roll number or name.",
+      "Record: all fields about one student together.",
+      "File: the collection of all student records.",
+      "Fixed-length records are simple to locate (record i starts at i x size) but waste space.",
+      "Variable-length records save space but need length fields or delimiters to find each record."
+    ],
+    "ds-ai-q19": [
+      "Sequential: records stored in key order; good for processing everything, slow for one record.",
+      "Indexed (indexed sequential): an index on the key gives fast direct access while keeping sequential order.",
+      "Relative / random: the key (or its hash) gives the record's position directly; fastest single access, no ordering.",
+      "Updates: sequential files are often rewritten; indexed files need index maintenance and overflow areas; relative files update in place.",
+      "Choose by the main access pattern: batch, mixed or direct."
+    ],
+    "ds-ai-q20": [
+      "Multi-key organisation lets records be found by more than one field, e.g. by branch and by year.",
+      "Inverted list: a separate index per secondary key listing every record with that value.",
+      "Multi-list: records with the same key value are chained together by pointers stored in the records.",
+      "Inverted lists answer combined queries by intersecting lists; multi-lists use less index space but are slower to search."
+    ]
+  }
+}
