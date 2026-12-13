@@ -4,7 +4,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 18px 0 16px;
+  padding: 18px 0 calc(16px + var(--badge-clear));
 }
 
 .top {

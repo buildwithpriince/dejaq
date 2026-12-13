@@ -2,7 +2,7 @@
   max-width: var(--page-max);
   margin: 0 auto;
   min-height: 100dvh;
-  padding: 14px var(--gutter) 96px;
+  padding: 14px var(--gutter) calc(96px + var(--badge-clear));
 }
 
 .topBar {
@@ -344,7 +344,7 @@
   max-width: var(--page-max);
   display: flex;
   gap: 10px;
-  padding: 12px var(--gutter) max(14px, env(safe-area-inset-bottom));
+  padding: 12px var(--gutter) calc(max(14px, env(safe-area-inset-bottom)) + var(--badge-clear));
   background: linear-gradient(to top, var(--paper) 70%, rgba(236, 233, 225, 0));
   z-index: 5;
 }

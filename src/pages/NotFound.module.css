@@ -1,7 +1,7 @@
 .page {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 48px var(--gutter);
+  padding: 48px var(--gutter) calc(48px + var(--badge-clear));
 }
 
 .code {

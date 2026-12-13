@@ -7,7 +7,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: 14px 22px max(22px, env(safe-area-inset-bottom));
+  padding: 14px 22px calc(max(22px, env(safe-area-inset-bottom)) + var(--badge-clear));
   overflow: hidden;
   user-select: none;
   touch-action: pan-y;

@@ -48,4 +48,8 @@
   --page-max: 560px;
   --gutter: 20px;
   --touch-min: 44px;
+  /* Embarko injects a fixed 98×36 badge 12px from the bottom-left corner of every
+     page, above everything. Keep tappable things and the last line of text out of
+     that strip: fixed bottom bars and page ends add this much space. */
+  --badge-clear: 56px;
 }

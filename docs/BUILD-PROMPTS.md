@@ -104,13 +104,18 @@ then `npm run deploy`; see "Embarko platform notes" in CLAUDE.md):
 - [ ] Spoofing test: (b) a fake `X-Forwarded-For` sent with curl does NOT change
       `req.ip`: PASS (same `npm run check:ip` run; it compares the rate limiter's
       `pk` key with and without `X-Forwarded-For: 203.0.113.9`)
-- [ ] CSP meta tag (plan below) in the built index.html; zero CSP violations on
+- [x] CSP meta tag (plan below) in the built index.html; zero CSP violations on
       every route; Embarko badge still shows; share card still renders
+      (live, 14 Dec: `E2E_BASE_URL=https://dejaq.embarko.app npm run e2e`, zero
+      violations at 390 and 360 px, every card exports 1080×1920)
       (locally done: vite-plugins/csp-meta.ts + tests/csp-meta.test.ts; `npm run e2e`
       shows zero violations on every route and the cards render. The client sets
       zod to jitless, or its eval probe is reported as a violation. Badge: after deploy)
-- [ ] Badge hash check: `node scripts/badge-hashes.mjs` after the deploy prints
-      the same three hashes as the meta tag
+- [x] Badge hash check: `node scripts/badge-hashes.mjs` after the deploy prints
+      the same three hashes as the meta tag (14 Dec: all three match)
+- [ ] Nothing tappable under the Embarko badge (found live 14 Dec: it covered the
+      Wrapped share button and the left end of the radar and receipt bars; fixed
+      with `--badge-clear`, needs the next deploy)
 
 **CSP plan (tested 13 Dec 2026 on a scratch page in Chromium: zero violations,
 badge renders; with wrong hashes the badge is blocked, so the test is real).**

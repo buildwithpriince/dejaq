@@ -79,3 +79,50 @@ test("receipt share card renders to a 1080×1920 PNG", async ({ page }) => {
   const buf = Buffer.concat(await (await (await download).createReadStream()).toArray());
   expect([buf.readUInt32BE(16), buf.readUInt32BE(20)]).toEqual([1080, 1920]);
 });
+
+// Embarko injects a fixed 98×36 badge 12px from the bottom-left corner of every
+// page (measured live, 14 Dec 2026). Locally there is no badge, so put a
+// stand-in of the same size there; on the live site the real one is used.
+async function badgeRect(page: Page) {
+  return page.evaluate(() => {
+    let el = document.querySelector<HTMLElement>("embarko-badge");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "badge-stand-in";
+      Object.assign(el.style, { position: "fixed", left: "12px", bottom: "12px", width: "98px", height: "36px", zIndex: "2147483646" });
+      document.body.append(el);
+    }
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  });
+}
+
+for (const path of ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/wrapped", "/s/ds/receipt", "/unlock", "/nope"]) {
+  test(`${path}: nothing tappable sits under the Embarko badge`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const badge = await badgeRect(page);
+    for (const where of ["top", "bottom"] as const) {
+      if (where === "bottom") await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(150);
+      // Scrolling content may pass under the badge mid-scroll (it can be scrolled
+      // clear); fixed controls never may, and at the page end nothing may.
+      const covered = await page.evaluate(({ b, onlyFixed }) => {
+        const isFixed = (el: Element | null): boolean => {
+          for (; el; el = el.parentElement) if (["fixed", "sticky"].includes(getComputedStyle(el).position)) return true;
+          return false;
+        };
+        const hits: string[] = [];
+        for (const el of document.querySelectorAll<HTMLElement>("a, button, [role=button], input, select, textarea")) {
+          if (onlyFixed && !isFixed(el)) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          const overlap = r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+          if (overlap) hits.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 30)}"`);
+        }
+        return hits;
+      }, { b: badge, onlyFixed: where === "top" });
+      expect(covered, `scrolled to ${where}`).toEqual([]);
+    }
+  });
+}

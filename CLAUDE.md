@@ -94,6 +94,11 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   which browsers enforce together with Embarko's header (Phase 2, see the plan
   in docs/BUILD-PROMPTS.md). A meta CSP cannot set `frame-ancestors`;
   X-Frame-Options DENY covers framing.
+- **The badge covers the bottom-left corner.** It is a fixed 98×36 px pill,
+  12 px from the left and bottom edges, above every z-index, on every page.
+  Fixed bottom bars and page ends add `var(--badge-clear)` (56 px, tokens.css),
+  and `npm run e2e` fails if any link or button sits under it (a same-size
+  stand-in locally, the real badge with `E2E_BASE_URL`).
 - **Two proxies sit in front of the app.** `X-Forwarded-For` arrives as
   `[client, Embarko edge]` and the socket peer is a second proxy. So
   `trust proxy 1` makes `req.ip` the edge's IP (every user would share one rate
