@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { paperRequiredMarks, validateSubject, type SubjectFile } from "../shared/subject.js";
 import { fixture } from "./fixtures/subject.js";
 
-const dsPath = new URL("../data/subjects/ds.json", import.meta.url);
 
 describe("required marks", () => {
   it("counts an OR pair as half each and 'any 3 of 5' as 3/5 each", () => {
@@ -68,10 +67,28 @@ describe("validateSubject rejects", () => {
   });
 });
 
-describe("data/subjects/ds.json", () => {
-  const ds: unknown = JSON.parse(readFileSync(dsPath, "utf8"));
+describe("data/subjects/*.json", () => {
+  const dir = new URL("../data/subjects/", import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
 
-  it("passes validation", () => {
-    expect(validateSubject(ds).errors).toEqual([]);
+  it("includes ds.json", () => {
+    expect(files).toContain("ds.json");
   });
+
+  for (const file of files) {
+    const data: unknown = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
+
+    it(`${file} passes validation`, () => {
+      expect(validateSubject(data).errors).toEqual([]);
+    });
+
+    it(`${file}: every figureCrop is a file in public/`, () => {
+      const s = data as SubjectFile;
+      for (const q of [...s.questions, ...s.aiPool]) {
+        if (!q.figureCrop) continue;
+        expect(q.figureCrop).toMatch(/^\/figures\/[a-z0-9]+\/[a-z0-9-]+\.(jpg|png|webp)$/);
+        expect(existsSync(new URL(`../public${q.figureCrop}`, import.meta.url))).toBe(true);
+      }
+    });
+  }
 });
