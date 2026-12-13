@@ -85,16 +85,18 @@ oopj and am3 the same way. Phase 2 may start on DS alone.
 > API with files, with a download fallback. The disclaimer line appears on the
 > radar, receipt and every share card. Check each screen at 390 px and 360 px.
 
-- [ ] Screens match the mockups
+- [x] Screens match the mockups (checked at 390 and 360 px in the browser, 14 Dec)
 - [ ] Share cards render on iPhone Safari and Android Chrome (pre-made texture PNG, no live filter)
+      (Edge/Chromium verified by `npm run e2e`: every card exports a 1080×1920 PNG; phones still to check)
 - [ ] Service worker added; offline test passes (or the claim is removed)
+      (deferred to Phase 4; the app makes no offline claim until then)
 - [ ] A share card posts to an Instagram story from your phone
-- [ ] Disclaimer visible everywhere it should be
+- [x] Disclaimer visible everywhere it should be (radar, receipt, all 6 share cards; `npm run e2e`)
 
 **Ships with the Phase 2 deploy** (one deploy for the phase: `npm run deploy -- --dry-run`,
 then `npm run deploy`; see "Embarko platform notes" in CLAUDE.md):
 
-- [ ] `app.set("trust proxy", 2)` in server/app.ts (Embarko has two proxies; 1 gives
+- [x] `app.set("trust proxy", 2)` in server/app.ts (Embarko has two proxies; 1 gives
       the edge's IP). Update its comment, and add a supertest case where two
       X-Forwarded-For hops resolve to the first (client) address.
 - [ ] After the deploy, on the phone's network (laptop on the phone's hotspot):
@@ -104,6 +106,9 @@ then `npm run deploy`; see "Embarko platform notes" in CLAUDE.md):
       `pk` key with and without `X-Forwarded-For: 203.0.113.9`)
 - [ ] CSP meta tag (plan below) in the built index.html; zero CSP violations on
       every route; Embarko badge still shows; share card still renders
+      (locally done: vite-plugins/csp-meta.ts + tests/csp-meta.test.ts; `npm run e2e`
+      shows zero violations on every route and the cards render. The client sets
+      zod to jitless, or its eval probe is reported as a violation. Badge: after deploy)
 - [ ] Badge hash check: `node scripts/badge-hashes.mjs` after the deploy prints
       the same three hashes as the meta tag
 

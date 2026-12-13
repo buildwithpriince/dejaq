@@ -1,0 +1,156 @@
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { CATALOG } from "@shared/catalog";
+import { ChevronLeft, ChevronRight, CloseIcon, ShareIcon } from "../components/Icons";
+import { CardFrame } from "../components/share/CardFrame";
+import { ShareSheet } from "../components/share/ShareSheet";
+import { useSubject } from "../lib/subjects";
+import NotFound from "./NotFound";
+import { SLIDES, type WrappedData } from "./wrapped/content";
+import styles from "./wrapped/Wrapped.module.css";
+
+export default function Wrapped() {
+  const { code } = useParams();
+  const entry = CATALOG.find((c) => c.code === code);
+  const view = useSubject(entry ? code : undefined);
+  if (!entry) return <NotFound />;
+  if (view.state !== "ready") {
+    return (
+      <main className={`${styles.slide} ${styles.night}`}>
+        <p className={styles.lead}>
+          {view.state === "loading" ? "loading your wrapped…" : "couldn't load this subject. head back and try again."}
+        </p>
+        <Link to={`/s/${entry.code}`} className={styles.ghost}>
+          back to radar
+        </Link>
+      </main>
+    );
+  }
+  return <Story d={{ ...view.data, entry }} />;
+}
+
+function Story({ d }: { d: WrappedData }) {
+  const [i, setI] = useState(0);
+  const [sharing, setSharing] = useState(false);
+  const navigate = useNavigate();
+  const startX = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const last = SLIDES.length - 1;
+  const slide = SLIDES[i]!;
+  const radarPath = `/s/${d.entry.code}`;
+
+  const go = useCallback((n: number) => setI((cur) => Math.max(0, Math.min(last, cur + n))), [last]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (sharing) return;
+      if (e.key === "ArrowRight") go(1);
+      else if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "Escape") navigate(radarPath);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, navigate, radarPath, sharing]);
+
+  // Tap the left third to go back, anywhere else to go forward (story style).
+  const onTap = (e: MouseEvent<HTMLDivElement>) => {
+    if (swiped.current) {
+      swiped.current = false; // the click that ends a swipe is not a tap
+      return;
+    }
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    go(e.clientX - box.left < box.width / 3 ? -1 : 1);
+  };
+  const onDown = (e: PointerEvent) => {
+    startX.current = e.clientX;
+  };
+  const onUp = (e: PointerEvent) => {
+    if (startX.current === null) return;
+    const dx = e.clientX - startX.current;
+    startX.current = null;
+    if (Math.abs(dx) > 60) {
+      swiped.current = true;
+      go(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const Content = slide.Content;
+  const kicker = `${d.entry.shortName.toUpperCase()} · WRAPPED`;
+
+  return (
+    <main className={`${styles.slide} ${styles[slide.theme]}`} onPointerDown={onDown} onPointerUp={onUp}>
+      <div className={styles.progress} aria-hidden="true">
+        {SLIDES.map((s, n) => (
+          <span key={s.key} className={n <= i ? styles.barOn : styles.barOff} />
+        ))}
+      </div>
+
+      <header className={styles.top}>
+        <span className={styles.mark}>déjà q</span>
+        <span className={styles.kicker}>{kicker}</span>
+        <Link to={radarPath} className={styles.close} aria-label="Close wrapped">
+          <CloseIcon />
+        </Link>
+      </header>
+
+      <h1 className="dq-sr">
+        {d.entry.name} wrapped
+      </h1>
+      <p className="dq-sr" aria-live="polite">
+        Slide {i + 1} of {SLIDES.length}: {slide.label}
+      </p>
+
+      <div className={styles.body} onClick={onTap}>
+        <div className={styles.content} key={slide.key}>
+          <Content d={d} ink="live" />
+        </div>
+      </div>
+
+      <footer className={styles.foot}>
+        {slide.key === "repeat" ? (
+          <Link to={`${radarPath}/practice`} className={styles.cta}>
+            lock in on this one
+          </Link>
+        ) : slide.key === "receipt" ? (
+          <Link to={radarPath} className={styles.cta}>
+            lock in
+          </Link>
+        ) : null}
+        <div className={styles.navRow}>
+          <button type="button" className={styles.share} onClick={() => setSharing(true)}>
+            <ShareIcon /> {slide.key === "receipt" ? "share my receipt" : "share this slide"}
+          </button>
+          <div className={styles.arrows}>
+            <button type="button" className={styles.arrow} onClick={() => go(-1)} disabled={i === 0} aria-label="Previous slide">
+              <ChevronLeft size={20} />
+            </button>
+            {i < last ? (
+              <button type="button" className={styles.next} onClick={() => go(1)}>
+                TAP<span className="dq-sr"> for the next slide</span> <ChevronRight />
+              </button>
+            ) : (
+              <Link to={`${radarPath}/receipt`} className={styles.next}>
+                FULL RECEIPT <ChevronRight />
+              </Link>
+            )}
+          </div>
+        </div>
+      </footer>
+
+      <ShareSheet
+        open={sharing}
+        onClose={() => setSharing(false)}
+        filename={`dejaq-${d.entry.code}-${slide.key}.png`}
+        title={`my ${d.entry.shortName} wrapped`}
+        card={
+          <CardFrame theme={slide.theme} kicker={kicker} cta={slide.key === "receipt" ? "get your receipt" : "get yours"}>
+            <div className={styles.cardContent}>
+              <Content d={d} ink="print" />
+            </div>
+          </CardFrame>
+        }
+      />
+    </main>
+  );
+}

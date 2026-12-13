@@ -16,6 +16,17 @@
   --green-stamp: #1f7a4d;
   --white: #ffffff;
 
+  /* contrast-safe variants (CLAUDE.md: text ≥ 4.5:1). --stamp-red is 3.4:1 on
+     paper, so it is only for stamps, fills and big display text (≥ 24px). */
+  --stamp-red-ink: #b8301f; /* small red text: 5.0:1 on paper, 6.0:1 on white */
+  --stamp-red-fill: #d43827; /* red buttons with white text: 4.8:1 */
+  --night: #121212; /* dark slides and receipt backdrop */
+  --night-soft: #1a1a1a;
+  --on-night-muted: #bdb8ad; /* 9.5:1 on night */
+  --rule: #beb9ae; /* hairlines on paper */
+  --ink-faded: #5a564e; /* greyed-out rows: 6.0:1 on paper */
+  --dash: #8c877c; /* dashed empty heatmap cells (decorative) */
+
   /* type: self-hosted via @fontsource (see src/main.tsx) */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;

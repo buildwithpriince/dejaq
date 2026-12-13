@@ -1,7 +1,15 @@
 .page {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 18px 14px 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 0 16px;
+}
+
+.top {
+  position: relative;
+  padding: 0 14px;
 }
 
 /* Mockup (B2-Sticker-Home): 112px / 96px, weight 800, -7px tracking at 390px wide.
@@ -18,4 +26,239 @@
 
 .q {
   color: var(--stamp-red);
+}
+
+.tagline {
+  margin: 6px 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+}
+
+/* ---- hero */
+.hero {
+  position: relative;
+  padding: 0 var(--gutter);
+  margin-top: 22px;
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.heroTitle {
+  margin: 4px 0 0;
+  font-size: 54px;
+  line-height: 50px;
+  font-weight: var(--weight-black);
+  letter-spacing: -3px;
+}
+
+.seal {
+  position: absolute;
+  right: 18px;
+  top: -4px;
+  width: 112px;
+  height: 112px;
+  transform: rotate(-14deg);
+  color: var(--stamp-red);
+}
+
+.sealRing {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 2.2px;
+  fill: currentColor;
+}
+
+.sealCount {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  fill: currentColor;
+}
+
+.sealLabel {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 8px;
+  fill: currentColor;
+}
+
+.bubble {
+  position: absolute;
+  left: 112px;
+  top: 30px;
+  font-size: 13px;
+}
+
+/* ---- lock in */
+.lockIn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  margin: 18px var(--gutter) 0;
+  padding: 0 8px 0 22px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lockIn:hover {
+  color: var(--paper);
+}
+
+.lockIn[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.lockInArrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--stamp-red-fill);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- subject slips */
+.subjects {
+  padding: 0 var(--gutter);
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slip {
+  position: relative;
+  display: block;
+  padding: 14px 16px 20px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.slipLink:hover {
+  color: var(--ink);
+}
+
+.slipLink:hover .slipTitle {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.slipTitle {
+  display: block;
+  font-size: 22px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.8px;
+  padding-right: 56px;
+}
+
+.slipMeta {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 15px;
+  color: var(--ink-muted);
+}
+
+.hot {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  font-size: 10px;
+}
+
+.soonTag {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  font-size: 9.5px;
+}
+
+/* ---- classified (locked subjects) */
+.classified {
+  position: relative;
+  background: var(--white);
+  padding: 14px 16px;
+  transform: rotate(-0.5deg);
+  min-height: 84px;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bars span {
+  display: block;
+  height: 18px;
+  background: var(--ink);
+}
+
+.bars span:first-child {
+  width: min(190px, 52%);
+}
+
+.bars span:last-child {
+  width: min(140px, 38%);
+}
+
+.classifiedMeta {
+  margin: 9px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.declassify {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-4deg);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--stamp-red-fill);
+  color: var(--white);
+  outline: var(--sticker-outline);
+  box-shadow: var(--sticker-shadow);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.declassify:hover {
+  color: var(--white);
+}
+
+.legends {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--ink-soft);
+}
+
+.footer {
+  margin-top: auto;
+  padding: 28px var(--gutter) 0;
 }

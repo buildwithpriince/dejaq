@@ -1,0 +1,231 @@
+/* Signature pieces (CLAUDE.md "Design rules"): die-cut stickers, the SVG ink
+   filter on stamps, torn and zigzag paper edges, split-flap digits, passport
+   stamps. Used through src/components/stamp/*.tsx; rotation comes in as --rot. */
+
+/* ---------- ink: the live SVG filter (#dq-ink, rendered once by <InkFilter/>) */
+.dq-ink {
+  filter: url(#dq-ink);
+  mix-blend-mode: multiply;
+}
+/* On dark backgrounds multiply would hide the colour. */
+.dq-ink--light {
+  filter: url(#dq-ink);
+  mix-blend-mode: normal;
+}
+/* Share cards: no live filter (it breaks canvas rendering on iPhone Safari);
+   a pre-made texture lays paper-coloured gaps over the stamp instead. */
+.dq-print {
+  position: relative;
+}
+.dq-print::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  background: url("/textures/ink.png") 0 0 / 96px 96px;
+  pointer-events: none;
+}
+
+/* ---------- die-cut sticker */
+.dq-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  outline: var(--sticker-outline);
+  box-shadow: var(--sticker-shadow);
+  transform: rotate(var(--rot, 0deg));
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.dq-sticker--lime {
+  background: var(--lime);
+}
+.dq-sticker--violet {
+  background: var(--violet);
+  color: var(--white);
+}
+.dq-sticker--ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+.dq-sticker--red {
+  background: var(--stamp-red-fill);
+  color: var(--white);
+}
+.dq-sticker--white {
+  background: var(--white);
+}
+.dq-sticker--pill {
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+.dq-sticker--tag {
+  border-radius: 8px;
+  padding: 4px 10px 5px;
+}
+.dq-sticker--bubble {
+  border-radius: 14px 14px 14px 2px;
+  padding: 6px 12px;
+}
+.dq-sticker--mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+a.dq-sticker:hover {
+  color: inherit;
+  filter: brightness(1.05);
+}
+
+/* ---------- stamps (ink outline + text) */
+.dq-stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--stamp-color, var(--stamp-red-ink));
+  border: 2px solid currentColor;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(var(--rot, 0deg));
+  white-space: nowrap;
+}
+.dq-stamp--box {
+  border-radius: 4px;
+  padding: 3px 7px;
+}
+.dq-stamp--round {
+  border-width: 2.5px;
+  border-radius: 50%;
+  width: var(--size, 58px);
+  height: var(--size, 58px);
+  font-size: 8px;
+}
+.dq-stamp--double {
+  border-width: 3.5px;
+  border-style: double;
+  padding: 4px 8px;
+}
+.dq-stamp--oval {
+  border-radius: 50% / 45%;
+  padding: 6px 11px;
+}
+.dq-stamp__big {
+  font-size: 1.6em;
+  line-height: 1.15;
+}
+.dq-stamp--red {
+  --stamp-color: var(--stamp-red-ink);
+}
+.dq-stamp--violet {
+  --stamp-color: var(--violet);
+}
+.dq-stamp--ink {
+  --stamp-color: var(--ink);
+}
+.dq-stamp--lime {
+  --stamp-color: var(--lime);
+}
+.dq-stamp--green {
+  --stamp-color: var(--green-stamp);
+}
+
+/* ---------- torn slip: white paper with a torn bottom edge */
+.dq-torn {
+  background: var(--white);
+  transform: rotate(var(--rot, 0deg));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
+}
+
+/* ---------- zigzag paper: receipt with zigzag top and bottom */
+.dq-zigzag {
+  background: var(--receipt);
+  transform: rotate(var(--rot, 0deg));
+  /* teeth pointing up along the top, a solid middle, teeth pointing down along the bottom */
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 6px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 11px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 6px repeat-x;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 6px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 11px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 6px repeat-x;
+}
+
+/* ---------- split-flap digits */
+.dq-flap {
+  display: inline-flex;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  perspective: 300px;
+}
+.dq-flap__cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0.9em;
+  padding: 0.12em 0.14em;
+  border-radius: 4px;
+  background: var(--night);
+  color: var(--paper);
+  line-height: 1;
+  animation: dq-flap 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+  transform-origin: 50% 50%;
+}
+.dq-flap__cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(236, 233, 225, 0.28);
+}
+@keyframes dq-flap {
+  0% {
+    transform: rotateX(90deg);
+  }
+  60% {
+    transform: rotateX(-12deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+/* stamps land with a thunk */
+.dq-land {
+  animation: dq-land 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes dq-land {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(var(--rot, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--rot, 0deg));
+  }
+}
+
+/* utility: visually hidden but read by screen readers */
+.dq-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

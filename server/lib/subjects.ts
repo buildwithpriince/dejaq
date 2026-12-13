@@ -1,0 +1,61 @@
+// Preloaded subject data (data/subjects/<code>.json), read once at boot.
+// A file that fails validation is skipped and logged, so one bad file can't
+// take the whole app down; npm test catches it before it ever ships.
+
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { CATALOG } from "../../shared/catalog.js";
+import { computeRadar } from "../../shared/radar.js";
+import { SubjectFileSchema, validateSubject, type SubjectFile } from "../../shared/subject.js";
+import type { SubjectSummary } from "../../shared/types.js";
+import { ROOT_DIR } from "./paths.js";
+
+export const SUBJECTS_DIR = join(ROOT_DIR, "data", "subjects");
+
+export type SubjectStore = {
+  summaries: SubjectSummary[];
+  /** Serialised JSON of each ready subject, so every request sends the same bytes. */
+  json: Map<string, string>;
+};
+
+export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
+  const json = new Map<string, string>();
+  const files = new Map<string, SubjectFile>();
+
+  for (const entry of CATALOG) {
+    const path = join(dir, `${entry.code}.json`);
+    if (!existsSync(path)) continue;
+    try {
+      const data: unknown = JSON.parse(readFileSync(path, "utf8"));
+      const { errors } = validateSubject(data);
+      if (errors.length > 0) {
+        console.error(`[subjects] ${entry.code}.json skipped: ${errors.length} validation error(s)`);
+        continue;
+      }
+      const subject = SubjectFileSchema.parse(data);
+      files.set(entry.code, subject);
+      json.set(entry.code, JSON.stringify(subject));
+    } catch (err) {
+      console.error(`[subjects] ${entry.code}.json skipped:`, err instanceof Error ? err.message : err);
+    }
+  }
+
+  const summaries = CATALOG.map((entry): SubjectSummary => {
+    const base = { code: entry.code, name: entry.name, shortName: entry.shortName };
+    if (entry.access === "locked") return { ...base, status: "locked" };
+    const subject = files.get(entry.code);
+    if (!subject) return { ...base, status: "soon" };
+    const radar = computeRadar(subject);
+    return {
+      ...base,
+      status: "open",
+      papers: radar.basedOn.papers,
+      years: radar.basedOn.years,
+      questions: subject.questions.length,
+      ...(radar.clockIt ? { clockIt: radar.clockIt.topic } : {}),
+      ...(radar.repeatOffenders[0] ? { topRepeatCount: radar.repeatOffenders[0].count } : {}),
+    };
+  });
+
+  return { summaries, json };
+}
