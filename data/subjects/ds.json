@@ -1,0 +1,442 @@
+{
+  "code": "ds",
+  "name": "Data Structures",
+  "years": [2023, 2024, 2025, 2026],
+  "papers": [
+    {
+      "paperId": "ds-2023-endsem",
+      "year": 2023,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q1a", "attempt": 1, "of": 2 },
+        { "id": "q1b", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q3-2", "attempt": 2, "of": 3 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    },
+    {
+      "paperId": "ds-2024-endsem",
+      "year": 2024,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q1a", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q3-2", "attempt": 1, "of": 2 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    },
+    {
+      "paperId": "ds-2025-endsem",
+      "year": 2025,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q1c", "attempt": 1, "of": 2 },
+        { "id": "q2a", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q2c", "attempt": 1, "of": 2 },
+        { "id": "q3a", "attempt": 1, "of": 2 },
+        { "id": "q3b", "attempt": 1, "of": 2 },
+        { "id": "q4a", "attempt": 1, "of": 2 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    },
+    {
+      "paperId": "ds-2026-endsem",
+      "year": 2026,
+      "session": "endsem",
+      "maxMarks": 70,
+      "sections": [
+        { "name": "Section I", "attempt": 2, "of": 2 },
+        { "name": "Section II", "attempt": 2, "of": 2 }
+      ],
+      "choiceGroups": [
+        { "id": "q2a", "attempt": 1, "of": 2 },
+        { "id": "q2b", "attempt": 1, "of": 2 },
+        { "id": "q2c", "attempt": 1, "of": 2 },
+        { "id": "q3-1", "attempt": 1, "of": 2 },
+        { "id": "q3-2", "attempt": 1, "of": 2 },
+        { "id": "q4b", "attempt": 1, "of": 2 }
+      ]
+    }
+  ],
+  "syllabusTopics": [
+    { "unit": "Introduction and Overview", "topic": "Data structure basics and operations", "inCurrentSyllabus": true },
+    { "unit": "Introduction and Overview", "topic": "Algorithm notation and complexity", "inCurrentSyllabus": true },
+    { "unit": "Introduction and Overview", "topic": "Arrays and strings", "inCurrentSyllabus": true },
+
+    { "unit": "Linked Lists", "topic": "Singly linked lists", "inCurrentSyllabus": true },
+    { "unit": "Linked Lists", "topic": "Doubly linked lists", "inCurrentSyllabus": true },
+    { "unit": "Linked Lists", "topic": "Circular linked lists", "inCurrentSyllabus": true },
+    { "unit": "Linked Lists", "topic": "Applications of linked lists", "inCurrentSyllabus": true },
+
+    { "unit": "Stacks", "topic": "Stack operations and array representation", "inCurrentSyllabus": true },
+    { "unit": "Stacks", "topic": "Expression conversion (infix, prefix, postfix)", "inCurrentSyllabus": true },
+    { "unit": "Stacks", "topic": "Applications of stacks", "inCurrentSyllabus": true },
+
+    { "unit": "Queues", "topic": "Linear queues", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Circular queues", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Deques", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Priority queues", "inCurrentSyllabus": true },
+    { "unit": "Queues", "topic": "Applications of queues", "inCurrentSyllabus": true },
+
+    { "unit": "Trees", "topic": "Tree terminology and binary trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Binary tree traversals", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Threaded binary trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Binary search trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Heaps and heap sort", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "AVL trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "Huffman trees and weighted path length", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "General trees", "inCurrentSyllabus": true },
+    { "unit": "Trees", "topic": "B-trees and B+ trees", "inCurrentSyllabus": true },
+
+    { "unit": "Graphs", "topic": "Graph terminology and representation", "inCurrentSyllabus": true },
+    { "unit": "Graphs", "topic": "Graph traversal (BFS and DFS)", "inCurrentSyllabus": true },
+    { "unit": "Graphs", "topic": "Applications of graphs", "inCurrentSyllabus": true },
+
+    { "unit": "Sorting and Searching", "topic": "Insertion, selection and bubble sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Merge sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Quick sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Radix sort", "inCurrentSyllabus": true },
+    { "unit": "Sorting and Searching", "topic": "Linear and binary search", "inCurrentSyllabus": true },
+
+    { "unit": "Hashing", "topic": "Hash tables and hash functions", "inCurrentSyllabus": true },
+    { "unit": "Hashing", "topic": "Collision resolution", "inCurrentSyllabus": true },
+
+    { "unit": "File Structures", "topic": "Fields, records and files", "inCurrentSyllabus": true },
+    { "unit": "File Structures", "topic": "File organisation (sequential, indexed, relative)", "inCurrentSyllabus": true },
+    { "unit": "File Structures", "topic": "Indexing and multi-key access", "inCurrentSyllabus": true }
+  ],
+  "questions": [
+    {
+      "id": "ds-2023-endsem-q1a-i", "paperId": "ds-2023-endsem", "qno": "1(a)(i)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Create a program for performing arithmetic operations on long integers.",
+      "marks": 7, "unit": "Linked Lists", "topic": "Applications of linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q1a-ii", "paperId": "ds-2023-endsem", "qno": "1(a)(ii)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Create a program to convert infix to postfix expression using stack.",
+      "marks": 7, "unit": "Stacks", "topic": "Expression conversion (infix, prefix, postfix)", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q1b-i", "paperId": "ds-2023-endsem", "qno": "1(b)(i)", "section": "Section I", "choiceGroup": "q1b",
+      "text": "How does stack support Depth First Search? Demonstrate using an example.",
+      "marks": 10, "unit": "Stacks", "topic": "Applications of stacks", "topic2": "Graph traversal (BFS and DFS)", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q1b-ii", "paperId": "ds-2023-endsem", "qno": "1(b)(ii)", "section": "Section I", "choiceGroup": "q1b",
+      "text": "Demonstrate the applications of hashing in the Rabin-Karp algorithm.",
+      "marks": 10, "unit": "Hashing", "topic": "Hash tables and hash functions", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q2a", "paperId": "ds-2023-endsem", "qno": "2(a)", "section": "Section I",
+      "text": "Implement a circular queue using arrays (all operations). Give two real world examples where a circular queue is used in the context of a computer system.",
+      "marks": 8, "unit": "Queues", "topic": "Circular queues", "style": "code", "source": "pyq", "repeatGroup": "circular-queue-ops"
+    },
+    {
+      "id": "ds-2023-endsem-q2b-i", "paperId": "ds-2023-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Evaluate the use of stack data structure in recursion. Also, describe the advantages and disadvantages of the same.",
+      "marks": 10, "unit": "Stacks", "topic": "Applications of stacks", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q2b-ii", "paperId": "ds-2023-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Write a program to demonstrate implementation of graphs (adjacency list representation of graphs) using linked list.",
+      "marks": 10, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q3-1", "paperId": "ds-2023-endsem", "qno": "3(1)", "section": "Section II",
+      "text": "Draw the AVL tree for the following entries in the following order: 35, 50, 40, 25, 30, 60, 78, 20, 28. How many left rotations and right rotations occur?",
+      "marks": 8, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "repeatGroup": "avl-construct"
+    },
+    {
+      "id": "ds-2023-endsem-q3-2-i", "paperId": "ds-2023-endsem", "qno": "3(2)(i)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Think of a scenario where a queue is more suitable than a stack and another scenario where a tree is more suitable than a graph.",
+      "marks": 5, "unit": "Queues", "topic": "Applications of queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q3-2-ii", "paperId": "ds-2023-endsem", "qno": "3(2)(ii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Compare B and B+ tree.",
+      "marks": 5, "unit": "Trees", "topic": "B-trees and B+ trees", "style": "theory", "source": "pyq", "repeatGroup": "b-vs-bplus-tree"
+    },
+    {
+      "id": "ds-2023-endsem-q3-2-iii", "paperId": "ds-2023-endsem", "qno": "3(2)(iii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "What is a singly linked list, and how does it differ from an array? Provide an example of a situation where a singly linked list is more advantageous than an array.",
+      "marks": 5, "unit": "Linked Lists", "topic": "Singly linked lists", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q4a", "paperId": "ds-2023-endsem", "qno": "4(a)", "section": "Section II",
+      "text": "Search the number 50 from the given data using binary search technique. Illustrate the searching process. 10, 14, 20, 39, 41, 45, 49, 50, 60. Draw the binary search tree for the given inputs above.",
+      "marks": 7, "unit": "Sorting and Searching", "topic": "Linear and binary search", "topic2": "Binary search trees", "style": "numerical", "source": "pyq", "repeatGroup": "binary-search-50"
+    },
+    {
+      "id": "ds-2023-endsem-q4b-i", "paperId": "ds-2023-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Implement undo and redo features of a text editor.",
+      "marks": 10, "unit": "Stacks", "topic": "Applications of stacks", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2023-endsem-q4b-ii", "paperId": "ds-2023-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Write a program to maintain a directory of names using linked list.",
+      "marks": 10, "unit": "Linked Lists", "topic": "Applications of linked lists", "style": "code", "source": "pyq"
+    },
+
+    {
+      "id": "ds-2024-endsem-q1a-i", "paperId": "ds-2024-endsem", "qno": "1(a)(i)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Define a stack and explain its primary operations.",
+      "marks": 5, "unit": "Stacks", "topic": "Stack operations and array representation", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q1a-ii", "paperId": "ds-2024-endsem", "qno": "1(a)(ii)", "section": "Section I", "choiceGroup": "q1a",
+      "text": "Describe the differences between a queue and a priority queue.",
+      "marks": 5, "unit": "Queues", "topic": "Priority queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q1b", "paperId": "ds-2024-endsem", "qno": "1(b)", "section": "Section I",
+      "text": "Illustrate how a queue can be used in a restaurant order system.",
+      "marks": 10, "unit": "Queues", "topic": "Applications of queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q2a", "paperId": "ds-2024-endsem", "qno": "2(a)", "section": "Section I",
+      "text": "Convert the following infix expressions to their prefix and postfix equivalents using stack. 1. A*B+C/D[?] 2. (A*B) + (C/D)-(D+E)",
+      "marks": 10, "unit": "Stacks", "topic": "Expression conversion (infix, prefix, postfix)", "style": "numerical", "source": "pyq", "unclear": true
+    },
+    {
+      "id": "ds-2024-endsem-q2b-i", "paperId": "ds-2024-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Differentiate between open addressing and chaining in hashing with examples.",
+      "marks": 10, "unit": "Hashing", "topic": "Collision resolution", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q2b-ii", "paperId": "ds-2024-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "State and explain collision resolution techniques in hashing.",
+      "marks": 10, "unit": "Hashing", "topic": "Collision resolution", "style": "theory", "source": "pyq", "repeatGroup": "collision-techniques"
+    },
+    {
+      "id": "ds-2024-endsem-q3-1", "paperId": "ds-2024-endsem", "qno": "3(1)", "section": "Section II",
+      "text": "Create a binary search tree from the following sequence of numbers: 45, 32, 78, 10, 55, 90. Show each insertion step.",
+      "marks": 10, "unit": "Trees", "topic": "Binary search trees", "style": "diagram", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q3-2-i", "paperId": "ds-2024-endsem", "qno": "3(2)(i)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Create an AVL tree from the following sequence of numbers: 50, 20, 70, 10, 30, 60, 80. Show each balancing step.",
+      "marks": 10, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "repeatGroup": "avl-construct"
+    },
+    {
+      "id": "ds-2024-endsem-q3-2-ii", "paperId": "ds-2024-endsem", "qno": "3(2)(ii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Define the terms \"connected graph\", \"disconnected graph\" and \"strongly connected graph\". Provide examples for each type.",
+      "marks": 10, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q4a", "paperId": "ds-2024-endsem", "qno": "4(a)", "section": "Section II",
+      "text": "Discuss the importance of hashing in data structures. Provide examples of applications where hashing is used extensively.",
+      "marks": 5, "unit": "Hashing", "topic": "Hash tables and hash functions", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q4b-i", "paperId": "ds-2024-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Evaluate the suitability of using a graph data structure to represent networks. Discuss the pros and cons.",
+      "marks": 10, "unit": "Graphs", "topic": "Applications of graphs", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2024-endsem-q4b-ii", "paperId": "ds-2024-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Write and explain the algorithm for insertion and deletion in a circular queue.",
+      "marks": 10, "unit": "Queues", "topic": "Circular queues", "style": "code", "source": "pyq", "repeatGroup": "circular-queue-ops"
+    },
+
+    {
+      "id": "ds-2025-endsem-q1a", "paperId": "ds-2025-endsem", "qno": "1(a)", "section": "Section I",
+      "text": "Define Abstract Data Type (ADT). Give two simple examples from daily life and map them to basic ADTs.",
+      "marks": 5, "unit": "Introduction and Overview", "topic": "Data structure basics and operations", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q1b", "paperId": "ds-2025-endsem", "qno": "1(b)", "section": "Section I",
+      "text": "Write pseudocode to insert a new node after a given key and to delete the first node.",
+      "marks": 5, "unit": "Linked Lists", "topic": "Singly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q1c-i", "paperId": "ds-2025-endsem", "qno": "1(c)(i)", "section": "Section I", "choiceGroup": "q1c",
+      "text": "Explain linear queue operations with front/rear movement. Show enqueue/dequeue sequence on a size-5 array for inputs: 1, 2, 3, dequeue, dequeue, 4, 5, 6.",
+      "marks": 5, "unit": "Queues", "topic": "Linear queues", "style": "numerical", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q1c-ii", "paperId": "ds-2025-endsem", "qno": "1(c)(ii)", "section": "Section I", "choiceGroup": "q1c",
+      "text": "Write a code for inserting a new node at the end of doubly linked list.",
+      "marks": 5, "unit": "Linked Lists", "topic": "Doubly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2a-i", "paperId": "ds-2025-endsem", "qno": "2(a)(i)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "Implement a stack using an array. Write push, pop, and peek with overflow/underflow checks.",
+      "marks": 7, "unit": "Stacks", "topic": "Stack operations and array representation", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2a-ii", "paperId": "ds-2025-endsem", "qno": "2(a)(ii)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "Write a pseudocode to implement circular linked list with any two operations.",
+      "marks": 7, "unit": "Linked Lists", "topic": "Circular linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2b-i", "paperId": "ds-2025-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Define a binary tree. Show array and linked representations with a small example.",
+      "marks": 6, "unit": "Trees", "topic": "Tree terminology and binary trees", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q2b-ii", "paperId": "ds-2025-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Given sorted data 10, 14, 20, 39, 41, 45, 49, 50, 60, search 50 using binary search and trace steps. Draw the BST for the same inputs.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Linear and binary search", "topic2": "Binary search trees", "style": "numerical", "source": "pyq", "repeatGroup": "binary-search-50"
+    },
+    {
+      "id": "ds-2025-endsem-q2c-i", "paperId": "ds-2025-endsem", "qno": "2(c)(i)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Explain tree traversals. Perform in-order traversal and pre-order traversal on the tree: root 40; children 20, 60; grandchildren 10, 30, 50, 70.",
+      "marks": 7, "unit": "Trees", "topic": "Binary tree traversals", "style": "numerical", "source": "pyq", "repeatGroup": "tree-traversal-root-40"
+    },
+    {
+      "id": "ds-2025-endsem-q2c-ii", "paperId": "ds-2025-endsem", "qno": "2(c)(ii)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Write a pseudocode for Prim's algorithm.",
+      "marks": 7, "unit": "Graphs", "topic": "Applications of graphs", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q3a-i", "paperId": "ds-2025-endsem", "qno": "3(a)(i)", "section": "Section II", "choiceGroup": "q3a",
+      "text": "Implement and explain quick sort with example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Quick sort", "style": "code", "source": "pyq", "repeatGroup": "quick-sort"
+    },
+    {
+      "id": "ds-2025-endsem-q3a-ii", "paperId": "ds-2025-endsem", "qno": "3(a)(ii)", "section": "Section II", "choiceGroup": "q3a",
+      "text": "Implement and explain merge sort with a worked example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Merge sort", "style": "code", "source": "pyq", "repeatGroup": "merge-sort"
+    },
+    {
+      "id": "ds-2025-endsem-q3b-i", "paperId": "ds-2025-endsem", "qno": "3(b)(i)", "section": "Section II", "choiceGroup": "q3b",
+      "text": "Explain adjacency list and adjacency matrices.",
+      "marks": 10, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "theory", "source": "pyq", "repeatGroup": "graph-representation"
+    },
+    {
+      "id": "ds-2025-endsem-q3b-ii", "paperId": "ds-2025-endsem", "qno": "3(b)(ii)", "section": "Section II", "choiceGroup": "q3b",
+      "text": "Explain hashing techniques in brief.",
+      "marks": 10, "unit": "Hashing", "topic": "Hash tables and hash functions", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q3c", "paperId": "ds-2025-endsem", "qno": "3(c)", "section": "Section II",
+      "text": "Construct AVL tree: 21, 26, 30, 9, 4, 14, 28, 18, 15, 10, 2, 3, 7 (show every step).",
+      "marks": 7, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "repeatGroup": "avl-construct"
+    },
+    {
+      "id": "ds-2025-endsem-q4a-i", "paperId": "ds-2025-endsem", "qno": "4(a)(i)", "section": "Section II", "choiceGroup": "q4a",
+      "text": "Which one is better between AVL tree and B-tree? Explain in brief.",
+      "marks": 6, "unit": "Trees", "topic": "B-trees and B+ trees", "topic2": "AVL trees", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q4a-ii", "paperId": "ds-2025-endsem", "qno": "4(a)(ii)", "section": "Section II", "choiceGroup": "q4a",
+      "text": "What are the properties of priority queue? Explain two representations of priority queue.",
+      "marks": 6, "unit": "Queues", "topic": "Priority queues", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2025-endsem-q4b-i", "paperId": "ds-2025-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Delete 52 in the given AVL tree, maintaining the balance factor property.",
+      "marks": 6, "unit": "Trees", "topic": "AVL trees", "style": "diagram", "source": "pyq", "hasFigure": true
+    },
+    {
+      "id": "ds-2025-endsem-q4b-ii", "paperId": "ds-2025-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Compare DFS and BFS algorithms in terms of time and space.",
+      "marks": 6, "unit": "Graphs", "topic": "Graph traversal (BFS and DFS)", "style": "theory", "source": "pyq", "repeatGroup": "dfs-vs-bfs"
+    },
+
+    {
+      "id": "ds-2026-endsem-q1a", "paperId": "ds-2026-endsem", "qno": "1(a)", "section": "Section I",
+      "text": "Define data structure. Explain any four fundamental operations on any data structure.",
+      "marks": 5, "unit": "Introduction and Overview", "topic": "Data structure basics and operations", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q1b", "paperId": "ds-2026-endsem", "qno": "1(b)", "section": "Section I",
+      "text": "Explain heap sort with the help of an example.",
+      "marks": 5, "unit": "Trees", "topic": "Heaps and heap sort", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q1c", "paperId": "ds-2026-endsem", "qno": "1(c)", "section": "Section I",
+      "text": "Write a program to find the third highest number in an array of 10 elements without sorting the array.",
+      "marks": 5, "unit": "Introduction and Overview", "topic": "Arrays and strings", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2a-i", "paperId": "ds-2026-endsem", "qno": "2(a)(i)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "Write a program of a circular queue using singly linked list of n elements, along with that define enqueue and dequeue operations of queue.",
+      "marks": 7, "unit": "Queues", "topic": "Circular queues", "topic2": "Singly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2a-ii", "paperId": "ds-2026-endsem", "qno": "2(a)(ii)", "section": "Section I", "choiceGroup": "q2a",
+      "text": "In an array of n elements, two stacks are implemented: one stack from left to right in the array and another stack from right to left. Define the overflow condition and underflow condition for both the stacks.",
+      "marks": 7, "unit": "Stacks", "topic": "Stack operations and array representation", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2b-i", "paperId": "ds-2026-endsem", "qno": "2(b)(i)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "What are the conditions to make a binary tree an AVL tree? Explain single rotation as well as double rotation of AVL tree.",
+      "marks": 6, "unit": "Trees", "topic": "AVL trees", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2b-ii", "paperId": "ds-2026-endsem", "qno": "2(b)(ii)", "section": "Section I", "choiceGroup": "q2b",
+      "text": "Write a program to reverse a singly linked list.",
+      "marks": 6, "unit": "Linked Lists", "topic": "Singly linked lists", "style": "code", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q2c-i", "paperId": "ds-2026-endsem", "qno": "2(c)(i)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Explain tree traversals. Perform post-order and pre-order traversal on the tree: root 40; children 20, 60; grandchildren 10, 30, 50, 70.",
+      "marks": 7, "unit": "Trees", "topic": "Binary tree traversals", "style": "numerical", "source": "pyq", "repeatGroup": "tree-traversal-root-40"
+    },
+    {
+      "id": "ds-2026-endsem-q2c-ii", "paperId": "ds-2026-endsem", "qno": "2(c)(ii)", "section": "Section I", "choiceGroup": "q2c",
+      "text": "Is it possible to make a unique binary tree if we know the pre-order and post-order traversals? If yes, justify it; if no, prove it (with the help of an example for both cases).",
+      "marks": 7, "unit": "Trees", "topic": "Binary tree traversals", "style": "theory", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q3-1-i", "paperId": "ds-2026-endsem", "qno": "3(1)(i)", "section": "Section II", "choiceGroup": "q3-1",
+      "text": "Implement and explain quick sort with a worked example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Quick sort", "style": "code", "source": "pyq", "repeatGroup": "quick-sort"
+    },
+    {
+      "id": "ds-2026-endsem-q3-1-ii", "paperId": "ds-2026-endsem", "qno": "3(1)(ii)", "section": "Section II", "choiceGroup": "q3-1",
+      "text": "What are the conditions for a tree to be called a binary search tree? Insert elements 50, 55, 60, 65, 45, 40, 35, 32 in a binary search tree and delete all the above elements in reverse order.",
+      "marks": 6, "unit": "Trees", "topic": "Binary search trees", "style": "diagram", "source": "pyq"
+    },
+    {
+      "id": "ds-2026-endsem-q3-2-i", "paperId": "ds-2026-endsem", "qno": "3(2)(i)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Compare B+ trees and B-trees.",
+      "marks": 10, "unit": "Trees", "topic": "B-trees and B+ trees", "style": "theory", "source": "pyq", "repeatGroup": "b-vs-bplus-tree"
+    },
+    {
+      "id": "ds-2026-endsem-q3-2-ii", "paperId": "ds-2026-endsem", "qno": "3(2)(ii)", "section": "Section II", "choiceGroup": "q3-2",
+      "text": "Construct the tree T with minimum weighted path length. Suppose A, B, C, D, E, F, G and H are 8 data items, and suppose they are assigned weights as follows: Data item: A B C D E F G; Weight: 22 5 11 19 2 11 25 [?]",
+      "marks": 10, "unit": "Trees", "topic": "Huffman trees and weighted path length", "style": "diagram", "source": "pyq", "unclear": true
+    },
+    {
+      "id": "ds-2026-endsem-q3-3", "paperId": "ds-2026-endsem", "qno": "3(3)", "section": "Section II",
+      "text": "Define graph. How is a graph represented in computer memory?",
+      "marks": 7, "unit": "Graphs", "topic": "Graph terminology and representation", "style": "theory", "source": "pyq", "repeatGroup": "graph-representation"
+    },
+    {
+      "id": "ds-2026-endsem-q4a", "paperId": "ds-2026-endsem", "qno": "4(a)", "section": "Section II",
+      "text": "Write a program of merge sort and explain with example.",
+      "marks": 6, "unit": "Sorting and Searching", "topic": "Merge sort", "style": "code", "source": "pyq", "repeatGroup": "merge-sort"
+    },
+    {
+      "id": "ds-2026-endsem-q4b-i", "paperId": "ds-2026-endsem", "qno": "4(b)(i)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "What is collision in hashing? Describe any three collision techniques.",
+      "marks": 6, "unit": "Hashing", "topic": "Collision resolution", "style": "theory", "source": "pyq", "repeatGroup": "collision-techniques"
+    },
+    {
+      "id": "ds-2026-endsem-q4b-ii", "paperId": "ds-2026-endsem", "qno": "4(b)(ii)", "section": "Section II", "choiceGroup": "q4b",
+      "text": "Compare DFS and BFS algorithms with typical applications (topological sort, shortest path on unweighted graphs).",
+      "marks": 6, "unit": "Graphs", "topic": "Graph traversal (BFS and DFS)", "style": "theory", "source": "pyq", "repeatGroup": "dfs-vs-bfs"
+    }
+  ],
+  "aiPool": [],
+  "keyPoints": {}
+}
