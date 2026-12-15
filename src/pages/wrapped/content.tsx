@@ -7,6 +7,8 @@ import type { SubjectFile } from "@shared/subject";
 import { FlapDigit, InkStamp, PassportStamp } from "../../components/stamp";
 import { deg, vars } from "../../components/stamp/style";
 import { marks, pct, plural, yy } from "../../lib/format";
+import { PC, useMedia } from "../../lib/useMedia";
+import { YearPath } from "../subject/OffenderCard";
 import styles from "./Wrapped.module.css";
 
 export type WrappedData = { subject: SubjectFile; radar: Radar; entry: CatalogEntry };
@@ -45,15 +47,14 @@ export function MainCharacter({ d, ink }: Props) {
       <div className={styles.bigWordWrap}>
         <p
           className={`${ink === "live" ? "dq-ink--light" : "dq-print"} ${styles.bigWord}`}
-          style={vars({ chars: longest })}
+          style={vars({ chars: longest, lines: words.length })}
         >
           {words.map((w, i) => (
             <span key={i}>{w}</span>
           ))}
         </p>
         <InkStamp shape="double" tone="lime" rotate={10} ink={ink === "live" ? "live-light" : "print"} className={styles.mainStamp}>
-          MAIN
-          <br />
+          MAIN <br />
           CHARACTER
         </InkStamp>
       </div>
@@ -83,6 +84,7 @@ export function MainCharacter({ d, ink }: Props) {
 
 /** 2. Repeat offender alert. */
 export function RepeatOffender({ d, ink }: Props) {
+  const pc = useMedia(PC) && ink === "live"; // share cards look the same everywhere
   const o = d.radar.repeatOffenders[0];
   if (!o) return <p className={styles.lead}>no repeat offenders. every question was new.</p>;
   const latest = d.subject.questions.find((q) => q.text === o.latestText && o.questionIds.includes(q.id));
@@ -95,14 +97,18 @@ export function RepeatOffender({ d, ink }: Props) {
           Q{latest ? ` · ${latest.marks} MARKS · ${latest.unit.toUpperCase()}` : ""}
         </p>
         <p className={styles.qtext}>{o.latestText}</p>
-        <div className={styles.qstamps}>
-          {o.years.map((y, i) => (
-            <PassportStamp key={y} year={y} index={i} ink={ink} land={ink === "live"} size={64} />
-          ))}
-        </div>
+        {pc ? (
+          <YearPath years={d.radar.basedOn.years} asked={o.years} />
+        ) : (
+          <div className={styles.qstamps}>
+            {o.years.map((y, i) => (
+              <PassportStamp key={y} year={y} index={i} ink={ink} land={ink === "live"} size={64} />
+            ))}
+          </div>
+        )}
       </div>
       <p className={styles.note}>
-        Asked in {o.years.map(yy).join(", ")}. This question has more stamps than your passport. Practise it once and it's yours.
+        Asked in {o.years.map(yy).join(", ")}. {pc ? "It keeps coming back." : "This question has more stamps than your passport."} Practise it once and it's yours.
       </p>
     </>
   );
@@ -122,7 +128,7 @@ export function MarksSplit({ d }: Props) {
       </h2>
       <ul className={styles.bars}>
         {split.map((s) => (
-          <li key={s.style}>
+          <li key={s.style} style={vars({ share: s.percent })}>
             <span className={styles.barLabel}>
               {STYLE_WORD[s.style]} <b>{s.percent}%</b>
             </span>

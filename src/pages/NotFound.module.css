@@ -42,3 +42,206 @@
   color: var(--paper);
   background: var(--stamp-red);
 }
+
+/* ---------- PC: one colour, one idea per page */
+@media screen and (min-width: 1024px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: none;
+    min-height: 100dvh;
+    padding: 30px var(--gutter-wide) calc(20px + var(--badge-clear));
+    overflow: hidden;
+  }
+
+  .page .code {
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: clamp(17px, 1.2vw, 21px);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+
+  .page .title {
+    margin: 0;
+    font-size: min(7.6vw, 14vh, 150px);
+    line-height: 0.94;
+    letter-spacing: -0.06em;
+  }
+
+  .page .home {
+    height: clamp(58px, 7.6vh, 74px);
+    margin-top: clamp(18px, 3.4vh, 40px);
+    padding: 0 38px 2px;
+    font-size: clamp(19px, 1.4vw, 25px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+    transition: scale 300ms var(--spring);
+  }
+
+  .page .home:hover {
+    background: var(--ink);
+    scale: 1.05;
+  }
+
+  /* ---- 404: the q took a wrong turn and landed in the middle */
+  .lost {
+    background: var(--pink);
+  }
+
+  .four {
+    display: flex;
+    align-items: center;
+    gap: 0.06em;
+    margin: auto 0;
+    font-size: min(34vw, 54vh);
+    font-weight: var(--weight-black);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+  }
+
+  .ball {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.78em;
+    height: 0.78em;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--stamp-red);
+    letter-spacing: 0;
+    animation: lost 1500ms 150ms both;
+  }
+
+  .ball i {
+    font-size: 0.72em;
+    font-style: normal;
+    translate: 0 -0.14em;
+  }
+
+  @keyframes lost {
+    0% {
+      translate: 130vw -60vh;
+      rotate: 540deg;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6);
+    }
+    45% {
+      translate: 0.9em 0;
+      rotate: 200deg;
+      animation-timing-function: cubic-bezier(0.1, 0.6, 0.6, 1);
+    }
+    62% {
+      translate: 0.4em -0.5em;
+      rotate: 90deg;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.5);
+    }
+    78% {
+      translate: 0 0;
+      rotate: 0deg;
+      animation-timing-function: cubic-bezier(0.1, 0.6, 0.6, 1);
+    }
+    89% {
+      translate: 0 -0.14em;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.5);
+    }
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+  }
+
+  /* ---- unlock: a blacked-out paper gives its words away */
+  .soon {
+    background: var(--violet);
+    color: var(--white);
+  }
+
+  .soon .code {
+    order: -1;
+  }
+
+  .soon .title {
+    margin-top: auto;
+  }
+
+  .soon .accent {
+    color: var(--lime);
+  }
+
+  .note {
+    max-width: 34em;
+    margin: clamp(14px, 2.4vh, 28px) 0 0;
+    font-size: clamp(19px, 1.5vw, 27px);
+    font-weight: 600;
+    line-height: 1.36;
+    letter-spacing: -0.02em;
+  }
+
+  .soon .home {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .soon .home:hover {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .secret {
+    order: -1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(6px, 1vh, 12px);
+    margin: auto 0;
+    color: var(--ink);
+    font-size: min(6.8vw, 9vh, 136px);
+    font-weight: var(--weight-black);
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+
+  .secret p {
+    position: relative;
+    margin: 0;
+    padding: 0.08em 0.36em 0.2em;
+    border-radius: 0.28em;
+    background: var(--pink);
+    overflow: hidden;
+  }
+
+  .secret p:nth-child(2) {
+    margin-left: 7vw;
+    background: var(--lime);
+  }
+
+  .secret p:nth-child(3) {
+    margin-left: 2.6vw;
+    background: var(--sky);
+  }
+
+  .secret p::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ink);
+    translate: 101% 0;
+    animation: uncover 900ms 700ms cubic-bezier(0.7, 0, 0.2, 1) backwards;
+  }
+
+  .secret p:nth-child(2)::after {
+    animation-delay: 1000ms;
+  }
+
+  .secret p:nth-child(3)::after {
+    animation-delay: 1300ms;
+  }
+
+  @keyframes uncover {
+    from {
+      translate: 0 0;
+    }
+  }
+}

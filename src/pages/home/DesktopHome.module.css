@@ -1,0 +1,703 @@
+/* The PC landing (≥ 1024px). See DesktopHome.tsx for the scenes and for what moves with
+   the scroll: --w slides the wall, --t lines up the repeats, the rest is set directly.
+   Sizes use the stage itself (cqw/cqh), so a short laptop window and a big monitor
+   get the same composition. */
+
+/* five screens of story, plus one in which the subject list slides over it */
+.track {
+  height: 660vh;
+}
+
+.stage {
+  --g: max(4cqw, calc((100cqw - 1840px) / 2 + 74px));
+  --t: 0;
+  --w: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 540px;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* ---------- the cover: paper with the headline; the page zooms through the hole of the q */
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sheet,
+.lid {
+  fill: var(--paper);
+}
+
+.letter {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: 50% 0; /* y points up in the drawing, so this is the foot of the letter */
+  animation: grow 800ms calc(40ms + var(--i) * 35ms) var(--spring) backwards;
+  transition: transform 600ms var(--spring);
+}
+
+.q {
+  fill: var(--stamp-red);
+}
+
+.letter:hover {
+  transform: scaleY(1.07);
+  transition-duration: 160ms;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* closes the hole until the zoom starts */
+.lid {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scale(var(--lid, 1.04));
+}
+
+/* ---------- logo and shortcut */
+.logo {
+  position: absolute;
+  left: calc(var(--g) - 18px);
+  top: 18px;
+  z-index: 5; /* above the layers of the opening */
+  margin: 0;
+  padding: 4px 18px 10px;
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: clamp(30px, 2.2cqw, 44px);
+  line-height: 1;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.logo span span {
+  color: var(--stamp-red);
+}
+
+.jump {
+  position: absolute;
+  right: calc(var(--g) - 20px);
+  top: 20px;
+  z-index: 5;
+  min-height: var(--touch-min);
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+
+.stage[data-scene="0"] .jump {
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+
+.jump:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- copy */
+.title {
+  margin: 0;
+  font-size: min(clamp(36px, 4.4cqw, 82px), 9cqh);
+  line-height: 1;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.sub {
+  max-width: 58ch;
+  margin: 14px 0 0;
+  font-size: clamp(17px, 1.35cqw, 24px);
+  line-height: 1.45;
+}
+
+.copy {
+  position: absolute;
+  left: var(--g);
+  right: var(--g);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 180ms,
+    transform 300ms,
+    visibility 0s 180ms;
+}
+
+.copy.on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.copy {
+  top: max(112px, 15cqh);
+  color: var(--white);
+}
+
+/* words rise out of their own line */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  margin: -0.12em -0.06em -0.2em;
+  padding: 0.12em 0.06em 0.2em;
+  vertical-align: bottom;
+}
+
+.word > span {
+  display: inline-block;
+  transform: translateY(120%) rotate(7deg);
+  transform-origin: 0 100%;
+}
+
+.on .word > span {
+  transform: none;
+  transition: transform 700ms calc(60ms + var(--i) * 55ms) var(--out);
+}
+
+.lockIn {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  min-width: 260px;
+  height: min(76px, 10cqh);
+  min-height: 60px;
+  padding: 0 11px 0 32px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 24px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* the red of the arrow floods the button */
+.lockIn::before {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  z-index: -1;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  border-radius: 50%;
+  background: var(--stamp-red-fill);
+  transition: transform 520ms var(--out);
+}
+
+.lockIn:hover::before,
+.lockIn:focus-visible::before {
+  transform: scale(14);
+}
+
+.lockIn:hover {
+  color: var(--white);
+}
+
+.lockIn[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
+.light {
+  margin-top: 28px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.arrow {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--stamp-red-fill);
+  color: var(--white);
+  transition: transform 400ms var(--spring);
+}
+
+.lockIn:hover .arrow,
+.subject:hover .arrow {
+  transform: translateX(4px) scale(1.06);
+}
+
+.how {
+  flex: none;
+  min-height: var(--touch-min);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.disclaimer {
+  margin-top: 22px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.copy .disclaimer {
+  color: var(--white);
+}
+
+/* ---------- inside the q: the wall */
+.inside {
+  position: absolute;
+  inset: 0;
+  background: var(--violet);
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  color: #d3cff8;
+  font-size: min(2.5cqw, 4.6cqh);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  opacity: var(--wall, 1);
+  transition: opacity 260ms;
+}
+
+.wall p {
+  position: absolute;
+  left: -30cqw;
+  top: calc(12cqh + var(--r) * 9.5cqh);
+  margin: 0;
+  transform: translateX(calc(var(--way) * (var(--w) - 0.8) * 17cqw - var(--r) * 5cqw));
+}
+
+/* three rows above the headline, three below it */
+.wall p:nth-child(n + 4) {
+  top: calc(38cqh + var(--r) * 9.5cqh);
+}
+
+.wall span {
+  margin-right: 1.5em;
+}
+
+.wall b {
+  margin-right: 0.45em;
+  color: var(--lime);
+  font-weight: 800;
+}
+
+/* the noise leaves: every row runs off to its own side */
+.wall p {
+  transition: translate 620ms cubic-bezier(0.6, 0, 0.8, 0.4);
+}
+
+.stage:is([data-scene="1.5"], [data-scene="2"], [data-scene="2.5"], [data-scene="3"]) .wall {
+  opacity: 0;
+  transition: opacity 260ms 320ms;
+}
+
+.stage:is([data-scene="1.5"], [data-scene="2"], [data-scene="2.5"], [data-scene="3"]) .wall p {
+  translate: calc(var(--way) * 60cqw) 0;
+}
+
+.copyWall {
+  top: 41.5cqh;
+}
+
+/* ---------- the repeats line up on the words they share */
+.twins {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--white);
+  list-style: none;
+  opacity: min(1, var(--t) * 2.2);
+  transition: opacity 160ms;
+}
+
+.stage:is([data-scene="2.5"], [data-scene="3"]) .twins {
+  opacity: 0;
+}
+
+.twins li {
+  position: absolute;
+  left: var(--g);
+  right: 0;
+  top: calc(44cqh + var(--i) * min(13cqh, 10cqw));
+  display: grid;
+  grid-template-columns: 9cqw minmax(0, 1fr);
+  align-items: baseline;
+  font-size: min(4.1cqw, 7.4cqh);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.twins b {
+  color: var(--lime);
+  font-size: 0.62em;
+  font-weight: 800;
+  opacity: calc((var(--t) - 0.85) * 7);
+}
+
+.twins p {
+  display: flex;
+  margin: 0;
+  overflow: hidden;
+  font-weight: 600;
+  transform: translateX(calc((1 - var(--t)) * var(--side) * (34cqw + var(--i) * 9cqw)));
+  mask-image: linear-gradient(to right, #000 78%, transparent 97%);
+}
+
+/* what comes before is as wide for every year, so the shared words start in one column */
+.twins p > span:first-child {
+  flex: none;
+  width: 19cqw;
+  padding-right: 0.28em;
+  text-align: right;
+}
+
+.twins p > span:nth-child(2) {
+  flex: none;
+  padding: 0.04em 0.16em 0.1em;
+  color: var(--ink);
+  font-weight: 800;
+  transition: color 200ms;
+}
+
+.stage:is([data-scene="1"], [data-scene="1.5"]) .twins p > span:nth-child(2) {
+  color: var(--white);
+}
+
+.twins p > span:last-child {
+  padding-left: 0.14em;
+}
+
+.chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  border-radius: 10px;
+  background: var(--lime);
+}
+
+/* ---------- the pattern */
+.copyPattern {
+  right: auto;
+  top: 24cqh;
+  width: min(34cqw, 620px);
+}
+
+.pattern {
+  position: absolute;
+  right: var(--g);
+  top: max(88px, 12cqh);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, var(--cell));
+  gap: 1cqh 0.6cqw;
+  --cell: min(6.4cqw, 10cqh);
+  width: 51cqw;
+  color: var(--white);
+  visibility: hidden;
+}
+
+.stage:is([data-scene="2.5"], [data-scene="3"]) .pattern {
+  visibility: visible;
+}
+
+.pattern > b {
+  font-size: min(1.7cqw, 3cqh);
+  font-weight: 800;
+  text-align: center;
+  opacity: 0;
+}
+
+.stage[data-scene="3"] .pattern > b {
+  opacity: 1;
+  transition: opacity 300ms;
+}
+
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.row > span {
+  padding-right: 1.4cqw;
+  font-size: min(1.45cqw, 2.7cqh);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: right;
+  opacity: 0;
+  transform: translateX(24px);
+}
+
+.row i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(6.4cqw, 9.6cqh);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--lime) var(--light), #d3cff8);
+  color: var(--ink);
+  font-size: min(1.7cqw, 3cqh);
+  font-style: normal;
+  font-weight: 800;
+  opacity: 0;
+  transform: scale(0.2) rotate(-18deg);
+}
+
+.row .empty {
+  border: 2px dashed rgba(255, 255, 255, 0.38);
+  background: none;
+}
+
+.stage[data-scene="3"] .row > span,
+.stage[data-scene="3"] .row i {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 160ms,
+    transform 560ms var(--spring);
+  transition-delay: calc((var(--r) + var(--i, 0)) * 45ms);
+}
+
+/* ---------- the subjects: a sheet that slides over the stage */
+.subjects {
+  container-type: inline-size;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 11vh max(4vw, calc((100vw - 1840px) / 2 + 74px)) calc(40px + var(--badge-clear));
+  border-radius: 44px 44px 0 0;
+  background: var(--paper) var(--paper-dots);
+  background-size: auto, var(--paper-dots-size);
+}
+
+.track + .subjects {
+  margin-top: -100vh;
+}
+
+.index {
+  margin: 5vh 0 0;
+  padding: 0;
+  border-top: 3px solid var(--ink);
+  list-style: none;
+}
+
+.index > li {
+  border-bottom: 2px solid var(--ink);
+}
+
+.subject {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: clamp(104px, 10cqw, 184px);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* the highlighter runs under the row */
+a.subject::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 520ms var(--out);
+}
+
+a.subject:hover::before,
+a.subject:focus-visible::before {
+  transform: none;
+}
+
+a.subject:hover {
+  color: var(--ink);
+}
+
+a.subject .arrow {
+  margin-right: 14px;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  padding: 0 0.1em 0.12em 0;
+  font-size: clamp(56px, 7.4cqw, 140px);
+  line-height: 1.05;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.name > span:last-child {
+  display: inline-block;
+  white-space: pre;
+  transform: translateY(125%) rotate(5deg);
+  transform-origin: 0 100%;
+  transition: transform 800ms var(--out);
+}
+
+.name [data-l] {
+  transition: font-weight 180ms linear;
+}
+
+.seen .name > span:last-child {
+  transform: none;
+}
+
+.seen > li:nth-child(2) .name > span:last-child {
+  transition-delay: 90ms;
+}
+
+.seen > li:nth-child(3) .name > span:last-child {
+  transition-delay: 180ms;
+}
+
+a.subject .name > span:last-child {
+  transition: transform 800ms var(--out);
+}
+
+.seen a.subject:hover .name > span:last-child {
+  transform: translateX(0.16em);
+  transition-duration: 400ms;
+}
+
+.soon .name {
+  color: var(--ink-faded);
+}
+
+.facts {
+  flex: none;
+  margin: 0;
+  font-size: clamp(17px, 1.3cqw, 22px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.soonTag {
+  flex: none;
+  padding: 9px 16px;
+  font-size: 17px;
+}
+
+.bars {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+}
+
+.bars span {
+  flex: 1;
+  height: clamp(46px, 4.6cqw, 84px);
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 600ms calc(200ms + var(--i) * 140ms) cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.seen .bars span {
+  transform: none;
+}
+
+.declassify {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--stamp-red-fill);
+  color: var(--white);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+
+.declassify:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- leaving: the next page is pulled up over this one */
+:global(::view-transition-old(root)) {
+  animation: leave 480ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+:global(::view-transition-new(root)) {
+  animation: arrive 480ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+@keyframes leave {
+  to {
+    transform: translateY(-14vh);
+  }
+}
+
+@keyframes arrive {
+  from {
+    clip-path: inset(100% 0 0 0 round 44px 44px 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Reduced motion: the same story, but things appear instead of travelling. */
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after,
+  :global(::view-transition-old(root)),
+  :global(::view-transition-new(root)) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

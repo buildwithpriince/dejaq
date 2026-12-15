@@ -4,7 +4,9 @@ import { CATALOG } from "@shared/catalog";
 import { ChevronLeft, ChevronRight, CloseIcon, ShareIcon } from "../components/Icons";
 import { CardFrame } from "../components/share/CardFrame";
 import { ShareSheet } from "../components/share/ShareSheet";
+import { cx, vars } from "../components/stamp/style";
 import { useSubject } from "../lib/subjects";
+import { PC, useMedia } from "../lib/useMedia";
 import NotFound from "./NotFound";
 import { SLIDES, type WrappedData } from "./wrapped/content";
 import styles from "./wrapped/Wrapped.module.css";
@@ -30,7 +32,8 @@ export default function Wrapped() {
 }
 
 function Story({ d }: { d: WrappedData }) {
-  const [i, setI] = useState(0);
+  const [{ i, from }, setAt] = useState({ i: 0, from: 0 });
+  const pc = useMedia(PC);
   const [sharing, setSharing] = useState(false);
   const navigate = useNavigate();
   const startX = useRef<number | null>(null);
@@ -39,7 +42,14 @@ function Story({ d }: { d: WrappedData }) {
   const slide = SLIDES[i]!;
   const radarPath = `/s/${d.entry.code}`;
 
-  const go = useCallback((n: number) => setI((cur) => Math.max(0, Math.min(last, cur + n))), [last]);
+  const go = useCallback(
+    (n: number) =>
+      setAt((at) => {
+        const to = Math.max(0, Math.min(last, at.i + n));
+        return to === at.i ? at : { i: to, from: at.i };
+      }),
+    [last],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -80,6 +90,13 @@ function Story({ d }: { d: WrappedData }) {
 
   return (
     <main className={`${styles.slide} ${styles[slide.theme]}`} onPointerDown={onDown} onPointerUp={onUp}>
+      {/* PC: the next slide's colour grows over the last one from the side you are heading to. */}
+      {pc && (
+        <div className={styles.backdrop} aria-hidden="true">
+          <div className={styles[SLIDES[from]!.theme]} />
+          <div key={i} className={cx(styles.wash, styles[slide.theme])} style={vars({ from: i >= from ? "100%" : "0%" })} />
+        </div>
+      )}
       <div className={styles.progress} aria-hidden="true">
         {SLIDES.map((s, n) => (
           <span key={s.key} className={n <= i ? styles.barOn : styles.barOff} />
@@ -102,7 +119,7 @@ function Story({ d }: { d: WrappedData }) {
       </p>
 
       <div className={styles.body} onClick={onTap}>
-        <div className={styles.content} key={slide.key}>
+        <div className={styles.content} key={slide.key} data-slide={slide.key}>
           <Content d={d} ink="live" />
         </div>
       </div>
@@ -127,11 +144,11 @@ function Story({ d }: { d: WrappedData }) {
             </button>
             {i < last ? (
               <button type="button" className={styles.next} onClick={() => go(1)}>
-                TAP<span className="dq-sr"> for the next slide</span> <ChevronRight />
+                {pc ? "next" : "TAP"}<span className="dq-sr"> for the next slide</span> <ChevronRight />
               </button>
             ) : (
               <Link to={`${radarPath}/receipt`} className={styles.next}>
-                FULL RECEIPT <ChevronRight />
+                {pc ? "full receipt" : "FULL RECEIPT"} <ChevronRight />
               </Link>
             )}
           </div>

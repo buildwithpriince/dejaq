@@ -6,15 +6,20 @@ import { ArrowRight } from "../components/Icons";
 import { InkStamp, Sticker, TornSlip } from "../components/stamp";
 import { deg, vars } from "../components/stamp/style";
 import { useSubjects } from "../lib/subjects";
+import { PC, useMedia } from "../lib/useMedia";
+import DesktopHome from "./home/DesktopHome";
 import styles from "./Home.module.css";
 
 export default function Home() {
   const subjects = useSubjects();
+  const desktop = useMedia(PC);
   const list = subjects.state === "ready" ? subjects.data : [];
   const open = list.filter((s) => s.status === "open");
   const soon = list.filter((s) => s.status === "soon");
   const locked = list.filter((s) => s.status === "locked");
   const first = open[0];
+
+  if (desktop) return <DesktopHome subjects={subjects} />;
 
   return (
     <main className={styles.page}>
@@ -101,7 +106,7 @@ function OpenSlip({ s, rotate, hot }: { s: SubjectSummary; rotate: number; hot: 
     .filter(Boolean)
     .join(" · ");
   return (
-    <Link to={`/s/${s.code}`} className={`dq-torn ${styles.slip} ${styles.slipLink}`} style={vars({ rot: deg(rotate) })}>
+    <Link to={`/s/${s.code}`} className={`dq-torn ${styles.slip} ${styles.slipLink} ${hot ? styles.slipHot : ""}`} style={vars({ rot: deg(rotate) })}>
       <span className={styles.slipTitle}>{s.name}</span>
       <span className={styles.slipMeta}>{meta}</span>
       {hot && (

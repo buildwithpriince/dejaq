@@ -5,7 +5,9 @@ import { Disclaimer } from "../../components/Disclaimer";
 import { PassportStamp, Sticker } from "../../components/stamp";
 import { deg, vars } from "../../components/stamp/style";
 import { marks, pct, plural, yearSpan, yy } from "../../lib/format";
+import { PC, useMedia } from "../../lib/useMedia";
 import { useSubjectContext } from "./context";
+import { OffenderCard } from "./OffenderCard";
 import styles from "./Subject.module.css";
 
 const COLLAPSED_ROWS = 8;
@@ -15,6 +17,7 @@ const TILT = [-4, 3, -2, 5, -6, 2, -3, 4, -5, 6];
 export default function RadarTab() {
   const { radar, entry } = useSubjectContext();
   const [all, setAll] = useState(false);
+  const pc = useMedia(PC);
   const years = radar.basedOn.years;
 
   const rows = [...radar.topics].sort((a, b) => b.marks - a.marks || b.yearsAsked - a.yearsAsked);
@@ -22,87 +25,92 @@ export default function RadarTab() {
   const maxCell = Math.max(1, ...radar.topics.flatMap((t) => years.map((y) => t.heat[y] ?? 0)));
   const top = radar.repeatOffenders[0];
   const clock = radar.clockIt;
+  const more = radar.repeatOffenders.length > 1 && (
+    <Link to={`/s/${entry.code}/repeats`} className={styles.textLink}>
+      see all {radar.repeatOffenders.length} repeat offenders
+    </Link>
+  );
 
   return (
-    <section aria-label="Radar" className={styles.tabPanel}>
-      <p className={styles.basedOn}>
-        BASED ON {plural(radar.basedOn.papers, "PAPER").toUpperCase()} · {yearSpan(years)} · REQUIRED MARKS
-      </p>
+    <section aria-label="Radar" className={`${styles.tabPanel} ${styles.radar}`}>
+      <div>
+        <p className={styles.basedOn}>
+          BASED ON {plural(radar.basedOn.papers, "PAPER").toUpperCase()} · {yearSpan(years)} · REQUIRED MARKS
+        </p>
 
-      <table className={styles.heat} style={vars({ years: years.length })}>
-        <caption className="dq-sr">Required marks per topic per year. Darker stamp means more marks.</caption>
-        <colgroup>
-          <col />
-          {years.map((y) => (
-            <col key={y} className={styles.yearCol} />
-          ))}
-          <col className={styles.marksCol} />
-        </colgroup>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="dq-sr">Topic</span>
-            </th>
-            {years.map((y, i) => (
-              <th scope="col" key={y}>
-                <span className={`dq-ink ${styles.postmark}`} style={vars({ rot: deg(TILT[i % TILT.length]) })}>
-                  {yy(y)}
-                </span>
-              </th>
+        <table className={styles.heat} style={vars({ years: years.length })}>
+          <caption className="dq-sr">Required marks per topic per year. Darker stamp means more marks.</caption>
+          <colgroup>
+            <col />
+            {years.map((y) => (
+              <col key={y} className={styles.yearCol} />
             ))}
-            <th scope="col" className={styles.marksHead}>
-              MARKS
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((t, r) => (
-            <HeatRow key={t.topic} t={t} years={years} maxCell={maxCell} first={r === 0} />
-          ))}
-        </tbody>
-      </table>
+            <col className={styles.marksCol} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="dq-sr">Topic</span>
+              </th>
+              {years.map((y, i) => (
+                <th scope="col" key={y}>
+                  <span className={`dq-ink ${styles.postmark}`} style={vars({ rot: deg(TILT[i % TILT.length]) })}>
+                    {yy(y)}
+                  </span>
+                </th>
+              ))}
+              <th scope="col" className={styles.marksHead}>
+                MARKS
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((t, r) => (
+              <HeatRow key={t.topic} t={t} years={years} maxCell={maxCell} row={r} />
+            ))}
+          </tbody>
+        </table>
 
-      {rows.length > COLLAPSED_ROWS && (
-        <button type="button" className={styles.more} onClick={() => setAll((v) => !v)} aria-expanded={all}>
-          {all ? "show fewer" : `show all ${rows.length} topics`}
-        </button>
-      )}
+        {rows.length > COLLAPSED_ROWS && (
+          <button type="button" className={styles.more} onClick={() => setAll((v) => !v)} aria-expanded={all}>
+            {all ? "show fewer" : `show all ${rows.length} topics`}
+          </button>
+        )}
+      </div>
 
-      {clock && (
-        <Sticker tone="lime" shape="tag" rotate={-1.5} className={styles.clockIt}>
-          <span className={styles.clockLabel}>CLOCK IT</span>
-          <span className={styles.clockText}>
-            {clock.topic.toLowerCase()} showed up{" "}
-            {clock.presence === 1 ? "every year" : `in ${clock.yearsAsked} of ${years.length} years`}. {pct(clock.marksShare)} of
-            marks.
-          </span>
-        </Sticker>
-      )}
+      <div className={styles.side}>
+        {clock && (
+          <Sticker tone="lime" shape="tag" rotate={-1.5} className={styles.clockIt}>
+            <span className={styles.clockLabel}>CLOCK IT</span>
+            <span className={styles.clockText}>
+              {clock.topic.toLowerCase()} showed up{" "}
+              {clock.presence === 1 ? "every year" : `in ${clock.yearsAsked} of ${years.length} years`}. {pct(clock.marksShare)} of
+              marks.
+            </span>
+          </Sticker>
+        )}
 
-      {top && <OffenderSlip o={top} featured />}
-      {radar.repeatOffenders.length > 1 && (
-        <Link to={`/s/${entry.code}/repeats`} className={styles.textLink}>
-          see all {radar.repeatOffenders.length} repeat offenders
-        </Link>
-      )}
+        {top && (pc ? <OffenderCard o={top} years={years} className={styles.topOffender}>{more}</OffenderCard> : <OffenderSlip o={top} featured />)}
+        {!pc && more}
 
-      <Disclaimer className={styles.disclaimer} />
+        <Disclaimer className={styles.disclaimer} />
 
-      <div className={styles.actions}>
-        <Link to={`/s/${entry.code}/mock`} className={styles.primary}>
-          print a mock paper
-        </Link>
-        <Link to={`/s/${entry.code}/practice`} className={styles.secondary}>
-          practice
-        </Link>
+        <div className={styles.actions}>
+          <Link to={`/s/${entry.code}/mock`} className={styles.primary}>
+            print a mock paper
+          </Link>
+          <Link to={`/s/${entry.code}/practice`} className={styles.secondary}>
+            practice
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
 
-function HeatRow({ t, years, maxCell, first }: { t: TopicStat; years: number[]; maxCell: number; first: boolean }) {
+function HeatRow({ t, years, maxCell, row }: { t: TopicStat; years: number[]; maxCell: number; row: number }) {
   return (
-    <tr className={first ? styles.firstRow : t.inCurrentSyllabus ? undefined : styles.greyRow}>
+    <tr className={row === 0 ? styles.firstRow : t.inCurrentSyllabus ? undefined : styles.greyRow} style={vars({ r: Math.min(row, COLLAPSED_ROWS) })}>
       <th scope="row" className={styles.topic}>
         {t.topic}
         {!t.inCurrentSyllabus && <span className={styles.offSyllabus}> (not in current syllabus)</span>}
@@ -115,10 +123,12 @@ function HeatRow({ t, years, maxCell, first }: { t: TopicStat; years: number[]; 
             {m > 0 ? (
               <span
                 className={`dq-ink ${styles.square}`}
-                style={vars({ rot: deg(TILT[(i + t.topic.length) % TILT.length]) }, { opacity: level })}
-              />
+                style={vars({ rot: deg(TILT[(i + t.topic.length) % TILT.length]), level, i })}
+              >
+                <b aria-hidden="true">{marks(m)}</b>
+              </span>
             ) : (
-              <span className={styles.empty} />
+              <span className={styles.empty} style={vars({ i })} />
             )}
             <span className="dq-sr">{m > 0 ? `${marks(m)} marks in ${y}` : `not asked in ${y}`}</span>
           </td>
@@ -148,4 +158,3 @@ export function OffenderSlip({ o, featured }: { o: RepeatOffender; featured?: bo
     </article>
   );
 }
-

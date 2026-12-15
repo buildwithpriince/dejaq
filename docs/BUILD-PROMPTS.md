@@ -165,6 +165,57 @@ Moved here from Phase 4: `POST /api/session` (practice state needs a device sess
 Left for later, as planned: uploads in mocks (Phase 5), flag this, aura, `/mock/finish`
 and mock time counting as focus time (Phase 6).
 
+## Phase 3.5 — Desktop layout (15–16 Dec)
+
+Why: the phone design is approved, but on a PC the app was the same 560 px phone
+column with empty space on both sides. Judges and students also open the link on
+a laptop, so every screen gets a layout made for PC widths.
+
+> Design every existing screen for PC screens (1024 px and wider), in the stamped
+> look, without changing the phone screens. Use the width with multi-column
+> layouts, put the bottom action bars somewhere sensible, and keep text lines
+> readable. Build home and the radar first and wait for an OK on the direction.
+
+Rules for this phase:
+- Desktop styles live in `@media screen and (min-width: …)` blocks, so phones and
+  the mock paper's print layout can't pick them up.
+- PC style (changed by Prince on 15 Dec, approved with the new landing): flat colour panels
+  (lime, pink, violet, sky, ink), big Bricolage headlines, the red q and its path, one motion
+  per page that shows what the page does. Same fonts and copy rules. No stamps, 3D or slips
+  on PC; phones, share cards and the printed paper keep the stamped look.
+
+Screens (each checked at 1024, 1280, 1440 and 1920 px, plus 768 px):
+- [x] Home (`/`): its own PC landing (`src/pages/home/DesktopHome.tsx`), flat and driven by
+      transitions. The opening is "seen this q before?" (`Opening.tsx`): the red q jumps out of
+      the headline and bounces through the past papers into your practice paper. Then: zoom
+      through the hole of that q into a wall of real questions, the repeats line up on the words
+      they share, and those words become squares of the pattern. New colours: `--pink`, `--sky`.
+      Rejected before it: phone content in two columns (too basic), colour echoes on the
+      wordmark (hypnotizing), a 3D desk (3D doesn't look good here), a giant wordmark (too big)
+- [ ] Later: support papers from any university, not just MSU (Prince, 15 Dec). PC landing copy
+      already names no university. Still "MSU": the passport stamp, the home seal, the receipt
+      and its share card, and the spec
+- [x] Direction approved by Prince (the landing page) before the rest is built
+- [x] Subject pages share one row (logo, tabs, wrapped and receipt) and a headline per tab
+- [x] Radar (`/s/ds`): the pattern with the marks written in every square
+- [x] Repeat offenders (`/s/ds/repeats`): colour cards, the q bounces over the years asked
+- [x] Mock paper (`/s/ds/mock`): preview, running, marking, result; controls or clock stay left
+- [x] Practice (`/s/ds/practice`): closed, key points open, caught up
+- [x] Wrapped (`/s/ds/wrapped`), all 5 slides, edge to edge
+- [x] Receipt (`/s/ds/receipt`): prints out beside a fixed headline and buttons
+- [x] `/unlock` and the 404
+
+Must hold at the end:
+- [x] Phone screens unchanged: before/after screenshots at 390 and 360 px are identical
+      (apart from 1–2 levels of render noise in the ink filter)
+- [x] Share cards (1080×1920) and the printed mock paper are identical before/after
+- [x] Disclaimers, touch targets ≥ 44 px, contrast and reduced motion still hold
+- [x] Nothing tappable under the Embarko badge at PC widths
+- [x] Playwright has a desktop project, and it passes with 390 and 360
+- [x] `npm test`, `npm run typecheck` and `npm run build` pass
+
+Not deployed on its own: it ships with the next deploy (Phase 3 is not live yet either).
+
 ## Phase 4 — Identity, alias, unlocks (20–22 Dec)
 
 > The device session (`POST /api/session`) already exists from Phase 3. Build alias onboarding (follow

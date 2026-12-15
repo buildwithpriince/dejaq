@@ -15,6 +15,8 @@
   --passport-gold: #d8b86a;
   --green-stamp: #1f7a4d;
   --white: #ffffff;
+  --pink: #ff9fd0; /* PC only: with sky, so every year and page has its own colour */
+  --sky: #7fcbff;
 
   /* contrast-safe variants (CLAUDE.md: text ≥ 4.5:1). --stamp-red is 3.4:1 on
      paper, so it is only for stamps, fills and big display text (≥ 24px). */
@@ -47,6 +49,15 @@
   /* layout */
   --page-max: 560px;
   --gutter: 20px;
+  /* PC layouts (Phase 3.5). Desktop styles always sit in "@media screen and
+     (min-width: …)" so phones and the print layout never pick them up:
+     700px = tablet (one wider column), 1024px = PC (several columns). */
+  --page-tablet: 680px;
+  /* PC side margin: 4% of the window, and never lines longer than 1840px */
+  --gutter-wide: max(4vw, calc((100vw - 1840px) / 2 + 74px));
+  --panel: 30px; /* corner of the colour panels on PC */
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: linear(0, 0.36 9%, 0.83 20%, 1.06 30%, 1.11 38%, 1.04 54%, 0.99 70%, 1);
   --touch-min: 44px;
   /* Embarko injects a fixed 98×36 badge 12px from the bottom-left corner of every
      page, above everything. Keep tappable things and the last line of text out of

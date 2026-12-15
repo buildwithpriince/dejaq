@@ -4,15 +4,16 @@ import { CATALOG } from "@shared/catalog";
 import { ChevronLeft } from "../../components/Icons";
 import { Sticker } from "../../components/stamp";
 import { useSubject } from "../../lib/subjects";
+import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
 import type { SubjectContext } from "./context";
 import styles from "./Subject.module.css";
 
 const TABS = [
-  { to: "", label: "radar", end: true },
-  { to: "repeats", label: "repeat offenders", end: false },
-  { to: "mock", label: "mock paper", end: false },
-  { to: "practice", label: "practice", end: false },
+  { to: "", label: "radar", end: true, title: "what keeps coming back" },
+  { to: "repeats", label: "repeat offenders", end: false, title: "seen these q’s before" },
+  { to: "mock", label: "mock paper", end: false, title: "your practice paper" },
+  { to: "practice", label: "practice", end: false, title: "lock in" },
 ];
 
 export default function SubjectLayout() {
@@ -21,6 +22,7 @@ export default function SubjectLayout() {
   const view = useSubject(entry ? code : undefined);
   const tabs = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
+  const pc = useMedia(PC);
 
   // The tab row scrolls sideways on phones: bring the open tab into view.
   useEffect(() => {
@@ -31,21 +33,37 @@ export default function SubjectLayout() {
 
   if (!entry) return <NotFound />;
 
+  // On a PC every tab has its own headline; phones keep one for the whole subject.
+  const tab = TABS.find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
+
   return (
     <main className={styles.page}>
       <div className={styles.topBar}>
-        <Link to="/" aria-label="Back to home" className={styles.back}>
-          <ChevronLeft />
+        <Link to="/" aria-label="déjà q, back to home" className={styles.back}>
+          {pc ? (
+            <span className={styles.brand}>
+              déjà <span>q</span>
+            </span>
+          ) : (
+            <ChevronLeft />
+          )}
         </Link>
         <Sticker tone="ink" shape="tag" rotate={2} className={styles.badge}>
-          {entry.shortName} · radar
+          {pc ? entry.name : `${entry.shortName} · radar`}
         </Sticker>
       </div>
 
       <h1 className={styles.title}>
-        the lore,
-        <br />
-        stamped<span className={styles.dot}>.</span>
+        {pc ? (
+          tab.title
+        ) : (
+          <>
+            the lore,{" "}
+            <br />
+            stamped
+          </>
+        )}
+        <span className={styles.dot}>.</span>
       </h1>
 
       {view.state === "loading" && <p className={styles.status}>stamping the papers…</p>}
