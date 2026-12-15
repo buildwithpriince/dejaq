@@ -50,53 +50,58 @@ export default function MockTab() {
       <div ref={top} tabIndex={-1} className={styles.top} />
 
       {phase === "preview" && (
-        <>
-          <div className={styles.controls}>
-            <fieldset className={styles.marksPick}>
-              <legend className="dq-sr">Marks</legend>
-              {MOCK_MARKS.map((m) => (
-                <label key={m} className={m === marks ? `${styles.pill} ${styles.pillOn}` : styles.pill}>
-                  <input
-                    type="radio"
-                    name="marks"
-                    value={m}
-                    checked={m === marks}
-                    onChange={() => update({ marks: m, seed: newSeed() })}
-                  />
-                  {m}
-                  <span className="dq-sr"> marks</span>
-                </label>
-              ))}
-            </fieldset>
-            <button type="button" className={styles.shuffle} onClick={() => update({ seed: newSeed() })}>
-              shuffle
-            </button>
+        <div className={styles.layout}>
+          <div className={styles.desk}>
+            <div className={styles.controls}>
+              <p className={styles.deskTitle}>pick your marks.</p>
+              <fieldset className={styles.marksPick}>
+                <legend className="dq-sr">Marks</legend>
+                {MOCK_MARKS.map((m) => (
+                  <label key={m} className={m === marks ? `${styles.pill} ${styles.pillOn}` : styles.pill}>
+                    <input
+                      type="radio"
+                      name="marks"
+                      value={m}
+                      checked={m === marks}
+                      onChange={() => update({ marks: m, seed: newSeed() })}
+                    />
+                    {m}
+                    <span className="dq-sr"> marks</span>
+                  </label>
+                ))}
+              </fieldset>
+              <button type="button" className={styles.shuffle} onClick={() => update({ seed: newSeed() })}>
+                shuffle
+              </button>
+            </div>
+            <div className={`${shared.actions} ${styles.noPrint}`}>
+              <button type="button" className={shared.primary} onClick={() => go({ startedAt: Date.now() })}>
+                lock in · {hours(mock.minutes)}
+              </button>
+              <button type="button" className={shared.secondary} onClick={() => window.print()}>
+                print
+              </button>
+            </div>
           </div>
-          <Paper mock={mock} name={entry.name} />
-          <div className={`${shared.actions} ${styles.noPrint}`}>
-            <button type="button" className={shared.primary} onClick={() => go({ startedAt: Date.now() })}>
-              lock in · {hours(mock.minutes)}
-            </button>
-            <button type="button" className={shared.secondary} onClick={() => window.print()}>
-              print
-            </button>
-          </div>
-        </>
+          <Paper key={`${marks}-${seed}`} mock={mock} name={entry.name} />
+        </div>
       )}
 
       {phase === "running" && (
-        <>
-          <Timer deadline={deadline} onEnd={() => go({ endedAt: deadline })} />
-          <Paper mock={mock} name={entry.name} />
-          <div className={`${shared.actions} ${styles.noPrint}`}>
-            <button type="button" className={shared.primary} onClick={() => go({ endedAt: Date.now() })}>
-              done, mark it
-            </button>
-            <button type="button" className={shared.secondary} onClick={quit}>
-              quit
-            </button>
+        <div className={styles.layout}>
+          <div className={styles.desk}>
+            <Timer deadline={deadline} onEnd={() => go({ endedAt: deadline })} />
+            <div className={`${shared.actions} ${styles.noPrint}`}>
+              <button type="button" className={shared.primary} onClick={() => go({ endedAt: Date.now() })}>
+                done, mark it
+              </button>
+              <button type="button" className={shared.secondary} onClick={quit}>
+                quit
+              </button>
+            </div>
           </div>
-        </>
+          <Paper mock={mock} name={entry.name} />
+        </div>
       )}
 
       {phase === "marking" && (
@@ -253,69 +258,75 @@ type MarkingProps = {
 function Marking({ mock, timeUp, keyPoints, scores, onScore, onBack, onDone }: MarkingProps) {
   const score = scoreMock(mock, scores);
   return (
-    <>
-      <h2 className={styles.stepTitle}>{timeUp ? "pens down. mark it." : "now mark it."}</h2>
-      <p className={styles.stepNote}>
-        Check your answers against the key points and be honest. Didn't attempt it? Leave it empty. In a choice, only your
-        best answer counts.
-      </p>
-      {!timeUp && (
-        <button type="button" className={shared.more} onClick={onBack}>
-          not done yet? back to the paper
-        </button>
-      )}
-      <ol className={styles.markList}>
-        {mockSlots(mock).flatMap((slot) =>
-          slot.options.map((o, i) => {
-            const choice = slot.options.length > 1 ? `, choice ${i + 1} of ${slot.options.length}` : "";
-            const points = keyPoints[o.question.id];
-            return (
-              <li key={o.question.id} className={styles.markRow}>
-                <p className={styles.markNo}>
-                  Q{slot.id}
-                  {choice}
-                </p>
-                <p className={styles.markText}>{o.question.text}</p>
-                <Figure question={o.question} />
-                <div className={styles.markFoot}>
-                  {points && (
-                    <details className={styles.details}>
-                      <summary>key points</summary>
-                      <KeyPoints points={points} />
-                    </details>
-                  )}
-                  <label className={styles.markInput}>
-                    <span className="dq-sr">
-                      Marks for Q{slot.id}
-                      {choice}, out of
-                    </span>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      min={0}
-                      max={slot.marks}
-                      step={0.5}
-                      defaultValue={scores[o.question.id] ?? ""}
-                      onChange={(e) => onScore(o.question.id, halfMarks(e.target.valueAsNumber, slot.marks))}
-                      onBlur={(e) => {
-                        e.target.value = String(halfMarks(e.target.valueAsNumber, slot.marks) ?? "");
-                      }}
-                    />
-                    <span>/ {slot.marks}</span>
-                  </label>
-                </div>
-              </li>
-            );
-          }),
-        )}
-      </ol>
-      <Disclaimer className={shared.disclaimer} />
-      <div className={shared.actions}>
-        <button type="button" className={shared.primary} onClick={onDone}>
-          see my score · {score.obtained}/{score.total}
-        </button>
+    <div className={styles.layout}>
+      <div className={styles.desk}>
+        <div className={styles.brief}>
+          <h2 className={styles.stepTitle}>{timeUp ? "pens down. mark it." : "now mark it."}</h2>
+          <p className={styles.stepNote}>
+            Check your answers against the key points and be honest. Didn't attempt it? Leave it empty. In a choice, only your
+            best answer counts.
+          </p>
+          {!timeUp && (
+            <button type="button" className={shared.more} onClick={onBack}>
+              not done yet? back to the paper
+            </button>
+          )}
+        </div>
+        <div className={shared.actions}>
+          <button type="button" className={shared.primary} onClick={onDone}>
+            see my score · {score.obtained}/{score.total}
+          </button>
+        </div>
       </div>
-    </>
+      <div>
+        <ol className={styles.markList}>
+          {mockSlots(mock).flatMap((slot) =>
+            slot.options.map((o, i) => {
+              const choice = slot.options.length > 1 ? `, choice ${i + 1} of ${slot.options.length}` : "";
+              const points = keyPoints[o.question.id];
+              return (
+                <li key={o.question.id} className={styles.markRow}>
+                  <p className={styles.markNo}>
+                    Q{slot.id}
+                    {choice}
+                  </p>
+                  <p className={styles.markText}>{o.question.text}</p>
+                  <Figure question={o.question} />
+                  <div className={styles.markFoot}>
+                    {points && (
+                      <details className={styles.details}>
+                        <summary>key points</summary>
+                        <KeyPoints points={points} />
+                      </details>
+                    )}
+                    <label className={styles.markInput}>
+                      <span className="dq-sr">
+                        Marks for Q{slot.id}
+                        {choice}, out of
+                      </span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        max={slot.marks}
+                        step={0.5}
+                        defaultValue={scores[o.question.id] ?? ""}
+                        onChange={(e) => onScore(o.question.id, halfMarks(e.target.valueAsNumber, slot.marks))}
+                        onBlur={(e) => {
+                          e.target.value = String(halfMarks(e.target.valueAsNumber, slot.marks) ?? "");
+                        }}
+                      />
+                      <span>/ {slot.marks}</span>
+                    </label>
+                  </div>
+                </li>
+              );
+            }),
+          )}
+        </ol>
+        <Disclaimer className={shared.disclaimer} />
+      </div>
+    </div>
   );
 }
 
@@ -345,8 +356,8 @@ function Result({ mock, scores, practiceTo, onEdit, onNew }: ResultProps) {
   const score = scoreMock(mock, scores);
   const v = verdict(score.percent);
   return (
-    <>
-      <div className={styles.result}>
+    <div className={styles.outcome}>
+      <div className={styles.result} data-tone={v.tone}>
         <h2 className={styles.stepTitle}>your score</h2>
         <p className={styles.score}>
           <FlapDigit value={`${score.obtained}/${score.total}`} label={`${score.obtained} out of ${score.total} marks`} />
@@ -369,7 +380,7 @@ function Result({ mock, scores, practiceTo, onEdit, onNew }: ResultProps) {
           practice
         </Link>
       </div>
-    </>
+    </div>
   );
 }
 

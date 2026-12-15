@@ -140,3 +140,221 @@
 .nailed {
   background: var(--lime);
 }
+
+/* ---- PC: one big card, and everything you do with it beside it */
+@media screen and (min-width: 1024px) {
+  .table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(330px, 34vw, 640px);
+    gap: 0 clamp(10px, 0.9vw, 16px);
+    align-items: stretch;
+  }
+
+  .table > p {
+    grid-column: 1 / -1;
+  }
+
+  .table .card {
+    display: flex;
+    flex-direction: column;
+    min-height: max(400px, 66vh);
+    margin: 0;
+    padding: clamp(24px, 2.6vw, 52px);
+    border-radius: var(--panel);
+    box-shadow: none;
+    background: var(--pink);
+    animation: deal 560ms var(--out) backwards;
+  }
+
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: translate(-30px, 90px) rotate(-4deg);
+    }
+  }
+
+  .table .kicker {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .kicker > span {
+    padding: 6px 16px 8px;
+    border-radius: 99px;
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(16px, 1.1vw, 20px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .table .text {
+    margin: clamp(18px, 3vh, 36px) 0;
+    font-size: calc(min(4.9vw, 9.6vh, 96px) * var(--fit, 1));
+    font-weight: var(--weight-black);
+    line-height: 1.04;
+    letter-spacing: -0.05em;
+    text-wrap: pretty;
+  }
+
+  .table .card .meta {
+    color: var(--ink);
+    font-size: clamp(17px, 1.2vw, 22px);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  .table .card .meta:last-child {
+    margin-top: auto;
+  }
+
+  .table .done {
+    justify-content: space-between;
+    align-items: flex-start;
+    background: var(--lime);
+  }
+
+  .done .doneStamp {
+    padding: 0.32em 0.72em 0.42em;
+    border: 0;
+    border-radius: 99px;
+    background: var(--white);
+    color: var(--ink);
+    filter: none;
+    mix-blend-mode: normal;
+    font-family: var(--font-display);
+    font-size: clamp(26px, 2.2vw, 42px);
+    font-weight: var(--weight-black);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-transform: lowercase;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 0.9vw, 16px);
+  }
+
+  .progress,
+  .reveal,
+  .next {
+    margin: 0;
+    padding: clamp(18px, 1.7vw, 32px);
+    border: 0;
+    border-radius: var(--panel);
+  }
+
+  .progress {
+    background: var(--sky);
+  }
+
+  .coverText {
+    font-size: clamp(17px, 1.2vw, 22px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .coverText b {
+    margin-right: 4px;
+    font-size: clamp(44px, 3.7vw, 72px);
+    font-weight: var(--weight-black);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+
+  .bar {
+    height: 18px;
+    margin-top: 14px;
+    border: 0;
+  }
+
+  .bar::-webkit-progress-value {
+    background: var(--ink);
+    transition: inline-size 700ms var(--out);
+  }
+
+  .bar::-moz-progress-bar {
+    background: var(--ink);
+  }
+
+  .progress .save {
+    margin: 0;
+    min-height: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(16px, 1.1vw, 20px);
+    line-height: 1.35;
+  }
+
+  .progress .save:not(:empty) {
+    margin-top: 12px;
+  }
+
+  .side .reveal {
+    background: var(--white);
+    animation: slide 480ms var(--out) backwards;
+  }
+
+  @keyframes slide {
+    from {
+      opacity: 0;
+      transform: translateX(60px);
+    }
+  }
+
+  .revealTitle,
+  .next > p {
+    margin: 0;
+    font-size: clamp(26px, 2.2vw, 42px);
+    font-weight: var(--weight-black);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+
+  .reveal ul {
+    font-size: clamp(17px, 1.2vw, 21px);
+    line-height: 1.4;
+  }
+
+  .reveal p {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .next {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  /* beside the points, the buttons only need their own height */
+  .reveal + .next {
+    position: sticky;
+    bottom: 12px;
+    flex: none;
+    margin-top: auto;
+  }
+
+  .rateBtn {
+    height: clamp(58px, 7.4vh, 74px);
+    border: 0;
+    font-size: clamp(18px, 1.35vw, 25px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.04em;
+    transition: scale 300ms var(--spring);
+  }
+
+  .rateBtn:hover {
+    scale: 1.05;
+  }
+}

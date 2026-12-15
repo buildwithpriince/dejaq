@@ -262,3 +262,30 @@
   margin-top: auto;
   padding: 28px var(--gutter) 0;
 }
+
+/* ---------- tablet: the phone column, wider, with slips two by two */
+@media screen and (min-width: 700px) {
+  .page {
+    max-width: var(--page-tablet);
+  }
+
+  .wordmark {
+    font-size: 208px;
+  }
+
+  .tagline {
+    margin-top: 22px;
+  }
+
+  .subjects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .slipHot,
+  .classified,
+  .legends {
+    grid-column: 1 / -1;
+  }
+}

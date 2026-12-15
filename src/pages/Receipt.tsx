@@ -9,6 +9,7 @@ import { InkStamp } from "../components/stamp";
 import { deg, vars } from "../components/stamp/style";
 import { pct, plural } from "../lib/format";
 import { useSubject } from "../lib/subjects";
+import { PC, useMedia } from "../lib/useMedia";
 import NotFound from "./NotFound";
 import { printedMonth, unitLines } from "./receipt/model";
 import { ReceiptPaper } from "./receipt/ReceiptPaper";
@@ -19,6 +20,7 @@ export default function Receipt() {
   const entry = CATALOG.find((c) => c.code === code);
   const view = useSubject(entry ? code : undefined);
   const [sharing, setSharing] = useState(false);
+  const pc = useMedia(PC);
   if (!entry) return <NotFound />;
   const radarPath = `/s/${entry.code}`;
 
@@ -27,10 +29,11 @@ export default function Receipt() {
       <div className={styles.topBar}>
         <Link to={radarPath} aria-label="Back to radar" className={styles.back}>
           <ChevronLeft />
+          {pc && "back to radar"}
         </Link>
         <span className={styles.printing}>PRINTING YOUR LORE…</span>
       </div>
-      <h1 className="dq-sr">{entry.name} receipt</h1>
+      <h1 className={pc ? styles.title : "dq-sr"}>{pc ? "got the receipts." : `${entry.name} receipt`}</h1>
 
       {view.state === "loading" && <p className={styles.status}>warming up the printer…</p>}
       {view.state === "error" && <p className={styles.status}>the printer jammed. head back and try again.</p>}

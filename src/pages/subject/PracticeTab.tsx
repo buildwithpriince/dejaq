@@ -4,7 +4,9 @@ import { DAY_MS, istDayStart } from "@shared/time";
 import type { PracticeRateResponse, PracticeResponse } from "@shared/types";
 import { Disclaimer } from "../../components/Disclaimer";
 import { InkStamp } from "../../components/stamp";
+import { vars } from "../../components/stamp/style";
 import { getMine, postMine } from "../../lib/session";
+import { PC, useMedia } from "../../lib/useMedia";
 import { useSubjectContext } from "./context";
 import { Figure, KeyPoints, SourceTag } from "./QuestionBits";
 import styles from "./Practice.module.css";
@@ -29,6 +31,7 @@ export default function PracticeTab() {
   const [save, setSave] = useState<Save>({ kind: "idle" });
   const heading = useRef<HTMLHeadingElement>(null);
   const pointsTitle = useRef<HTMLHeadingElement>(null);
+  const pc = useMedia(PC);
 
   const load = useCallback(() => {
     setLoadFailed(false);
@@ -92,81 +95,113 @@ export default function PracticeTab() {
     requestAnimationFrame(() => pointsTitle.current?.focus());
   };
 
-  return (
-    <section aria-label="Practice" className={shared.tabPanel}>
+  const progress = (
+    <>
       <p className={styles.coverText} id="coverage">
         <b>{cover.done}</b> of {cover.total} syllabus topics practised
       </p>
       <progress className={styles.bar} value={cover.done} max={cover.total} aria-labelledby="coverage" />
+    </>
+  );
 
-      <p className={save.kind === "error" ? `${styles.save} ${styles.saveError}` : styles.save} role="status">
-        {save.text}
+  const saved = (
+    <p className={save.kind === "error" ? `${styles.save} ${styles.saveError}` : styles.save} role="status">
+      {save.text}
+    </p>
+  );
+
+  const keyPoints = card && revealed && (
+    <div className={styles.reveal}>
+      <h3 ref={pointsTitle} tabIndex={-1} className={styles.revealTitle}>
+        key points
+      </h3>
+      {points ? <KeyPoints points={points} /> : <p className={styles.meta}>none for this one yet. check your notes.</p>}
+    </div>
+  );
+
+  const question = card ? (
+    <article
+      key={card.question.id}
+      className={styles.card}
+      style={pc ? vars({ fit: card.question.text.length < 80 ? 1 : card.question.text.length < 170 ? 0.76 : 0.58 }) : undefined}
+    >
+      <p className={styles.kicker}>
+        <SourceTag years={card.years} sideQuest={card.sideQuest} />
+        {states.has(card.question.id) && <span className={styles.again}>you've seen this one before</span>}
       </p>
+      <h2 ref={heading} tabIndex={-1} className={styles.text}>
+        {card.question.text}
+      </h2>
+      <Figure question={card.question} />
+      {card.question.unclear && <p className={styles.meta}>[?] means the scan was hard to read there.</p>}
+      <p className={styles.meta}>
+        {card.question.topic} · {card.question.marks} marks
+      </p>
+      {!pc && keyPoints}
+    </article>
+  ) : (
+    <div className={`${styles.card} ${styles.done}`}>
+      <InkStamp shape="double" tone="green" rotate={-4} land className={styles.doneStamp}>
+        ALL CAUGHT UP
+      </InkStamp>
+      <h2 ref={heading} tabIndex={-1} className={styles.text}>
+        {next.kind === "caught-up"
+          ? `nothing to review. the next one is back ${when(next.dueAt, now)}.`
+          : "no practice questions here yet."}
+      </h2>
+    </div>
+  );
 
-      {card ? (
-        <article className={styles.card}>
-          <p className={styles.kicker}>
-            <SourceTag years={card.years} sideQuest={card.sideQuest} />
-            {states.has(card.question.id) && <span className={styles.again}>you've seen this one before</span>}
-          </p>
-          <h2 ref={heading} tabIndex={-1} className={styles.text}>
-            {card.question.text}
-          </h2>
-          <Figure question={card.question} />
-          {card.question.unclear && <p className={styles.meta}>[?] means the scan was hard to read there.</p>}
-          <p className={styles.meta}>
-            {card.question.topic} · {card.question.marks} marks
-          </p>
-          {revealed && (
-            <div className={styles.reveal}>
-              <h3 ref={pointsTitle} tabIndex={-1} className={styles.revealTitle}>
-                key points
-              </h3>
-              {points ? <KeyPoints points={points} /> : <p className={styles.meta}>none for this one yet. check your notes.</p>}
-            </div>
-          )}
-        </article>
+  const buttons = next.kind !== "empty" && (
+    <div className={shared.actions}>
+      {!card ? (
+        <button type="button" className={shared.primary} onClick={() => setEarly(true)}>
+          practise anyway
+        </button>
+      ) : !revealed ? (
+        <button type="button" className={shared.primary} onClick={reveal}>
+          show key points
+        </button>
       ) : (
-        <div className={styles.card}>
-          <InkStamp shape="double" tone="green" rotate={-4} land className={styles.doneStamp}>
-            ALL CAUGHT UP
-          </InkStamp>
-          <h2 ref={heading} tabIndex={-1} className={styles.text}>
-            {next.kind === "caught-up"
-              ? `nothing to review. the next one is back ${when(next.dueAt, now)}.`
-              : "no practice questions here yet."}
-          </h2>
+        <div className={styles.rate} role="group" aria-label="How did it go?">
+          {BUTTONS.map((b) => (
+            <button key={b.rating} type="button" className={`${styles.rateBtn} ${b.className}`} onClick={() => void rate(b.rating)}>
+              {b.label}
+            </button>
+          ))}
         </div>
       )}
+    </div>
+  );
 
+  // On a PC the question stays put and everything you do with it happens beside it.
+  if (pc) {
+    return (
+      <section aria-label="Practice" className={`${shared.tabPanel} ${styles.table}`}>
+        {question}
+        <div className={styles.side}>
+          <div className={styles.progress}>
+            {progress}
+            {saved}
+          </div>
+          {keyPoints}
+          <div className={styles.next}>
+            <p>{!card ? "take the W. or keep going." : revealed ? "how did it go?" : "answer it first. then check."}</p>
+            {buttons}
+          </div>
+        </div>
+        <Disclaimer className={shared.disclaimer} />
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Practice" className={shared.tabPanel}>
+      {progress}
+      {saved}
+      {question}
       <Disclaimer className={shared.disclaimer} />
-
-      {next.kind !== "empty" && (
-        <div className={shared.actions}>
-          {!card ? (
-            <button type="button" className={shared.primary} onClick={() => setEarly(true)}>
-              practise anyway
-            </button>
-          ) : !revealed ? (
-            <button type="button" className={shared.primary} onClick={reveal}>
-              show key points
-            </button>
-          ) : (
-            <div className={styles.rate} role="group" aria-label="How did it go?">
-              {BUTTONS.map((b) => (
-                <button
-                  key={b.rating}
-                  type="button"
-                  className={`${styles.rateBtn} ${b.className}`}
-                  onClick={() => void rate(b.rating)}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {buttons}
     </section>
   );
 }
