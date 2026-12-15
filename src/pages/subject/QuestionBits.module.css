@@ -1,0 +1,66 @@
+.source {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+}
+
+.pyq {
+  color: var(--stamp-red-ink);
+}
+
+.ai {
+  color: var(--violet);
+}
+
+.side {
+  color: var(--green-stamp);
+}
+
+.figure {
+  margin: 10px 0 0;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.figure figcaption {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+.points {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.points li + li {
+  margin-top: 6px;
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+
+@media print {
+  .figure {
+    break-inside: avoid;
+  }
+
+  .figure img {
+    max-width: 90mm;
+  }
+}

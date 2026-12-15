@@ -1,5 +1,7 @@
 // API response shapes shared by client and server.
 
+import type { PracticeState } from "./practice.js";
+
 export type HealthResponse = {
   ok: boolean;
   db: "ok" | "down";
@@ -21,3 +23,10 @@ export type SubjectSummary = {
 };
 
 export type SubjectsResponse = { subjects: SubjectSummary[] };
+
+/** POST /api/session. created = this browser had no device session yet. */
+export type SessionResponse = { created: boolean };
+
+/** GET /api/practice/:code and POST /api/practice/rate. */
+export type PracticeResponse = { states: PracticeState[] };
+export type PracticeRateResponse = { state: PracticeState };

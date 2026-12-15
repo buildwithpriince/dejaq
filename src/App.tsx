@@ -7,7 +7,8 @@ import Soon from "./pages/Soon";
 import SubjectLayout from "./pages/subject/SubjectLayout";
 import RadarTab from "./pages/subject/RadarTab";
 import RepeatsTab from "./pages/subject/RepeatsTab";
-import SoonTab from "./pages/subject/SoonTab";
+import MockTab from "./pages/subject/MockTab";
+import PracticeTab from "./pages/subject/PracticeTab";
 import Wrapped from "./pages/Wrapped";
 
 const router = createBrowserRouter([
@@ -18,8 +19,8 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <RadarTab /> },
       { path: "repeats", element: <RepeatsTab /> },
-      { path: "mock", element: <SoonTab kind="mock" /> },
-      { path: "practice", element: <SoonTab kind="practice" /> },
+      { path: "mock", element: <MockTab /> },
+      { path: "practice", element: <PracticeTab /> },
     ],
   },
   { path: "/s/:code/wrapped", element: <Wrapped /> },

@@ -16,6 +16,8 @@ export type SubjectStore = {
   summaries: SubjectSummary[];
   /** Serialised JSON of each ready subject, so every request sends the same bytes. */
   json: Map<string, string>;
+  /** Question ids (past questions and AI pool) of each ready subject. */
+  questionIds: Map<string, ReadonlySet<string>>;
 };
 
 export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
@@ -57,5 +59,9 @@ export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
     };
   });
 
-  return { summaries, json };
+  const questionIds = new Map(
+    [...files].map(([code, s]) => [code, new Set([...s.questions, ...s.aiPool].map((q) => q.id))] as const),
+  );
+
+  return { summaries, json, questionIds };
 }

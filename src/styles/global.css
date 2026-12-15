@@ -46,3 +46,15 @@ a:hover {
     scroll-behavior: auto !important;
   }
 }
+
+@page {
+  size: A4;
+  margin: 15mm 15mm 18mm;
+}
+
+@media print {
+  body {
+    min-height: 0;
+    background: none;
+  }
+}

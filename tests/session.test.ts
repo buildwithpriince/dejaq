@@ -19,7 +19,7 @@ describe("session middleware + requireSession", () => {
 
   beforeAll(() => {
     t = makeTestApp();
-    // POST /api/session arrives in Phase 4; seed a device directly for now.
+    // Seed a device directly: this file tests the middleware, not POST /api/session.
     t.db
       .prepare(
         "INSERT INTO devices (id, session_hash, invite_code, created_at) VALUES (?, ?, ?, ?)",

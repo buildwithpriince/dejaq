@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useParams } from "react-router";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, Outlet, useLocation, useParams } from "react-router";
 import { CATALOG } from "@shared/catalog";
 import { ChevronLeft } from "../../components/Icons";
 import { Sticker } from "../../components/stamp";
@@ -18,6 +19,15 @@ export default function SubjectLayout() {
   const { code } = useParams();
   const entry = CATALOG.find((c) => c.code === code);
   const view = useSubject(entry ? code : undefined);
+  const tabs = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+
+  // The tab row scrolls sideways on phones: bring the open tab into view.
+  useEffect(() => {
+    const row = tabs.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname, view.state]);
 
   if (!entry) return <NotFound />;
 
@@ -60,7 +70,7 @@ export default function SubjectLayout() {
             </Sticker>
           </div>
 
-          <nav aria-label={`${entry.shortName} sections`} className={styles.tabs}>
+          <nav ref={tabs} aria-label={`${entry.shortName} sections`} className={styles.tabs}>
             {TABS.map((t) => (
               <NavLink
                 key={t.label}

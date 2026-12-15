@@ -213,6 +213,13 @@ The share card always shows the big wordmark and the app URL.
 - "lock in" starts the timer (counts as focus time). Self-mark at the end:
   enter marks per question → score → aura.
 - Shuffle button. Print/PDF via a print stylesheet.
+- Built by `shared/mock.ts` from a seed, so the same seed always gives the same
+  paper. The real paper is 70 marks: slots are dropped or repeated to reach
+  40/60/80, and at most nudged by a mark, so the total is always exact. Questions
+  only go in slots worth the marks they really carried (tested on 600 DS mocks).
+  Unreadable ([?]) questions are left out.
+- The paper, clock and marks of the current attempt stay in this browser
+  (localStorage), so a reload doesn't lose them. In a choice, only the best answer counts.
 
 ### Practice (`/s/:code/practice`)
 One question card at a time. "Show key points" reveals the revision bullet
@@ -220,6 +227,11 @@ points. Self-rate: nailed it / kinda / cooked. Every question (and every AI-writ
 question or key point) has a **flag this** button: wrong text, wrong topic, wrong
 key point, not in syllabus. Reports go to the admin queue. Coverage meter = syllabus topics
 practised at least once / all syllabus topics. "cooked" questions come back sooner.
+
+Queue (`shared/practice.ts`): cooked comes back in 10 minutes, kinda tomorrow (IST),
+nailed it after 3, 7, 14, then 30 days. Due cards come first, then unseen ones in an
+order that gives every topic one card before any topic gets two. A repeat offender is
+one card. The rating buttons appear after the key points are shown.
 
 ### Upload (`/upload`)
 Choose subject + year, upload. Server validates, stores, calls AI extraction
@@ -369,6 +381,8 @@ CREATE INDEX events_device_time ON events(device_id, created_at);
 CREATE TABLE practice_state (
   device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
   question_id TEXT NOT NULL, rating TEXT NOT NULL, due_at INTEGER NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 1,   -- times rated (migration 002)
+  streak INTEGER NOT NULL DEFAULT 0,  -- "nailed it" in a row (migration 002)
   PRIMARY KEY (device_id, question_id)
 );
 CREATE TABLE stamps (
@@ -412,7 +426,8 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | POST | /focus/start | { subject?, kind, phoneDown? } |
 | POST | /focus/beat | { sessionId }, max once per 25 s |
 | POST | /focus/end | { sessionId } |
-| POST | /practice/rate | { questionId, rating } |
+| GET | /practice/:code | this device's ratings and due times for a subject |
+| POST | /practice/rate | { questionId, rating: cooked / kinda / nailed } |
 | POST | /mock/finish | { subject, marksObtained, marksTotal, questionIds } |
 | POST | /upload | multipart: file, subject, year, purpose |
 | GET | /uploads/:id | status + personal radar data (owner only) |

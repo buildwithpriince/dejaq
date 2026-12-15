@@ -29,6 +29,15 @@
         "start"
       ],
       "port": 3000
+    },
+    {
+      "name": "e2e",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=e2e/server.env",
+        "server-dist/server/index.js"
+      ],
+      "port": 3100
     }
   ]
 }
