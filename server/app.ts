@@ -10,6 +10,8 @@ import { SPA_DIR } from "./lib/paths.js";
 import { sessionMiddleware } from "./lib/session.js";
 import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { healthRouter } from "./routes/health.js";
+import { practiceRouter } from "./routes/practice.js";
+import { sessionRouter } from "./routes/session.js";
 import { subjectsRouter } from "./routes/subjects.js";
 
 export type AppDeps = {
@@ -29,8 +31,7 @@ export type AppDeps = {
  */
 export const TRUST_PROXY_HOPS = 2;
 
-// env is part of the contract now (Phase 4 needs it for sessionCookieOptions).
-export function createApp({ db, spaDir = SPA_DIR, subjects = loadSubjects() }: AppDeps) {
+export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects() }: AppDeps) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -76,7 +77,9 @@ export function createApp({ db, spaDir = SPA_DIR, subjects = loadSubjects() }: A
   api.use(cookieParser());
   api.use(sessionMiddleware(db));
   api.use(healthRouter(db));
+  api.use(sessionRouter(db, env));
   api.use(subjectsRouter(subjects));
+  api.use(practiceRouter(db, subjects));
   api.use((_req, res) => {
     res.status(404).json({ error: "not found" });
   });

@@ -84,6 +84,9 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
 - Embarko sets `PORT` and `DATA_DIR` itself (not overridable). `DATA_DIR`
   survives redeploys; nothing else on disk does. Embarko keeps no backups.
   Free tier: limited CPU, 256 MB memory.
+- **The app sleeps when idle.** The first visit after a quiet spell starts the
+  container again: the page took 39 s on 15 Dec, then 0.3 s. Open the live link
+  yourself before a demo or before anyone judges it.
 - **Embarko's proxy replaces our CSP header** with its own permissive one
   (`https: *`, `'unsafe-inline'`) and **injects its badge**: one inline
   `<script>` before `</body>` that builds a shadow-DOM pill (inline `<style>`
@@ -213,6 +216,8 @@ These files are mockups: copy the visual language, not the markup structure.
 - Small commits, one feature per branch. Explain the why before the how in PR notes.
 - Every API route gets a test (vitest + supertest) for: happy path, bad input,
   no session, wrong user.
+- `npm run e2e` against the `e2e` launch config: port 3100 with its own throwaway
+  database (`.data/e2e`), `E2E_BASE_URL=http://localhost:3100`.
 - End-to-end: Playwright smoke test against the live URL (home → DS radar →
   Wrapped → share card → mock paper) at 390 px, plus an axe-core audit with
   0 violations on every route, plus the offline test.

@@ -1,6 +1,6 @@
 // Anonymous device session (CLAUDE.md "Security rules").
-// Phase 0: read the cookie and guard routes. Issuing sessions (POST /api/session)
-// arrives in Phase 4 and must use sessionCookieOptions() and hashToken().
+// Reads the cookie and guards routes. Sessions are issued by POST /api/session
+// (server/routes/session.ts), the only place that sets the cookie.
 import { createHash } from "node:crypto";
 import type { CookieOptions, RequestHandler } from "express";
 import type { DB } from "./db/index.js";

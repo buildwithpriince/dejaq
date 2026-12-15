@@ -113,9 +113,9 @@ then `npm run deploy`; see "Embarko platform notes" in CLAUDE.md):
       zod to jitless, or its eval probe is reported as a violation. Badge: after deploy)
 - [x] Badge hash check: `node scripts/badge-hashes.mjs` after the deploy prints
       the same three hashes as the meta tag (14 Dec: all three match)
-- [ ] Nothing tappable under the Embarko badge (found live 14 Dec: it covered the
+- [x] Nothing tappable under the Embarko badge (found live 14 Dec: it covered the
       Wrapped share button and the left end of the radar and receipt bars; fixed
-      with `--badge-clear`, needs the next deploy)
+      with `--badge-clear`, live in v6; badge and CSP tests pass on the live site, 15 Dec)
 
 **CSP plan (tested 13 Dec 2026 on a scratch page in Chromium: zero violations,
 badge renders; with wrong hashes the badge is blocked, so the test is real).**
@@ -154,13 +154,20 @@ nothing from other origins. Allow those three by hash and nothing else:
 > practice cards with key points, self-rating, the spaced-repeat queue and the
 > coverage meter. Store practice state on the server (practice_state table).
 
-- [ ] A 60-mark mock adds up to exactly 60
-- [ ] At least one side quest in every mock
-- [ ] Prints cleanly to PDF
+- [x] A 60-mark mock adds up to exactly 60 (200 seeds each for 40, 60 and 80: `tests/mock.test.ts`)
+- [x] At least one side quest in every mock (same 600 mocks)
+- [x] Prints cleanly to PDF (Edge, 15 Dec: 2 pages at 40, 60 and 80 marks, 20 papers each;
+      an empty footer keeps the Embarko badge off the questions)
+- [ ] After the deploy: print one mock from the live site and from a phone, and check
+      the real badge doesn't cover a question
+
+Moved here from Phase 4: `POST /api/session` (practice state needs a device session).
+Left for later, as planned: uploads in mocks (Phase 5), flag this, aura, `/mock/finish`
+and mock time counting as focus time (Phase 6).
 
 ## Phase 4 — Identity, alias, unlocks (20–22 Dec)
 
-> Build the anonymous device session, alias onboarding (follow
+> The device session (`POST /api/session`) already exists from Phase 3. Build alias onboarding (follow
 > docs/design/B2-Alias: dice, steal chips, real-name switch off by default),
 > /privacy, DELETE /api/me, and the unlock system from SPEC §5 (invite links
 > with every anti-abuse rule, plus the locked "classified" cards on Home).

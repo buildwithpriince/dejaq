@@ -355,10 +355,13 @@
   align-items: center;
   justify-content: center;
   height: 54px;
+  border: 0;
   border-radius: 999px;
+  font: inherit;
   font-size: 16px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .primary {
@@ -381,34 +384,19 @@
   color: var(--white);
 }
 
-/* ---- soon panels */
-.soon {
-  position: relative;
-  background: var(--white);
-  padding: 22px 18px 20px;
-  transform: rotate(-0.6deg);
-  box-shadow: 0 8px 18px rgba(18, 18, 18, 0.07);
-}
+/* ---- print: a mock paper prints alone, without the app around it */
+@media print {
+  .page:has([data-print="paper"]) {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+  }
 
-.soonStamp {
-  position: absolute;
-  right: 14px;
-  top: 12px;
-  font-size: 14px;
-}
+  .page:has([data-print="paper"]) :is(.topBar, .title, .extras, .tabs) {
+    display: none;
+  }
 
-.soonTitle {
-  margin: 0;
-  padding-right: 70px;
-  font-size: 26px;
-  line-height: 28px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-
-.soonBody {
-  margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-muted);
+  .page:has([data-print="paper"]) .tabPanel {
+    margin: 0;
+  }
 }

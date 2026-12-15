@@ -1,0 +1,142 @@
+/* ---- coverage meter */
+.coverText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.coverText b {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin-top: 6px;
+  appearance: none;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.bar::-webkit-progress-bar {
+  background: var(--white);
+}
+
+.bar::-webkit-progress-value {
+  background: var(--green-stamp);
+}
+
+.bar::-moz-progress-bar {
+  background: var(--green-stamp);
+}
+
+.save {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.saveError {
+  color: var(--stamp-red-ink);
+}
+
+/* ---- the card */
+.card {
+  margin-top: 6px;
+  padding: 18px 16px 16px;
+  background: var(--white);
+  box-shadow: 0 1px 0 #cfcac0, 0 8px 18px rgba(18, 18, 18, 0.07);
+}
+
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.again {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--ink-muted);
+}
+
+.text {
+  margin: 10px 0 0;
+  font-size: 21px;
+  line-height: 27px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.text:focus,
+.revealTitle:focus {
+  outline: none;
+}
+
+.meta {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+
+.reveal {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--dash);
+}
+
+.revealTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.doneStamp {
+  font-size: 16px;
+}
+
+/* ---- rating */
+.rate {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rateBtn {
+  height: 54px;
+  padding: 0 4px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cooked {
+  background: var(--stamp-red-fill);
+  color: var(--white);
+}
+
+.kinda {
+  background: var(--white);
+}
+
+.nailed {
+  background: var(--lime);
+}

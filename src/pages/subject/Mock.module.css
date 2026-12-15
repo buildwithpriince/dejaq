@@ -1,0 +1,417 @@
+.top {
+  scroll-margin-top: 16px;
+}
+
+.top:focus {
+  outline: none;
+}
+
+/* ---- controls */
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.marksPick {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: var(--touch-min);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.pill input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pill:has(:focus-visible) {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.pillOn {
+  background: var(--lime);
+}
+
+.shuffle {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---- the paper */
+.paper {
+  margin-top: 14px;
+  padding: 20px 16px 18px;
+  background: var(--white);
+  box-shadow: 0 1px 0 #cfcac0, 0 8px 18px rgba(18, 18, 18, 0.07);
+}
+
+.head {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand {
+  margin: 0;
+  font-size: 34px;
+  line-height: 34px;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+}
+
+.q {
+  color: var(--stamp-red);
+}
+
+.name {
+  margin: 10px 0 0;
+  font-size: 22px;
+  line-height: 25px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.built {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.section {
+  margin-top: 18px;
+}
+
+.sectionName {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.question {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  margin-top: 14px;
+}
+
+.number {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 800;
+}
+
+.slot + .slot {
+  margin-top: 18px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.text,
+.marks {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.text {
+  overflow-wrap: anywhere;
+}
+
+.marks {
+  font-weight: 800;
+}
+
+.source {
+  margin: 4px 0 0;
+  line-height: 14px;
+}
+
+.or {
+  margin: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.anyOf {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.anyOf ~ .option + .option {
+  margin-top: 12px;
+}
+
+.end {
+  margin: 24px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* ---- the clock */
+.timer {
+  position: sticky;
+  top: 8px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px 8px 16px;
+  background: var(--night);
+  color: var(--paper);
+  border-radius: 14px;
+  box-shadow: var(--sticker-shadow);
+}
+
+.timerLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lime);
+}
+
+.clock {
+  font-size: 24px;
+}
+
+.clock > span {
+  background: #2b2b2b;
+}
+
+/* ---- self-marking */
+.stepTitle {
+  margin: 0;
+  font-size: 28px;
+  line-height: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.stepNote {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+
+.markList {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markRow {
+  padding: 14px;
+  background: var(--white);
+  box-shadow: 0 1px 0 #cfcac0;
+}
+
+.markRow + .markRow {
+  margin-top: 10px;
+}
+
+.markNo {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--stamp-red-ink);
+}
+
+.markText {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.markFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Open: the points take the full width and the marks box drops below them. */
+.details[open] {
+  flex-basis: 100%;
+}
+
+.details summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.markInput {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.markInput input {
+  width: 64px;
+  height: var(--touch-min);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+
+/* ---- result */
+.result {
+  padding: 20px 18px;
+  background: var(--white);
+  box-shadow: 0 8px 18px rgba(18, 18, 18, 0.07);
+}
+
+.score {
+  margin: 14px 0 0;
+  font-size: 44px;
+}
+
+.percent {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.verdict {
+  margin-top: 18px;
+  font-size: 20px;
+}
+
+.line {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+/* ---- print: the paper alone, black on white */
+@media print {
+  .controls,
+  .noPrint {
+    display: none;
+  }
+
+  /* Embarko's fixed badge prints at the bottom-left of every page. A table footer
+     repeats per page, so an empty one keeps questions out of that strip. */
+  .paper {
+    display: table;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .paper::after {
+    content: "";
+    display: table-footer-group;
+    height: var(--badge-clear);
+    break-inside: avoid;
+  }
+
+  .option,
+  .sectionName,
+  .head {
+    break-inside: avoid;
+  }
+
+  .sectionName,
+  .or {
+    break-after: avoid;
+  }
+
+  .text,
+  .marks {
+    font-size: 11pt;
+    line-height: 14.5pt;
+  }
+
+  .slot + .slot {
+    margin-top: 12px;
+  }
+
+  .or {
+    margin: 6px 0;
+  }
+
+  .end {
+    margin-top: 12px;
+    break-before: avoid;
+  }
+}

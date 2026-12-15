@@ -1,0 +1,33 @@
+import { schedule, type PracticeState, type Rating } from "../../../shared/practice.js";
+import type { DB } from "./index.js";
+
+const COLUMNS = "question_id AS questionId, rating, due_at AS dueAt, tries, streak";
+
+/** Every practice state of one device (all subjects). */
+export function listPracticeStates(db: DB, deviceId: string): PracticeState[] {
+  return db
+    .prepare(`SELECT ${COLUMNS} FROM practice_state WHERE device_id = ? ORDER BY question_id`)
+    .all(deviceId) as PracticeState[];
+}
+
+/** Saves a rating and schedules when the card comes back. */
+export function ratePracticeQuestion(
+  db: DB,
+  input: { deviceId: string; questionId: string; rating: Rating; now: number },
+): PracticeState {
+  const { deviceId, questionId, rating, now } = input;
+  return db.transaction((): PracticeState => {
+    const prev = db
+      .prepare(`SELECT ${COLUMNS} FROM practice_state WHERE device_id = ? AND question_id = ?`)
+      .get(deviceId, questionId) as PracticeState | undefined;
+    const { dueAt, streak } = schedule(prev ?? null, rating, now);
+    const tries = (prev?.tries ?? 0) + 1;
+    db.prepare(
+      `INSERT INTO practice_state (device_id, question_id, rating, due_at, tries, streak)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (device_id, question_id) DO UPDATE SET
+         rating = excluded.rating, due_at = excluded.due_at, tries = excluded.tries, streak = excluded.streak`,
+    ).run(deviceId, questionId, rating, dueAt, tries, streak);
+    return { questionId, rating, dueAt, tries, streak };
+  })();
+}
