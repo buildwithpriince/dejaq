@@ -1,0 +1,125 @@
+.page > [data-seats] {
+  margin-top: 28px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--white);
+  font-size: 17px;
+  font-weight: 700;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.steps .ticked {
+  text-decoration: line-through 2px;
+}
+
+.steps .ticked::before {
+  background: var(--lime);
+}
+
+.then {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--ink-soft);
+}
+
+.go {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+/* ---------- PC: two seats, and you roll into the empty one */
+@media screen and (min-width: 1024px) {
+  .page {
+    background: var(--lime);
+  }
+
+  .page > [data-seats] {
+    margin: auto 0;
+    padding: 12px 0;
+    --lime: var(--pink); /* the friend next to you, on a lime page */
+  }
+
+  .page .kicker {
+    margin: 0;
+  }
+
+  .page .title {
+    margin-top: 6px;
+    font-size: min(6.4vw, 12vh, 124px);
+  }
+
+  .steps {
+    flex-flow: row wrap;
+    gap: 10px;
+    margin-top: clamp(14px, 2.6vh, 30px);
+  }
+
+  .steps li {
+    padding: 10px 22px 12px 12px;
+    border-radius: 99px;
+    font-size: clamp(17px, 1.3vw, 23px);
+    letter-spacing: -0.025em;
+  }
+
+  .steps li::before {
+    border: 0;
+    background: var(--ink);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 15px;
+  }
+
+  .steps .ticked::before {
+    background: var(--violet);
+  }
+
+  .then {
+    margin-top: 12px;
+    color: var(--ink);
+    font-size: clamp(16px, 1.1vw, 20px);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  .go {
+    flex-direction: row;
+    gap: 14px;
+    margin-top: 0;
+    padding-top: clamp(16px, 3vh, 34px);
+  }
+}

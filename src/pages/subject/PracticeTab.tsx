@@ -5,6 +5,7 @@ import type { PracticeRateResponse, PracticeResponse } from "@shared/types";
 import { Disclaimer } from "../../components/Disclaimer";
 import { InkStamp } from "../../components/stamp";
 import { vars } from "../../components/stamp/style";
+import { RATED } from "../../lib/me";
 import { getMine, postMine } from "../../lib/session";
 import { PC, useMedia } from "../../lib/useMedia";
 import { useSubjectContext } from "./context";
@@ -74,6 +75,7 @@ export default function PracticeTab() {
         questionId: card.question.id,
         rating,
       });
+      window.dispatchEvent(new Event(RATED));
       const at = Date.now();
       setStates(new Map(states).set(state.questionId, state));
       setNow(at);

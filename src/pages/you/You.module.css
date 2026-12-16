@@ -1,0 +1,202 @@
+/* Shared by the screens about you: alias, invite link, unlocks, privacy.
+   Phones: the stamped paper look (docs/design/B2-Alias). PC: one colour per page. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--page-max);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 8px var(--gutter) calc(18px + var(--badge-clear));
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: var(--weight-black);
+  letter-spacing: -1.4px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand span span {
+  color: var(--stamp-red);
+}
+
+.kicker {
+  margin: 24px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.title {
+  margin: 6px 0 0;
+  font-size: clamp(38px, 11.3vw, 52px);
+  line-height: 0.96;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 21px;
+  color: #2b2b2b;
+  text-wrap: pretty;
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary:hover {
+  color: var(--white);
+}
+
+.primary[aria-disabled="true"] {
+  opacity: 0.7;
+}
+
+.quiet,
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.quiet:hover,
+.textLink:hover {
+  color: var(--ink);
+  text-decoration-thickness: 3px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--stamp-red-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.disclaimer {
+  margin-top: 20px;
+}
+
+@media screen and (min-width: 700px) {
+  .page {
+    max-width: var(--page-tablet);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .page {
+    max-width: none;
+    padding: 18px var(--gutter-wide) calc(20px + var(--badge-clear));
+    overflow: hidden;
+  }
+
+  .brand {
+    font-size: clamp(30px, 2.2vw, 44px);
+    letter-spacing: -0.06em;
+  }
+
+  .kicker {
+    margin: 0;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: clamp(17px, 1.2vw, 21px);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+
+  .title {
+    font-size: min(7.2vw, 13vh, 140px);
+    line-height: 0.94;
+    letter-spacing: -0.06em;
+  }
+
+  .lead {
+    max-width: 34em;
+    margin: clamp(12px, 2vh, 22px) 0 0;
+    color: inherit;
+    font-size: clamp(19px, 1.5vw, 27px);
+    font-weight: 600;
+    line-height: 1.36;
+    letter-spacing: -0.02em;
+  }
+
+  .primary {
+    width: auto;
+    min-height: clamp(58px, 7.6vh, 74px);
+    padding: 0 38px 2px;
+    font-size: clamp(19px, 1.4vw, 25px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+    transition: scale 300ms var(--spring);
+  }
+
+  .primary:hover {
+    scale: 1.05;
+  }
+
+  .quiet,
+  .textLink {
+    padding: 0 16px;
+    font-size: 18px;
+  }
+
+  .problem {
+    color: inherit;
+    font-size: clamp(17px, 1.2vw, 21px);
+    line-height: 1.4;
+  }
+
+  .disclaimer {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+}

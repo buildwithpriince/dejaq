@@ -100,7 +100,19 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
     "/assets",
     express.static(join(spaDir, "assets"), { immutable: true, maxAge: "1y", index: false }),
   );
-  app.use(express.static(spaDir, { index: false, maxAge: "1h" }));
+  // The service worker decides what stays offline, so a new one must be found at once.
+  app.get("/sw.js", (_req, res, next) => {
+    res.set("Cache-Control", "no-cache");
+    next();
+  });
+  app.use(
+    express.static(spaDir, {
+      index: false,
+      setHeaders: (res, path) => {
+        if (!path.endsWith("sw.js")) res.set("Cache-Control", "public, max-age=3600");
+      },
+    }),
+  );
 
   // Client-side routes fall back to index.html. Paths with a file extension
   // that didn't match a real file are a plain 404, not the HTML shell.

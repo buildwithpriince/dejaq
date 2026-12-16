@@ -84,11 +84,18 @@
   color: var(--stamp-red);
 }
 
-.jump {
+.corner {
   position: absolute;
   right: calc(var(--g) - 20px);
   top: 20px;
   z-index: 5;
+  display: flex;
+  gap: 4px;
+}
+
+.jump {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--touch-min);
   padding: 0 20px;
   border: 0;
@@ -266,6 +273,19 @@
   margin-top: 22px;
   font-size: 13px;
   line-height: 18px;
+}
+
+.foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.foot a {
+  padding: 12px 0;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .copy .disclaimer {

@@ -7,35 +7,51 @@ let ready: Promise<void> | null = null;
 
 /** Makes sure this browser has a device session. One request per page load. */
 export function ensureSession(): Promise<void> {
-  if (!ready) {
-    ready = post("/api/session", {}).then(() => undefined);
-    // Don't keep a failure: the next call retries.
-    ready.catch(() => (ready = null));
-  }
-  return ready;
+  return ready ?? startWith(send("POST", "/api/session", {}));
 }
 
-async function post<T>(url: string, body: unknown): Promise<T> {
+/** Uses a request that hands out the session cookie (an opened invite link) as this page's session. */
+export function startWith(request: Promise<unknown>): Promise<void> {
+  const mine: Promise<void> = request.then(() => undefined);
+  ready = mine;
+  // Don't keep a failure: the next call retries.
+  mine.catch(() => {
+    if (ready === mine) ready = null;
+  });
+  return mine;
+}
+
+/** After deleting this device's data: the next call that needs a session starts a new one. */
+export function forgetSession(): void {
+  ready = null;
+}
+
+/** One JSON request with the session cookie. Throws HttpError on anything but 2xx. */
+export async function send<T>(method: "GET" | "POST" | "PUT" | "DELETE", url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    method,
+    headers: { Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
     credentials: "same-origin",
-    body: JSON.stringify(body),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (!res.ok) throw new HttpError(res.status);
-  return (await res.json()) as T;
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
 /** GET as this device. */
 export async function getMine<T>(url: string): Promise<T> {
   await ensureSession();
-  const res = await fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" });
-  if (!res.ok) throw new HttpError(res.status);
-  return (await res.json()) as T;
+  return send<T>("GET", url);
 }
 
 /** POST as this device. */
 export async function postMine<T>(url: string, body: unknown): Promise<T> {
   await ensureSession();
-  return post<T>(url, body);
+  return send<T>("POST", url, body);
+}
+
+/** PUT as this device. */
+export async function putMine<T>(url: string, body: unknown): Promise<T> {
+  await ensureSession();
+  return send<T>("PUT", url, body);
 }

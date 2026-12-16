@@ -41,7 +41,9 @@ const part = (t: number, from: number, length: number) => clamp01((t - from) / l
 const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
-export default function DesktopHome({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
+type Props = { subjects: Loadable<SubjectSummary[]>; alias: string | null | undefined };
+
+export default function DesktopHome({ subjects, alias }: Props) {
   const list = subjects.state === "ready" ? subjects.data : [];
   const first = list.find((s) => s.status === "open");
   const view = useSubject(first?.code ?? "ds");
@@ -78,9 +80,16 @@ export default function DesktopHome({ subjects }: { subjects: Loadable<SubjectSu
               déjà<span> q</span>
             </span>
           </h1>
-          <button type="button" className={styles.jump} onClick={toSubjects}>
-            pick a subject
-          </button>
+          <nav className={styles.corner} aria-label="Shortcuts">
+            {alias !== undefined && (
+              <Link to="/start" className={styles.jump} viewTransition>
+                {alias ?? "pick your alias"}
+              </Link>
+            )}
+            <button type="button" className={styles.jump} onClick={toSubjects}>
+              pick a subject
+            </button>
+          </nav>
         </div>
       </section>
 
@@ -460,7 +469,10 @@ function Subjects({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
           )}
         </InView>
       )}
-      <Disclaimer className={styles.disclaimer} />
+      <div className={styles.foot}>
+        <Disclaimer className={styles.disclaimer} />
+        <Link to="/privacy">privacy</Link>
+      </div>
     </section>
   );
 }

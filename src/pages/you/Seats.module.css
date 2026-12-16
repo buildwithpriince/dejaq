@@ -1,0 +1,107 @@
+.seats {
+  display: flex;
+  gap: 12px;
+}
+
+.seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border: 2.5px dashed var(--dash);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 26px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.05em;
+}
+
+.seat span {
+  padding-bottom: 0.12em;
+}
+
+.full {
+  border: 3px solid var(--white);
+  background: var(--lime);
+  box-shadow: var(--sticker-shadow);
+  color: var(--ink);
+  rotate: -6deg;
+}
+
+.you {
+  position: relative;
+  color: transparent;
+}
+
+/* you, rolling in from the side */
+.you span {
+  position: absolute;
+  inset: -2.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--stamp-red-fill);
+  box-shadow: var(--sticker-shadow);
+  color: var(--white);
+  animation: roll-in 1100ms 200ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes roll-in {
+  from {
+    translate: 100vw 0;
+    rotate: 900deg;
+  }
+  72% {
+    translate: -14px 0;
+    rotate: -24deg;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .seats {
+    gap: 0.12em;
+    font-size: min(17vw, 30vh, 320px);
+  }
+
+  .seat {
+    width: 1em;
+    height: 1em;
+    border-color: currentColor;
+    border-width: 4px;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .seat span {
+    font-size: 0.3em;
+  }
+
+  .seat svg {
+    width: 0.5em;
+    height: 0.5em;
+  }
+
+  .full,
+  .you span {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .full {
+    color: var(--ink);
+    rotate: 0deg;
+  }
+
+  .you {
+    color: transparent;
+  }
+
+  .you span {
+    inset: -4px;
+    /* the size above is set on the seat's own text, so undo the padding here */
+    padding-bottom: 0.12em;
+  }
+}

@@ -27,6 +27,9 @@ async function getJson<T>(url: string): Promise<T> {
   return p;
 }
 
+/** Drops everything loaded so far, so the next screen asks again (after an alias, an unlock or a delete). */
+export const forgetLoaded = () => cache.clear();
+
 export class HttpError extends Error {
   constructor(public status: number) {
     super(`HTTP ${status}`);
@@ -53,6 +56,12 @@ function useJson<T>(url: string | null): Loadable<T> {
 export function useSubjects(): Loadable<SubjectSummary[]> {
   const res = useJson<SubjectsResponse>("/api/subjects");
   return res.state === "ready" ? { state: "ready", data: res.data.subjects } : res;
+}
+
+/** This device's alias, null when it has none yet. Undefined until the answer is in. */
+export function useAlias(): string | null | undefined {
+  const res = useJson<SubjectsResponse>("/api/subjects");
+  return res.state === "ready" ? res.data.alias : undefined;
 }
 
 export type SubjectView = { subject: SubjectFile; radar: Radar };
