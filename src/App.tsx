@@ -8,6 +8,9 @@ import RadarTab from "./pages/subject/RadarTab";
 import RepeatsTab from "./pages/subject/RepeatsTab";
 import MockTab from "./pages/subject/MockTab";
 import PracticeTab from "./pages/subject/PracticeTab";
+import Admin from "./pages/upload/Admin";
+import Upload from "./pages/upload/Upload";
+import UploadResult from "./pages/upload/UploadResult";
 import Wrapped from "./pages/Wrapped";
 import Invited from "./pages/you/Invited";
 import Privacy from "./pages/you/Privacy";
@@ -31,6 +34,9 @@ const router = createBrowserRouter([
   { path: "/start", element: <Start /> },
   { path: "/i/:code", element: <Invited /> },
   { path: "/unlock", element: <Unlock /> },
+  { path: "/upload", element: <Upload /> },
+  { path: "/upload/:id", element: <UploadResult /> },
+  { path: "/admin", element: <Admin /> },
   { path: "/privacy", element: <Privacy /> },
   { path: "*", element: <NotFound /> },
 ]);

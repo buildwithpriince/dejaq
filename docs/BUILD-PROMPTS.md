@@ -239,7 +239,7 @@ Live since 16 Dec.
 - [ ] At least one locked subject (cm, elec, comm) has papers. Until then nothing can be unlocked:
       the unlock page says so and earned unlocks wait
 
-Left for later: "drop a pre-2023 paper" (Phase 5; the unlock page says "next update"; deleting a
+Left for later: "drop a pre-2023 paper" (done in Phase 5; deleting a
 device must then also remove its files from disk) and the 25 aura per counted invite (Phase 6: also
 credit invites counted before then, from `invite_credits.counted_at`).
 
@@ -260,9 +260,24 @@ in Embarko's env vars (App setup tab), never in code.
 > 40 questions from data/subjects (hide their topics first) and print accuracy,
 > plus how many wrong answers the low-confidence picker caught.
 
-- [ ] Malicious upload tests pass
-- [ ] `npm run eval` accuracy written down for the submission text
-- [ ] Rate limits hit correctly
+- [x] Malicious upload tests pass (renamed .exe, 30 MB file, "ignore previous instructions",
+      plus locked PDFs, zip bombs, too many pages; tests/uploads.test.ts)
+- [ ] `npm run eval` accuracy written down for the submission text: the script is ready and
+      tested, the number needs a Gemini key in `.env`
+- [x] Rate limits hit correctly (5 uploads an hour per device, the daily AI cap, 10 wrong admin
+      tokens in 15 minutes)
+- [ ] One real paper read by Gemini. Every test so far uses a stand-in (`e2e/fake-gemini.mjs`)
+- [ ] Embarko env vars: `AI_PROVIDER=gemini`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_CAP`, `ADMIN_TOKEN`
+
+Decided while building (Phase 5):
+- Gemini over plain `fetch` (Prince picked it; its SDK is 13.9 MB). Google uses free-tier content to
+  improve its products and people may read it; on a paid key it doesn't. Its terms also ask for
+  users who are 18 or older. The app says which AI reads the file before you send one.
+- Our own PDF page counter: no PDF library runs on files from strangers.
+- The eval uses 40 real questions, every topic with a readable question at least once, and the
+  same matching function as uploads.
+
+Left for later: approved papers are added to the subject data by hand with the scripts.
 
 ## Phase 6 — Focus, squad, aura, passport (23–25 Dec)
 

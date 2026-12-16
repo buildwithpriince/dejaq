@@ -85,6 +85,13 @@
   opacity: 0.7;
 }
 
+/* a link inside a sentence: the padding makes it 44px to tap, the margin keeps the lines where they are */
+.inText {
+  display: inline-block;
+  margin: -14px 0;
+  padding: 14px 0;
+}
+
 .quiet,
 .textLink {
   display: inline-flex;

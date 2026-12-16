@@ -13,6 +13,10 @@
   color: var(--violet);
 }
 
+.mine {
+  color: var(--ink);
+}
+
 .side {
   color: var(--green-stamp);
 }

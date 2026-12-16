@@ -471,6 +471,7 @@ function Subjects({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
       )}
       <div className={styles.foot}>
         <Disclaimer className={styles.disclaimer} />
+        <Link to="/upload">add a paper</Link>
         <Link to="/privacy">privacy</Link>
       </div>
     </section>

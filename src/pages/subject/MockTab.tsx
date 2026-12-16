@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { APP_HOST, APP_NAME } from "@shared/brand";
 import { buildMock, MOCK_MARKS, mockSlots, scoreMock, type Mock, type MockSlot } from "@shared/mock";
+import { computeRadar } from "@shared/radar";
+import { withUploads } from "@shared/upload";
 import { Disclaimer } from "../../components/Disclaimer";
 import { FlapDigit, InkStamp } from "../../components/stamp";
 import { freshAttempt, loadAttempt, newSeed, saveAttempt, type MockAttempt } from "../../lib/mockAttempt";
+import { papersOf } from "../../lib/uploads";
 import { useSubjectContext } from "./context";
 import { Figure, KeyPoints, SourceTag } from "./QuestionBits";
 import styles from "./Mock.module.css";
@@ -14,7 +17,14 @@ export default function MockTab() {
   const { subject, radar, entry } = useSubjectContext();
   const [attempt, setAttempt] = useState<MockAttempt>(() => loadAttempt(entry.code));
   const { marks, seed, startedAt, endedAt, scored, scores } = attempt;
-  const mock = useMemo(() => buildMock(subject, radar, { marks, seed }), [subject, radar, marks, seed]);
+  // Your own papers join in. Once the clock runs, the ones it started with stay, whatever you upload meanwhile.
+  const [now] = useState(() => papersOf(entry.code));
+  const papers = startedAt === null ? now : attempt.papers;
+  const pool = useMemo(() => {
+    const merged = withUploads(subject, papers, { sureOnly: true });
+    return merged === subject ? { subject, radar } : { subject: merged, radar: computeRadar(merged) };
+  }, [subject, radar, papers]);
+  const mock = useMemo(() => buildMock(pool.subject, pool.radar, { marks, seed }), [pool, marks, seed]);
   const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => saveAttempt(entry.code, attempt), [entry.code, attempt]);
@@ -75,7 +85,7 @@ export default function MockTab() {
               </button>
             </div>
             <div className={`${shared.actions} ${styles.noPrint}`}>
-              <button type="button" className={shared.primary} onClick={() => go({ startedAt: Date.now() })}>
+              <button type="button" className={shared.primary} onClick={() => go({ startedAt: Date.now(), papers })}>
                 lock in · {hours(mock.minutes)}
               </button>
               <button type="button" className={shared.secondary} onClick={() => window.print()}>
@@ -198,7 +208,7 @@ function Slot({ slot }: { slot: MockSlot }) {
           </div>
           <Figure question={o.question} />
           <p className={styles.source}>
-            <SourceTag years={o.source.kind === "pyq" ? o.source.years : []} sideQuest={o.source.kind === "side-quest"} />
+            <SourceTag years={o.source.kind === "pyq" ? o.source.years : []} sideQuest={o.source.kind === "side-quest"} upload={o.source.kind === "upload" ? o.source.year : undefined} />
           </p>
         </div>
       ))}

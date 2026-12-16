@@ -178,7 +178,10 @@ A friend who deletes their data takes their invite with them.
 **Contribute path:** upload a paper from 2022 or earlier (any of the 6 subjects).
 The AI reads the year and subject from the header and the upload goes to the
 admin review queue. Approved = one unlock, plus the LEGEND stamp. Rejected =
-nothing, with a friendly message. Approved papers join the subject's data.
+nothing, with a friendly message. Approved papers join the subject's data: the file
+stays in `DATA_DIR/uploads` (download it from `/admin`) and goes through the offline
+tools in `scripts/` like every other paper. At most 3 papers waiting per device, and the
+same file is taken once. An unlock earned by an invite is spent before one from a paper.
 
 Locked subjects on Home show as "classified" redaction bars with a **declassify** button.
 
@@ -246,9 +249,25 @@ Choose subject + year, upload. Server validates, stores, calls AI extraction
 (same schema plus a 0–1 `confidence` per topic match), shows a personal radar.
 Matches under 0.7, or where the top two topics are within 0.1, show
 "not sure: is this Trees or Graphs?" and the student picks. The student's choice
-always wins. Accuracy is measured with `npm run eval` on a hand-labelled set
-(see BUILD-PROMPTS Phase 5) and reported honestly in the submission. Personal uploads stay private to that
-device unless contributed for an unlock.
+always wins, and any other topic can be changed too. Accuracy is measured with
+`npm run eval` on a hand-labelled set (see BUILD-PROMPTS Phase 5) and reported honestly
+in the submission. Personal uploads stay private to that device.
+
+- Two AI calls: one reads what is printed, one sorts the questions into the syllabus
+  list. The marks must add up to the paper's maximum (one retry), or the reading is thrown
+  away. Only for open subjects that have a topic list (DS for now).
+- The personal radar = our papers + this one, its year in another colour, and how many of
+  its marks are on topics the other papers asked. A paper we already have isn't counted twice.
+- Mocks take questions from uploads once their topic is sure.
+- Files: a photo is redrawn on the device first (drops its location). A paper for your radar
+  is deleted from disk as soon as it is read. A contributed one is kept until it's
+  reviewed, then only if approved.
+- The app names the AI service and asks for question papers only.
+
+### Review desk (`/admin`)
+Not linked anywhere. The admin token is typed in and lives only in that page's memory.
+Shows waiting papers with what the AI read from the heading (flagged when it doesn't
+match), download, approve, reject, AI calls used today, and the database backup.
 
 ### Focus timer
 Start from any subject screen or the squad. Counts only while the tab is visible
@@ -403,8 +422,10 @@ CREATE TABLE uploads (
   subject TEXT NOT NULL, year INTEGER, file_path TEXT NOT NULL, mime TEXT NOT NULL,
   purpose TEXT NOT NULL CHECK (purpose IN ('personal','contribution')),
   status TEXT NOT NULL CHECK (status IN ('processing','ready','pending_review','approved','rejected','failed')),
-  extracted_json TEXT, created_at INTEGER NOT NULL
+  extracted_json TEXT, created_at INTEGER NOT NULL,
+  file_hash TEXT, problem TEXT, decided_at INTEGER      -- added by 004_uploads
 );
+CREATE TABLE ai_usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL);  -- 004_uploads
 CREATE TABLE reports (
   id TEXT PRIMARY KEY, device_id TEXT REFERENCES devices(id) ON DELETE SET NULL,
   target_type TEXT NOT NULL CHECK (target_type IN ('question','alias')),
@@ -440,7 +461,10 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | POST | /practice/rate | { questionId, rating: cooked / kinda / nailed } |
 | POST | /mock/finish | { subject, marksObtained, marksTotal, questionIds } |
 | POST | /upload | multipart: file, subject, year, purpose |
+| GET | /uploads | this device's papers, and whether the AI reader is on |
 | GET | /uploads/:id | status + personal radar data (owner only) |
+| PUT | /uploads/:id/topic | { questionId, topic }: the student's pick |
+| DELETE | /uploads/:id | not for approved papers |
 | POST | /squads | { name } |
 | POST | /squads/join | { code } |
 | GET | /squads/:id/live | members' status, today's total, week board (members only) |
@@ -450,13 +474,14 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | POST | /reports | { targetType, targetId, reason, note? } |
 | GET | /admin/backup | download a consistent copy of the database (admin token) |
 | GET | /admin/queue | header `x-admin-token` |
+| GET | /admin/uploads/:id/file | download a contributed paper |
 | POST | /admin/uploads/:id | { decision: approve or reject } |
 
 ## 9. Routes (client)
 
 `/` home · `/start` alias onboarding · `/s/:code` radar ·
 `/s/:code/wrapped` · `/s/:code/receipt` · `/s/:code/mock` · `/s/:code/practice` ·
-`/upload` · `/unlock` · `/i/:code` invite landing · `/squad` ·
+`/upload` · `/upload/:id` · `/admin` · `/unlock` · `/i/:code` invite landing · `/squad` ·
 `/squad/join/:code` · `/passport` · `/break` · `/privacy`
 
 ## 10. Demo-readiness (judges open the link on a phone)

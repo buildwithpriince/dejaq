@@ -384,6 +384,10 @@
     }
   }
 
+  .note a {
+    color: var(--white);
+  }
+
   .note {
     color: var(--white);
     font-size: clamp(16px, 1.1vw, 20px);

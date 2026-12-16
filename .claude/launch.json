@@ -38,6 +38,14 @@
         "server-dist/server/index.js"
       ],
       "port": 3100
+    },
+    {
+      "name": "fake-ai",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "e2e/fake-gemini.mjs"
+      ],
+      "port": 3101
     }
   ]
 }

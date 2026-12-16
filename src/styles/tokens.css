@@ -59,8 +59,8 @@
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: linear(0, 0.36 9%, 0.83 20%, 1.06 30%, 1.11 38%, 1.04 54%, 0.99 70%, 1);
   --touch-min: 44px;
-  /* Embarko injects a fixed 98×36 badge 12px from the bottom-left corner of every
-     page, above everything. Keep tappable things and the last line of text out of
+  /* Embarko injects a fixed 98×36 badge in the bottom-left corner of every page, 12px
+     from the edges (16px from 768px up), above everything. Keep tappable things and the last line of text out of
      that strip: fixed bottom bars and page ends add this much space. */
   --badge-clear: 56px;
 }

@@ -55,6 +55,7 @@ devDependencies) so the build works on Embarko even if dev deps are skipped.
 "start": "node server-dist/server/index.js",
 "dev": "concurrently \"vite\" \"tsx watch server/index.ts\"",
 "test": "vitest run",
+"eval": "tsx scripts/eval-topics.ts",
 "deploy": "node scripts/deploy.mjs",
 "check:ip": "node scripts/check-client-ip.mjs"
 ```
@@ -98,7 +99,8 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   in docs/BUILD-PROMPTS.md). A meta CSP cannot set `frame-ancestors`;
   X-Frame-Options DENY covers framing.
 - **The badge covers the bottom-left corner.** It is a fixed 98×36 px pill,
-  12 px from the left and bottom edges, above every z-index, on every page.
+  12 px from the left and bottom edges (16 px from 768 px up), above every
+  z-index, on every page.
   Fixed bottom bars and page ends add `var(--badge-clear)` (56 px, tokens.css),
   and `npm run e2e` fails if any link or button sits under it (a same-size
   stand-in locally, the real badge with `E2E_BASE_URL`).
@@ -107,7 +109,7 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   `trust proxy 1` makes `req.ip` the edge's IP (every user would share one rate
   limit), and `trust proxy 2` gives the real client while ignoring fake entries a
   client prepends. `X-Real-IP` is passed through from the client: never read it.
-  Switch to 2 in Phase 2, verified by (a) `req.ip` equals my phone's public IP
+  The app uses 2 since Phase 2, verified by (a) `req.ip` equals my phone's public IP
   and (b) a fake `X-Forwarded-For` header sent with curl does NOT change
   `req.ip`. `npm run check:ip` checks both from outside, using the rate limiter's
   `pk` key (a hash of `req.ip`), so no debug route or extra deploy is needed.
@@ -157,7 +159,7 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   Embarko's badge) also ships as a meta tag in the built index.html (see
   Embarko platform notes).
 - Proxy: `app.set("trust proxy", 2)`: Embarko has two proxies in front of the app
-  (see Embarko platform notes; the code still says 1 until the Phase 2 deploy).
+  (see Embarko platform notes).
   Never read `X-Real-IP`. Never log full IP addresses.
 - Rate limits: global 300 req / 15 min per IP; `/api/upload` 5 / hour per device;
   any AI route 10 / hour per device and a daily global cap (`AI_DAILY_CAP`).

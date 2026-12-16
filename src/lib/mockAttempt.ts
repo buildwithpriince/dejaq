@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import { MOCK_MARKS } from "@shared/mock";
+import { UploadedPaperSchema } from "@shared/upload";
 
 const AttemptSchema = z.strictObject({
   marks: z.literal(MOCK_MARKS),
@@ -12,6 +13,8 @@ const AttemptSchema = z.strictObject({
   endedAt: z.number().nullable(),
   scored: z.boolean(),
   scores: z.record(z.string(), z.number()),
+  /** Your uploaded papers this mock was started with. */
+  papers: z.array(UploadedPaperSchema).default([]),
 });
 export type MockAttempt = z.infer<typeof AttemptSchema>;
 
@@ -26,6 +29,7 @@ export const freshAttempt = (marks: MockAttempt["marks"] = 60): MockAttempt => (
   endedAt: null,
   scored: false,
   scores: {},
+  papers: [],
 });
 
 export function loadAttempt(code: string): MockAttempt {

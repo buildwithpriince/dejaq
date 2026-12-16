@@ -5,7 +5,11 @@ import { defineConfig, devices } from "@playwright/test";
 // A full run makes about 130 API requests and the server allows 300 per 15 min
 // per IP, so running it back to back soon fails with 429s: restart the local server first.
 // Uses the installed Microsoft Edge, so no browser download is needed.
+const live = /^https:/.test(process.env.E2E_BASE_URL ?? "");
+
 export default defineConfig({
+  // The stand-in for the AI that reads uploads (see e2e/server.env). Never against the live site.
+  ...(live ? {} : { webServer: { command: "node e2e/fake-gemini.mjs", url: "http://127.0.0.1:3101", reuseExistingServer: true } }),
   testDir: "e2e",
   timeout: 30_000,
   retries: 0,

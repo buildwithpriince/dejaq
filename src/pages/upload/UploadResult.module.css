@@ -1,0 +1,450 @@
+.page h1 span {
+  color: var(--stamp-red);
+}
+
+.page .kicker {
+  text-transform: uppercase;
+}
+
+.heads {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: var(--white);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ---- being read, failed, in review */
+.message {
+  margin-top: 30px;
+}
+
+.message h1 {
+  font-size: clamp(46px, 14vw, 64px);
+}
+
+.message a {
+  margin-top: 22px;
+}
+
+.legend {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 34px;
+}
+
+.scan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 130px;
+  margin-bottom: 26px;
+  padding: 20px 18px 26px;
+  background: var(--white);
+  box-shadow: 0 8px 18px rgba(18, 18, 18, 0.1);
+  rotate: -3deg;
+}
+
+.scan i {
+  height: 5px;
+  border-radius: 5px;
+  background: var(--ink);
+}
+
+.scan i:nth-child(1) {
+  width: 55%;
+  background: var(--stamp-red);
+}
+
+.scan i:nth-child(4) {
+  width: 72%;
+}
+
+.scan::after {
+  content: "";
+  position: absolute;
+  inset: 0 -10px auto;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--violet);
+  animation: scan 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes scan {
+  from {
+    top: 6px;
+  }
+  to {
+    top: calc(100% - 10px);
+  }
+}
+
+/* ---- not sure: X or Y? */
+.picks {
+  margin-top: 22px;
+}
+
+.picks h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.picks ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picks li {
+  padding: 14px;
+  background: var(--white);
+}
+
+.question {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+
+.ask {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.options button,
+.select {
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--lime);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select {
+  width: 100%;
+  background: var(--white);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+/* ---- next to the heatmap */
+.small {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-soft);
+}
+
+.fact {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--lime);
+}
+
+.fact p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.fact p + p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+.actions p {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 19px;
+  text-align: center;
+}
+
+/* ---- every question */
+.all {
+  margin-top: 22px;
+}
+
+.all summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.all ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.all li {
+  padding: 14px 0;
+  border-top: 1.5px dashed var(--dash);
+}
+
+.all li p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- PC */
+@media screen and (min-width: 1024px) {
+  .page > h1 {
+    font-size: min(6.4vw, 12vh, 124px);
+  }
+
+  .page .kicker {
+    margin-top: clamp(8px, 1.8vh, 22px);
+  }
+
+  .heads {
+    align-self: flex-start;
+    margin-top: 16px;
+    padding: 10px 20px 12px;
+    border-radius: 99px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .note {
+    background: var(--green-stamp);
+    color: var(--white);
+  }
+
+  .note > header a {
+    padding: 0 18px 6px;
+    margin-left: -18px;
+    border-radius: 14px;
+    background: var(--white);
+  }
+
+  .note h1 span {
+    color: var(--lime);
+  }
+
+  .message {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6vw;
+    margin: auto 0;
+  }
+
+  .message > div {
+    flex: 1;
+  }
+
+  .message h1 {
+    font-size: min(10vw, 20vh, 190px);
+  }
+
+  .message a {
+    display: inline-flex;
+    margin-top: 34px;
+  }
+
+  .message .legend {
+    display: block;
+    width: fit-content;
+    margin-top: 30px;
+    border-color: var(--lime);
+    color: var(--lime);
+    font-size: clamp(44px, 5vw, 90px);
+    mix-blend-mode: normal;
+  }
+
+  .scan {
+    flex: none;
+    gap: min(2.4vw, 4vh);
+    width: min(26vw, 42vh);
+    margin: 0 4vw 0 0;
+    padding: min(4vw, 7vh) min(3vw, 5vh) min(5vw, 9vh);
+    border-radius: 16px;
+    box-shadow: none;
+    rotate: 0deg;
+  }
+
+  .scan i {
+    height: min(1vw, 1.8vh);
+    border-radius: 99px;
+  }
+
+  .scan::after {
+    inset: 0 -5% auto;
+    height: 12px;
+    border-radius: 12px;
+    background: var(--lime);
+  }
+
+  .picks {
+    margin-top: clamp(16px, 3vh, 34px);
+    padding: clamp(18px, 1.9vw, 34px);
+    border-radius: var(--panel);
+    background: var(--sky);
+  }
+
+  .picks h2 {
+    font-size: clamp(30px, 2.8vw, 54px);
+    letter-spacing: -0.055em;
+  }
+
+  .picks ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .picks li {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px 24px;
+    border-radius: 22px;
+  }
+
+  .question {
+    font-size: clamp(19px, 1.4vw, 26px);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+
+  .ask {
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 18px;
+  }
+
+  .options {
+    flex-flow: row wrap;
+  }
+
+  .options button,
+  .options .select {
+    flex: 1 1 180px;
+    width: auto;
+    min-width: 0;
+    min-height: 56px;
+    padding: 8px 20px 10px;
+    border: 0;
+    border-radius: 18px;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+    transition: scale 300ms var(--spring);
+  }
+
+  .options .select {
+    background: var(--paper);
+  }
+
+  .options button:hover {
+    scale: 1.04;
+  }
+
+  .small {
+    color: inherit;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .fact,
+  .actions {
+    margin: 0;
+    padding: clamp(14px, 2vh, 26px) clamp(20px, 1.9vw, 34px) clamp(16px, 2.2vh, 28px);
+    border-radius: var(--panel);
+  }
+
+  .fact p {
+    font-size: clamp(21px, 1.7vw, 32px);
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+  }
+
+  .fact p + p {
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .actions {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .actions a {
+    width: 100%;
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .actions a:hover {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .actions p {
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .all {
+    max-width: 1100px;
+    margin: 26px 0 0 120px; /* clear of the badge */
+  }
+
+  .all summary {
+    font-size: 21px;
+  }
+
+  .all li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 28px;
+    align-items: center;
+    padding: 18px 0;
+    border-top: 2px solid var(--rule);
+  }
+
+  .all li p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+}

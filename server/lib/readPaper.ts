@@ -16,7 +16,6 @@ import {
   SESSIONS,
   STYLES,
   type Paper,
-  type Question,
   type SubjectFile,
   type SyllabusTopic,
 } from "../../shared/subject.js";
@@ -165,7 +164,7 @@ function buildPaper(a: PaperAnswer, subject: string, year: number): { paper: Pap
     sections: [{ name: "Paper", attempt: 1, of: 1 }],
     choiceGroups,
   };
-  const total = paperRequiredMarks(paper, questions as unknown as Question[]);
+  const total = paperRequiredMarks(paper, questions);
   if (Math.abs(total - a.maxMarks) > 1e-6) return `Its marks added up to ${total}, but maxMarks was ${a.maxMarks}.`;
   return { paper, questions };
 }

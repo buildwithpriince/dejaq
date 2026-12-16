@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router";
+import { AI_READER } from "@shared/brand";
 import { cx } from "../../components/stamp/style";
 import { deleteMyData } from "../../lib/me";
 import { PageTop } from "./PageTop";
@@ -55,6 +56,14 @@ export default function Privacy() {
               <dd>Whose link you opened, who opened yours, and what you unlocked. Nobody sees who it was, only how many.</dd>
             </div>
             <div>
+              <dt>papers you add</dt>
+              <dd>
+                An AI service, {AI_READER}, reads the file, so it goes to them too. For your radar we keep the questions, the year and your topic
+                picks. Only you see them, and the file is deleted once it's read. An old paper you send for an unlock is kept until we've reviewed
+                it, and stays if it's approved. Photos are redrawn on your device first, so the place they were taken isn't sent.
+              </dd>
+            </div>
+            <div>
               <dt>your network, briefly</dt>
               <dd>
                 When an invite counts, a scrambled version of part of your IP address stops the same wifi from being used over and over. It's
@@ -63,7 +72,7 @@ export default function Privacy() {
             </div>
           </dl>
           <p>
-            Your mock papers, your marks and a copy of the open subjects stay in this browser. Our host, Embarko, runs the server and handles the
+            Your mock papers, your marks, and copies of the open subjects and of the papers you added stay in this browser. Our host, Embarko, runs the server and handles the
             connection.
           </p>
         </section>
@@ -102,7 +111,7 @@ function Delete() {
             : state === "failed"
               ? "that didn't work, nothing was deleted. check your connection and try again."
               : state === "idle"
-                ? "Alias, practice, invites and unlocks, in one go."
+                ? "Alias, practice, invites, unlocks and papers, in one go."
                 : "This can't be undone. Your alias becomes free for anyone, your unlocks are gone, and invites you counted for stop counting."}
       </p>
       <div className={styles.choices}>
