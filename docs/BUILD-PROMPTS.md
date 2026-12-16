@@ -88,8 +88,9 @@ oopj and am3 the same way. Phase 2 may start on DS alone.
 - [x] Screens match the mockups (checked at 390 and 360 px in the browser, 14 Dec)
 - [ ] Share cards render on iPhone Safari and Android Chrome (pre-made texture PNG, no live filter)
       (Edge/Chromium verified by `npm run e2e`: every card exports a 1080×1920 PNG; phones still to check)
-- [ ] Service worker added; offline test passes (or the claim is removed)
-      (deferred to Phase 4; the app makes no offline claim until then)
+- [x] Service worker added; offline test passes (built in Phase 4: `e2e/offline.spec.ts` visits
+      home once, kills the server, goes offline, then opens radar, repeats, mock, Wrapped and receipt.
+      Practice needs the server and says so)
 - [ ] A share card posts to an Instagram story from your phone
 - [x] Disclaimer visible everywhere it should be (radar, receipt, all 6 share cards; `npm run e2e`)
 
@@ -225,8 +226,18 @@ Not deployed on its own: it ships with the next deploy (Phase 3 is not live yet 
 > Write tests for: self-invite ignored, repeat device ignored, cap of 3, alias
 > regex, alias uniqueness, delete removes every row.
 
-- [ ] Invite flow tested with 2 phones
-- [ ] Delete-my-data really deletes
+- [x] Tests: self-invite ignored, repeat device ignored, cap of 3, network limit, alias regex and
+      uniqueness, locked data never leaves the server, delete removes every row (`tests/identity.test.ts`)
+- [x] Delete-my-data really deletes (a row in every table that can hold one, then none left; in the
+      browser the session cookie, saved mocks and the offline copy of the alias go too)
+- [x] Invite flow with two separate browsers, start to finish (`e2e/identity.spec.ts`)
+- [ ] After the deploy: invite flow tested with 2 phones
+- [ ] At least one locked subject (cm, elec, comm) has papers. Until then nothing can be unlocked:
+      the unlock page says so and earned unlocks wait
+
+Left for later: "drop a pre-2023 paper" (Phase 5; the unlock page says "next update"; deleting a
+device must then also remove its files from disk) and the 25 aura per counted invite (Phase 6: also
+credit invites counted before then, from `invite_credits.counted_at`).
 
 ## Phase 5 — Upload + contribute (22–23 Dec)
 
