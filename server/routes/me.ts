@@ -11,8 +11,10 @@ import type { DB } from "../lib/db/index.js";
 import { countInviteIfEarned, inviteeProgress, inviteTotals } from "../lib/db/invites.js";
 import { listUnlocks, unlocksAvailable } from "../lib/db/unlocks.js";
 import type { Env } from "../lib/env.js";
+import { contributionTotals } from "../lib/db/uploads.js";
 import type { NetworkHash } from "../lib/network.js";
 import { requireSession, SESSION_COOKIE, sessionCookieOptions } from "../lib/session.js";
+import type { UploadFiles } from "../lib/uploadFiles.js";
 
 const AliasBody = z.strictObject({ alias: z.string().regex(ALIAS), usesRealName: z.boolean() });
 const NoBody = z.strictObject({}).optional();
@@ -20,7 +22,7 @@ const NoBody = z.strictObject({}).optional();
 /** Alias tries per device per hour. Also slows down anyone checking which names exist. */
 export const ALIAS_TRIES_PER_HOUR = 30;
 
-export function meRouter(db: DB, env: Env, networkHash: NetworkHash): Router {
+export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: UploadFiles): Router {
   const router = Router();
 
   const aliasLimit = rateLimit({
@@ -40,6 +42,7 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash): Router {
     const body: MeResponse = {
       ...profile,
       invites: inviteTotals(db, id),
+      contributions: contributionTotals(db, id),
       unlocksAvailable: unlocksAvailable(db, id),
       unlocked: listUnlocks(db, id),
       invited: inviteeProgress(db, id),
@@ -73,7 +76,7 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash): Router {
       res.status(400).json({ error: "bad request" });
       return;
     }
-    deleteDevice(db, req.device!.id);
+    for (const file of deleteDevice(db, req.device!.id)) files.remove(file);
     // clearCookie only works with the same flags the cookie was set with.
     const { maxAge: _maxAge, ...options } = sessionCookieOptions(env);
     res.clearCookie(SESSION_COOKIE, options).set("Cache-Control", "no-store").status(204).end();

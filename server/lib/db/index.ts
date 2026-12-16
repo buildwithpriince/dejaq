@@ -16,6 +16,11 @@ export function openDb(dataDir: string): DB {
   return db;
 }
 
+/** Writes a consistent copy of the live database to `file` (SQLite's online backup). */
+export async function backupDb(db: DB, file: string): Promise<void> {
+  await db.backup(file);
+}
+
 /** Cheap liveness check for /api/health. */
 export function dbIsUp(db: DB): boolean {
   try {

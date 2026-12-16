@@ -60,10 +60,14 @@ export function setAlias(db: DB, deviceId: string, alias: string, usesRealName: 
  * Deletes a device and everything that belongs to it. Most tables follow through
  * ON DELETE CASCADE. Uploads and reports would only lose their owner, so they are
  * deleted by hand, and a squad nobody is left in goes too.
- * (Phase 5: also remove the uploaded files from disk.)
+ * Returns the names of its uploaded files: the caller deletes those from disk.
  */
-export function deleteDevice(db: DB, deviceId: string): void {
-  db.transaction(() => {
+export function deleteDevice(db: DB, deviceId: string): string[] {
+  return db.transaction((): string[] => {
+    const files = db
+      .prepare("SELECT file_path FROM uploads WHERE device_id = ? AND file_path <> ''")
+      .pluck()
+      .all(deviceId) as string[];
     db.prepare("DELETE FROM uploads WHERE device_id = ?").run(deviceId);
     db.prepare("DELETE FROM reports WHERE device_id = ?").run(deviceId);
     db.prepare("DELETE FROM devices WHERE id = ?").run(deviceId);
@@ -71,5 +75,6 @@ export function deleteDevice(db: DB, deviceId: string): void {
       `DELETE FROM squads WHERE created_by IS NULL
          AND NOT EXISTS (SELECT 1 FROM squad_members m WHERE m.squad_id = squads.id)`,
     ).run();
+    return files;
   })();
 }

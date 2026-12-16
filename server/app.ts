@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import express, { type ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
+import { makeAi, type Ai } from "./lib/ai.js";
 import type { DB } from "./lib/db/index.js";
 import type { Env } from "./lib/env.js";
 import { SPA_DIR } from "./lib/paths.js";
@@ -11,12 +12,16 @@ import { purgeNetworkCounts } from "./lib/db/invites.js";
 import { loadNetworkSalt, networkHasher } from "./lib/network.js";
 import { newDeviceLimiter, sessionMiddleware } from "./lib/session.js";
 import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
+import { uploadFiles } from "./lib/uploadFiles.js";
+import { uploadReader } from "./lib/uploadReader.js";
+import { adminRouter } from "./routes/admin.js";
 import { healthRouter } from "./routes/health.js";
 import { invitesRouter } from "./routes/invites.js";
 import { meRouter } from "./routes/me.js";
 import { practiceRouter } from "./routes/practice.js";
 import { sessionRouter } from "./routes/session.js";
 import { subjectsRouter } from "./routes/subjects.js";
+import { uploadsRouter } from "./routes/uploads.js";
 
 export type AppDeps = {
   db: DB;
@@ -25,6 +30,8 @@ export type AppDeps = {
   spaDir?: string;
   /** Preloaded subject data. Defaults to data/subjects/ at the project root. */
   subjects?: SubjectStore;
+  /** Reads uploaded papers. Defaults to the provider in the env vars; null = off. */
+  ai?: Ai | null;
 };
 
 /**
@@ -35,7 +42,7 @@ export type AppDeps = {
  */
 export const TRUST_PROXY_HOPS = 2;
 
-export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects() }: AppDeps) {
+export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects(), ai = makeAi(env) }: AppDeps) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -78,6 +85,8 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   const networkHash = networkHasher(loadNetworkSalt(env.DATA_DIR));
   purgeNetworkCounts(db, Date.now());
   const newDeviceLimit = newDeviceLimiter();
+  const files = uploadFiles(env.DATA_DIR);
+  const reader = uploadReader({ db, env, files, subjects, ai });
 
   const api = express.Router();
   api.use(globalLimit);
@@ -86,10 +95,12 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   api.use(sessionMiddleware(db));
   api.use(healthRouter(db));
   api.use(sessionRouter(db, env, newDeviceLimit));
-  api.use(meRouter(db, env, networkHash));
+  api.use(meRouter(db, env, networkHash, files));
   api.use(invitesRouter(db, env, subjects, newDeviceLimit));
   api.use(subjectsRouter(db, subjects, networkHash));
   api.use(practiceRouter(db, subjects, networkHash));
+  api.use(uploadsRouter({ db, files, subjects, reader }));
+  api.use(adminRouter({ db, env, files, reader }));
   api.use((_req, res) => {
     res.status(404).json({ error: "not found" });
   });

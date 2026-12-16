@@ -61,6 +61,7 @@ describe("GET /api/me", () => {
       usesRealName: false,
       inviteCode: expect.stringMatching(/^[A-Z2-7]{10}$/),
       invites: { counted: 0, pending: 0 },
+      contributions: { pending: 0, approved: 0 },
       unlocksAvailable: 0,
       unlocked: [],
       invited: null,
