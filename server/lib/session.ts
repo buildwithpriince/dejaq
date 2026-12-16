@@ -1,10 +1,11 @@
 // Anonymous device session (CLAUDE.md "Security rules").
-// Reads the cookie and guards routes. Sessions are issued by POST /api/session
-// (server/routes/session.ts), the only place that sets the cookie.
-import { createHash } from "node:crypto";
-import type { CookieOptions, RequestHandler } from "express";
+// Reads the cookie, guards routes and issues sessions. A new device comes from
+// POST /api/session, or from POST /api/invites/claim when an invite link is opened.
+import { createHash, randomBytes } from "node:crypto";
+import type { CookieOptions, RequestHandler, Response } from "express";
+import { rateLimit } from "express-rate-limit";
 import type { DB } from "./db/index.js";
-import { findDeviceBySessionHash } from "./db/devices.js";
+import { createDevice, findDeviceBySessionHash } from "./db/devices.js";
 import type { Env } from "./env.js";
 
 export const SESSION_COOKIE = "dq_sid";
@@ -47,3 +48,37 @@ export const requireSession: RequestHandler = (req, res, next) => {
   }
   next();
 };
+
+/** New devices per IP per hour. Generous: a whole hostel can share one address. */
+export const NEW_SESSIONS_PER_HOUR = 100;
+
+/** Shared by every route that can create a device. Refreshing an existing one is free. */
+export function newDeviceLimiter(): RequestHandler {
+  return rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: NEW_SESSIONS_PER_HOUR,
+    standardHeaders: false,
+    legacyHeaders: false,
+    skip: (req) => req.device !== null,
+    handler: (_req, res) => {
+      res.status(429).json({ error: "too many requests, slow down" });
+    },
+  });
+}
+
+const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+/** 10 random base32 characters (50 bits), for invite links. */
+const inviteCode = () => [...randomBytes(10)].map((b) => BASE32[b & 31]).join("");
+
+/** Creates a device and gives this browser its session cookie. */
+export function startSession(db: DB, env: Pick<Env, "NODE_ENV">, res: Response, invitedBy?: string): void {
+  const token = randomBytes(32).toString("base64url");
+  createDevice(db, {
+    id: randomBytes(16).toString("hex"),
+    sessionHash: hashToken(token),
+    inviteCode: inviteCode(),
+    createdAt: Date.now(),
+    ...(invitedBy ? { invitedBy } : {}),
+  });
+  res.cookie(SESSION_COOKIE, token, sessionCookieOptions(env));
+}

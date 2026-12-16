@@ -7,9 +7,13 @@ import helmet from "helmet";
 import type { DB } from "./lib/db/index.js";
 import type { Env } from "./lib/env.js";
 import { SPA_DIR } from "./lib/paths.js";
-import { sessionMiddleware } from "./lib/session.js";
+import { purgeNetworkCounts } from "./lib/db/invites.js";
+import { loadNetworkSalt, networkHasher } from "./lib/network.js";
+import { newDeviceLimiter, sessionMiddleware } from "./lib/session.js";
 import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { healthRouter } from "./routes/health.js";
+import { invitesRouter } from "./routes/invites.js";
+import { meRouter } from "./routes/me.js";
 import { practiceRouter } from "./routes/practice.js";
 import { sessionRouter } from "./routes/session.js";
 import { subjectsRouter } from "./routes/subjects.js";
@@ -71,15 +75,21 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
     },
   });
 
+  const networkHash = networkHasher(loadNetworkSalt(env.DATA_DIR));
+  purgeNetworkCounts(db, Date.now());
+  const newDeviceLimit = newDeviceLimiter();
+
   const api = express.Router();
   api.use(globalLimit);
   api.use(express.json({ limit: "100kb" }));
   api.use(cookieParser());
   api.use(sessionMiddleware(db));
   api.use(healthRouter(db));
-  api.use(sessionRouter(db, env));
-  api.use(subjectsRouter(subjects));
-  api.use(practiceRouter(db, subjects));
+  api.use(sessionRouter(db, env, newDeviceLimit));
+  api.use(meRouter(db, env, networkHash));
+  api.use(invitesRouter(db, env, subjects, newDeviceLimit));
+  api.use(subjectsRouter(db, subjects, networkHash));
+  api.use(practiceRouter(db, subjects, networkHash));
   api.use((_req, res) => {
     res.status(404).json({ error: "not found" });
   });
