@@ -215,7 +215,7 @@ Must hold at the end:
 - [x] Playwright has a desktop project, and it passes with 390 and 360
 - [x] `npm test`, `npm run typecheck` and `npm run build` pass
 
-Not deployed on its own: it ships with the next deploy (Phase 3 is not live yet either).
+Live since 16 Dec.
 
 ## Phase 4 — Identity, alias, unlocks (20–22 Dec)
 
@@ -231,6 +231,10 @@ Not deployed on its own: it ships with the next deploy (Phase 3 is not live yet 
 - [x] Delete-my-data really deletes (a row in every table that can hold one, then none left; in the
       browser the session cookie, saved mocks and the offline copy of the alias go too)
 - [x] Invite flow with two separate browsers, start to finish (`e2e/identity.spec.ts`)
+- [x] Live since 16 Dec: route and privacy tests pass on the live site at 390, 360 and 1440 px, zero CSP
+      violations, all three badge hashes match, and radar, mock and receipt open offline after one visit.
+      Right after a deploy the old version can still answer for a moment: check that the live
+      `assets/index-*.js` name matches `dist/` before testing
 - [ ] After the deploy: invite flow tested with 2 phones
 - [ ] At least one locked subject (cm, elec, comm) has papers. Until then nothing can be unlocked:
       the unlock page says so and earned unlocks wait
