@@ -37,6 +37,19 @@
   color: var(--ink-soft);
 }
 
+/* top right, where the mockup has its sticker */
+.who {
+  position: absolute;
+  right: 16px;
+  top: -9px;
+}
+
+.who::after {
+  content: "";
+  position: absolute;
+  inset: -11px -8px; /* 44px to tap */
+}
+
 /* ---- hero */
 .hero {
   position: relative;
@@ -261,6 +274,15 @@
 .footer {
   margin-top: auto;
   padding: 28px var(--gutter) 0;
+}
+
+.privacy {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 /* ---------- tablet: the phone column, wider, with slips two by two */

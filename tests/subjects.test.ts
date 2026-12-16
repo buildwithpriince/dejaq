@@ -18,7 +18,9 @@ describe("GET /api/subjects", () => {
   it("lists all six subjects with their status, without a session", async () => {
     const res = await request(t.app).get("/api/subjects");
     expect(res.status).toBe(200);
-    const { subjects } = res.body as SubjectsResponse;
+    const { subjects, alias } = res.body as SubjectsResponse;
+    expect(alias).toBeNull();
+    expect(res.headers["cache-control"]).toBe("private, no-cache");
     expect(subjects.map((s) => [s.code, s.status])).toEqual([
       ["ds", "open"],
       ["oopj", "soon"],
@@ -54,7 +56,7 @@ describe("GET /api/subjects/:code", () => {
     const res = await request(t.app).get("/api/subjects/ds");
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/application\/json/);
-    expect(res.headers["cache-control"]).toBe("no-cache");
+    expect(res.headers["cache-control"]).toBe("private, no-cache");
     expect(res.body.code).toBe("ds");
     expect(res.body.questions).toHaveLength(62);
   });
@@ -80,7 +82,7 @@ describe("GET /api/subjects/:code", () => {
     expect(res.status).toBe(404);
   });
 
-  it("403s a locked subject (unlocks arrive in Phase 4)", async () => {
+  it("403s a locked subject", async () => {
     const res = await request(t.app).get("/api/subjects/cm");
     expect(res.status).toBe(403);
     expect(res.body).toEqual({ error: "classified" });
@@ -107,7 +109,7 @@ describe("loadSubjects", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const store = loadSubjects(dir);
     expect(store.json.size).toBe(0);
-    expect(store.summaries.find((s) => s.code === "ds")?.status).toBe("soon");
+    expect(store.summaries(new Set()).find((s) => s.code === "ds")?.status).toBe("soon");
     expect(log).toHaveBeenCalledTimes(2);
     log.mockRestore();
   });

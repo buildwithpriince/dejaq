@@ -1,7 +1,6 @@
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { NEW_SESSIONS_PER_HOUR } from "../server/routes/session.js";
-import { SESSION_COOKIE } from "../server/lib/session.js";
+import { NEW_SESSIONS_PER_HOUR, SESSION_COOKIE } from "../server/lib/session.js";
 import { makeTestApp } from "./helpers.js";
 
 type T = ReturnType<typeof makeTestApp>;
@@ -129,7 +128,8 @@ describe("practice API", () => {
 
   it("rejects bad, locked and unready subjects", async () => {
     expect((await list(mine, "DS")).status).toBe(400);
-    for (const code of ["cm", "oopj", "zz"]) expect((await list(mine, code)).status, code).toBe(404);
+    expect((await list(mine, "cm")).status).toBe(403);
+    for (const code of ["oopj", "zz"]) expect((await list(mine, code)).status, code).toBe(404);
   });
 
   it("goes away with the device", () => {

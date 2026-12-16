@@ -3,13 +3,16 @@ import { InkFilter } from "./components/stamp";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Receipt from "./pages/Receipt";
-import Soon from "./pages/Soon";
 import SubjectLayout from "./pages/subject/SubjectLayout";
 import RadarTab from "./pages/subject/RadarTab";
 import RepeatsTab from "./pages/subject/RepeatsTab";
 import MockTab from "./pages/subject/MockTab";
 import PracticeTab from "./pages/subject/PracticeTab";
 import Wrapped from "./pages/Wrapped";
+import Invited from "./pages/you/Invited";
+import Privacy from "./pages/you/Privacy";
+import Start from "./pages/you/Start";
+import Unlock from "./pages/you/Unlock";
 
 const router = createBrowserRouter([
   { path: "/", element: <Home /> },
@@ -25,10 +28,10 @@ const router = createBrowserRouter([
   },
   { path: "/s/:code/wrapped", element: <Wrapped /> },
   { path: "/s/:code/receipt", element: <Receipt /> },
-  {
-    path: "/unlock",
-    element: <Soon title="declassify drops soon" note="Invite 2 friends or drop a pre-2023 paper to unlock a subject. Opening in the next update." />,
-  },
+  { path: "/start", element: <Start /> },
+  { path: "/i/:code", element: <Invited /> },
+  { path: "/unlock", element: <Unlock /> },
+  { path: "/privacy", element: <Privacy /> },
   { path: "*", element: <NotFound /> },
 ]);
 

@@ -1,0 +1,236 @@
+.title span {
+  color: var(--stamp-red);
+}
+
+.page .title {
+  margin-top: 18px;
+}
+
+.panels {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.panels section {
+  padding: 16px;
+  background: var(--white);
+}
+
+.panels h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.panels p,
+.kept dd {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 21px;
+}
+
+.kept dl {
+  margin: 0;
+}
+
+.kept dl > div {
+  padding: 12px 0;
+  border-bottom: 1.5px dashed var(--rule);
+}
+
+.kept dt {
+  font-size: 16px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.02em;
+}
+
+.kept dd {
+  margin-top: 2px;
+}
+
+/* ---- crossed out */
+.never ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.never s {
+  position: relative;
+  font-size: 22px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.never s::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 54%;
+  height: 4px;
+  border-radius: 9px;
+  background: var(--stamp-red);
+  rotate: -3deg;
+}
+
+.never li:nth-child(2) s::after {
+  rotate: 2deg;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.yes {
+  background: var(--stamp-red-fill);
+  color: var(--white);
+}
+
+.about {
+  margin: 18px 0 0;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--ink-soft);
+}
+
+/* ---------- PC: three panels; the words you were never asked for get crossed out */
+@media screen and (min-width: 1024px) {
+  .page .title {
+    margin-top: clamp(14px, 3vh, 40px);
+  }
+
+  .panels {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(10px, 1vw, 18px);
+    margin-top: clamp(18px, 3.4vh, 44px);
+  }
+
+  .panels section {
+    padding: clamp(22px, 2.2vw, 42px);
+    border-radius: var(--panel);
+  }
+
+  .panels .never {
+    background: var(--pink);
+  }
+
+  .panels .kept {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .panels .erase {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .panels h2 {
+    font-size: clamp(28px, 2.4vw, 46px);
+    letter-spacing: -0.05em;
+  }
+
+  .panels p,
+  .kept dd {
+    font-size: clamp(17px, 1.2vw, 21px);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+  }
+
+  .never ul {
+    flex-direction: column;
+    gap: 0;
+    margin: 14px 0 18px;
+  }
+
+  .never s {
+    font-size: min(4.6vw, 8.6vh, 88px);
+    line-height: 1.08;
+    letter-spacing: -0.06em;
+  }
+
+  .never s::after {
+    top: 58%;
+    height: 0.13em;
+    transform-origin: 0 50%;
+    animation: strike 420ms 500ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+
+  .never li:nth-child(2) s::after {
+    animation-delay: 800ms;
+  }
+
+  .never li:nth-child(3) s::after {
+    animation-delay: 1100ms;
+  }
+
+  @keyframes strike {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  .kept dl {
+    margin-top: 10px;
+  }
+
+  .kept dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    gap: 20px;
+    padding: clamp(10px, 1.6vh, 18px) 0;
+    border-bottom: 2px solid var(--paper);
+  }
+
+  .kept dt {
+    font-size: clamp(19px, 1.5vw, 27px);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  .kept dd {
+    margin: 0;
+  }
+
+  .choices {
+    justify-content: flex-start;
+    margin-top: 24px;
+  }
+
+  .erase .choices a,
+  .erase .choices button:first-child {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .erase .choices .yes:first-child {
+    background: var(--stamp-red-fill);
+    color: var(--white);
+  }
+
+  .erase .choices button + button {
+    color: var(--white);
+  }
+
+  .about {
+    margin-top: 22px;
+    padding-left: 120px; /* clear of the badge */
+    font-size: 16px;
+  }
+}

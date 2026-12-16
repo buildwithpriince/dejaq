@@ -5,13 +5,14 @@ import { Disclaimer } from "../components/Disclaimer";
 import { ArrowRight } from "../components/Icons";
 import { InkStamp, Sticker, TornSlip } from "../components/stamp";
 import { deg, vars } from "../components/stamp/style";
-import { useSubjects } from "../lib/subjects";
+import { useAlias, useSubjects } from "../lib/subjects";
 import { PC, useMedia } from "../lib/useMedia";
 import DesktopHome from "./home/DesktopHome";
 import styles from "./Home.module.css";
 
 export default function Home() {
   const subjects = useSubjects();
+  const alias = useAlias();
   const desktop = useMedia(PC);
   const list = subjects.state === "ready" ? subjects.data : [];
   const open = list.filter((s) => s.status === "open");
@@ -19,7 +20,7 @@ export default function Home() {
   const locked = list.filter((s) => s.status === "locked");
   const first = open[0];
 
-  if (desktop) return <DesktopHome subjects={subjects} />;
+  if (desktop) return <DesktopHome subjects={subjects} alias={alias} />;
 
   return (
     <main className={styles.page}>
@@ -29,6 +30,11 @@ export default function Home() {
             déjà<span className={styles.q}> q</span>
           </span>
         </h1>
+        {alias !== undefined && (
+          <Sticker tone="lime" mono rotate={4} to="/start" className={styles.who}>
+            {alias ?? "pick your alias"}
+          </Sticker>
+        )}
         <p className={styles.tagline}>{TAGLINE.toUpperCase()}</p>
       </header>
 
@@ -92,6 +98,9 @@ export default function Home() {
 
       <footer className={styles.footer}>
         <Disclaimer />
+        <Link to="/privacy" className={styles.privacy}>
+          privacy
+        </Link>
       </footer>
     </main>
   );

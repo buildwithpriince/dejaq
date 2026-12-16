@@ -178,7 +178,7 @@ test("radar: actions sit beside the heatmap and stay in view", async ({ page }) 
 
 // Every page but home, at every PC width: fills the window, headline in view, nothing
 // tappable under the badge or smaller than 44px, no sideways scroll, no axe violations.
-const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/unlock", "/nope"];
+const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/i/nope", "/nope"];
 for (const path of PAGES) {
   test(`${path}: has a PC layout at every width`, async ({ page }) => {
     await page.goto(path);
@@ -193,7 +193,7 @@ for (const path of PAGES) {
       const found = await page.evaluate((badge) => {
         const all = [...document.querySelectorAll<HTMLElement>("main a, main button, main label, main summary")]
           .map((el) => ({ el, r: el.getBoundingClientRect(), name: (el.textContent || el.ariaLabel || "").trim().slice(0, 30) }))
-          .filter(({ r }) => r.width > 0);
+          .filter(({ r }) => r.width > 1); // 1px = text for screen readers only
         const texts = [...document.querySelectorAll<HTMLElement>("main h1, main h2")].filter((h) => h.offsetWidth > 1);
         return {
           width: Math.max(...all.map(({ r }) => r.right)) - Math.min(...all.map(({ r }) => r.left)),
@@ -205,7 +205,7 @@ for (const path of PAGES) {
       expect(found.small, at).toEqual([]);
       expect(found.badge, at).toEqual([]);
       expect(found.cut, at).toEqual([]);
-      if (!["/unlock", "/nope", "/s/ds/receipt"].includes(path)) expect(found.width, `${at}: uses the width`).toBeGreaterThan(size.width * 0.8);
+      if (!["/unlock", "/privacy", "/i/nope", "/nope", "/s/ds/receipt"].includes(path)) expect(found.width, `${at}: uses the width`).toBeGreaterThan(size.width * 0.8);
       if (size.width === 1024 || size.width === 1440) {
         const axe = await new AxeBuilder({ page }).analyze();
         expect(axe.violations.map((v) => `${at} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
@@ -251,6 +251,7 @@ test("practice: key points and the rating open beside the question", async ({ pa
 });
 
 test("wrapped: every slide fits the window, with the mouse or the keys", async ({ page }) => {
+  test.setTimeout(90_000); // 25 slides, 1.5 s each to settle
   for (const size of PC) {
     await page.setViewportSize(size);
     await page.goto("/s/ds/wrapped");

@@ -1,0 +1,51 @@
+.strip {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.strip p {
+  margin: 0 auto;
+  max-width: var(--page-max);
+  padding: 0 var(--gutter);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 44px; /* so the link is a full touch target */
+  text-wrap: pretty;
+}
+
+.strip a {
+  display: inline-block;
+  font-weight: 800;
+}
+
+@media (max-width: 699px) {
+  .strip p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    line-height: 20px;
+  }
+
+  .strip a {
+    line-height: 44px;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .strip p {
+    max-width: none;
+    padding: 0 var(--gutter-wide);
+    font-size: 18px;
+    line-height: 52px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media print {
+  .strip {
+    display: none;
+  }
+}

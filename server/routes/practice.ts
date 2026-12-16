@@ -2,11 +2,14 @@
 
 import { Router } from "express";
 import { z } from "zod";
-import { SUBJECT_CODE } from "../../shared/catalog.js";
+import { CATALOG, SUBJECT_CODE } from "../../shared/catalog.js";
 import { RATINGS } from "../../shared/practice.js";
 import type { PracticeRateResponse, PracticeResponse } from "../../shared/types.js";
+import { canOpen } from "../lib/access.js";
 import type { DB } from "../lib/db/index.js";
+import { countInviteIfEarned } from "../lib/db/invites.js";
 import { listPracticeStates, ratePracticeQuestion } from "../lib/db/practice.js";
+import type { NetworkHash } from "../lib/network.js";
 import { requireSession } from "../lib/session.js";
 import type { SubjectStore } from "../lib/subjects.js";
 
@@ -16,7 +19,7 @@ const RateBody = z.strictObject({
   rating: z.enum(RATINGS),
 });
 
-export function practiceRouter(db: DB, store: SubjectStore): Router {
+export function practiceRouter(db: DB, store: SubjectStore, networkHash: NetworkHash): Router {
   const router = Router();
 
   router.get("/practice/:code", requireSession, (req, res) => {
@@ -25,7 +28,11 @@ export function practiceRouter(db: DB, store: SubjectStore): Router {
       res.status(400).json({ error: "bad request" });
       return;
     }
-    // Only ready, open subjects have question ids, so locked ones are a 404 here.
+    const entry = CATALOG.find((c) => c.code === parsed.data.code);
+    if (entry && !canOpen(db, req.device, entry)) {
+      res.status(403).json({ error: "classified" });
+      return;
+    }
     const ids = store.questionIds.get(parsed.data.code);
     if (!ids) {
       res.status(404).json({ error: "not found" });
@@ -44,13 +51,19 @@ export function practiceRouter(db: DB, store: SubjectStore): Router {
       return;
     }
     const { questionId, rating } = parsed.data;
-    if (![...store.questionIds.values()].some((ids) => ids.has(questionId))) {
+    const entry = CATALOG.find((c) => store.questionIds.get(c.code)?.has(questionId));
+    if (!entry) {
       res.status(404).json({ error: "not found" });
       return;
     }
-    const body: PracticeRateResponse = {
-      state: ratePracticeQuestion(db, { deviceId: req.device!.id, questionId, rating, now: Date.now() }),
-    };
+    if (!canOpen(db, req.device, entry)) {
+      res.status(403).json({ error: "classified" });
+      return;
+    }
+    const deviceId = req.device!.id;
+    const now = Date.now();
+    const body: PracticeRateResponse = { state: ratePracticeQuestion(db, { deviceId, questionId, rating, now }) };
+    countInviteIfEarned(db, deviceId, networkHash(req.ip), now);
     res.set("Cache-Control", "no-store").json(body);
   });
 

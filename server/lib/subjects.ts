@@ -13,7 +13,8 @@ import { ROOT_DIR } from "./paths.js";
 export const SUBJECTS_DIR = join(ROOT_DIR, "data", "subjects");
 
 export type SubjectStore = {
-  summaries: SubjectSummary[];
+  /** The subject list as a device sees it, given the locked subjects it has declassified. */
+  summaries: (unlocked: ReadonlySet<string>) => SubjectSummary[];
   /** Serialised JSON of each ready subject, so every request sends the same bytes. */
   json: Map<string, string>;
   /** Question ids (past questions and AI pool) of each ready subject. */
@@ -42,22 +43,31 @@ export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
     }
   }
 
-  const summaries = CATALOG.map((entry): SubjectSummary => {
-    const base = { code: entry.code, name: entry.name, shortName: entry.shortName };
-    if (entry.access === "locked") return { ...base, status: "locked" };
-    const subject = files.get(entry.code);
-    if (!subject) return { ...base, status: "soon" };
-    const radar = computeRadar(subject);
-    return {
-      ...base,
-      status: "open",
-      papers: radar.basedOn.papers,
-      years: radar.basedOn.years,
-      questions: subject.questions.length,
-      ...(radar.clockIt ? { clockIt: radar.clockIt.topic } : {}),
-      ...(radar.repeatOffenders[0] ? { topRepeatCount: radar.repeatOffenders[0].count } : {}),
-    };
-  });
+  const details = new Map(
+    [...files].map(([code, subject]) => {
+      const radar = computeRadar(subject);
+      return [
+        code,
+        {
+          papers: radar.basedOn.papers,
+          years: radar.basedOn.years,
+          questions: subject.questions.length,
+          ...(radar.clockIt ? { clockIt: radar.clockIt.topic } : {}),
+          ...(radar.repeatOffenders[0] ? { topRepeatCount: radar.repeatOffenders[0].count } : {}),
+        },
+      ] as const;
+    }),
+  );
+  const summaries = (unlocked: ReadonlySet<string>) =>
+    CATALOG.map((entry): SubjectSummary => {
+      const base = { code: entry.code, name: entry.name, shortName: entry.shortName };
+      const ready = details.get(entry.code);
+      if (entry.access === "locked" && !unlocked.has(entry.code)) {
+        // Only the paper count shows through: no count means there is nothing to unlock yet.
+        return { ...base, status: "locked", ...(ready ? { papers: ready.papers } : {}) };
+      }
+      return ready ? { ...base, status: "open", ...ready } : { ...base, status: "soon" };
+    });
 
   const questionIds = new Map(
     [...files].map(([code, s]) => [code, new Set([...s.questions, ...s.aiPool].map((q) => q.id))] as const),

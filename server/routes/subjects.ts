@@ -1,20 +1,28 @@
 // Read-only subject data. Open subjects need no session (no login wall, SPEC §10).
-// Locked subjects are 403 until per-device unlocks arrive in Phase 4.
+// Locked subjects are 403 until the device declassifies them.
 
 import { Router } from "express";
 import { z } from "zod";
 import { CATALOG, SUBJECT_CODE } from "../../shared/catalog.js";
 import type { SubjectsResponse } from "../../shared/types.js";
+import { canOpen } from "../lib/access.js";
+import type { DB } from "../lib/db/index.js";
+import { countInviteIfEarned, markRadarOpened } from "../lib/db/invites.js";
+import { listUnlocks } from "../lib/db/unlocks.js";
+import type { NetworkHash } from "../lib/network.js";
 import type { SubjectStore } from "../lib/subjects.js";
 
 const Params = z.strictObject({ code: z.string().regex(SUBJECT_CODE) });
 
-export function subjectsRouter(store: SubjectStore): Router {
+export function subjectsRouter(db: DB, store: SubjectStore, networkHash: NetworkHash): Router {
   const router = Router();
 
-  router.get("/subjects", (_req, res) => {
-    const body: SubjectsResponse = { subjects: store.summaries };
-    res.set("Cache-Control", "no-cache").json(body);
+  router.get("/subjects", (req, res) => {
+    const body: SubjectsResponse = {
+      subjects: store.summaries(new Set(req.device ? listUnlocks(db, req.device.id) : [])),
+      alias: req.device?.alias ?? null,
+    };
+    res.set("Cache-Control", "private, no-cache").json(body);
   });
 
   router.get("/subjects/:code", (req, res) => {
@@ -29,7 +37,7 @@ export function subjectsRouter(store: SubjectStore): Router {
       res.status(404).json({ error: "not found" });
       return;
     }
-    if (entry.access === "locked") {
+    if (!canOpen(db, req.device, entry)) {
       res.status(403).json({ error: "classified" });
       return;
     }
@@ -38,8 +46,14 @@ export function subjectsRouter(store: SubjectStore): Router {
       res.status(404).json({ error: "not ready yet" });
       return;
     }
-    // Same bytes for everyone; no-cache + ETag lets the browser revalidate cheaply.
-    res.set("Cache-Control", "no-cache").type("application/json").send(json);
+    if (req.device) {
+      const now = Date.now();
+      markRadarOpened(db, req.device.id, now);
+      countInviteIfEarned(db, req.device.id, networkHash(req.ip), now);
+    }
+    // no-cache + ETag lets the browser revalidate cheaply. Private: no shared cache may
+    // hand a locked subject to someone else.
+    res.set("Cache-Control", "private, no-cache").type("application/json").send(json);
   });
 
   return router;

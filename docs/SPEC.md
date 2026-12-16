@@ -140,15 +140,18 @@ question texts side by side; Prince confirms by hand. "Explain stack" and
     unbothered, lofi, silent, rent_free, speedrun
   - nouns: topper, owl, coder, backbencher, panda, samosa, chai, menace, legend,
     nerd, goblin, mango
+  Pairs that don't fit in 20 characters are left out (`shared/alias.ts`).
 - Suggestions to "steal" are generated, not hardcoded real people.
 - "Use my real name instead" is off by default. When on, show:
   "your squad will see this name".
 - Aliases are unique (case-insensitive, enforced by the `alias_key` column). The server re-checks the regex, then
   normalises number-for-letter swaps (0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a) and
-  removes `_` before checking a blocklist of offensive words.
+  removes `_` before checking a blocklist of offensive words (`server/lib/aliasFilter.ts`).
+  Short words that also sit inside normal words and names only count on their own.
 - `/privacy`: what we store (alias, device id hash, study activity, squad
   membership, uploaded papers), what we don't (no phone, email or real name unless
   you type it), how to delete. `DELETE /api/me` deletes everything for the device.
+  The page lists only what the app stores today: add a line when a phase stores more.
   Also: "déjà q is a student project, not affiliated with MSU Baroda. Papers are
   shared by students for revision."
 
@@ -158,14 +161,19 @@ A device unlocks one locked subject per completed unlock.
 
 **Invite path:** every device has an invite link `/i/<code>`. An invite counts only when:
 - a different device opens it,
-- that device is new (created after opening the link),
+- that device is new (created after opening the link: the server creates it when
+  `/i/<code>` opens, so a browser that already has a session is never new),
 - it sets an alias, opens a radar and rates at least 3 practice questions
   (incognito windows look like new devices, so real activity is required),
 - the network limit is not hit: at most 3 counted invites per day from the same
-  /24 IP prefix (stored only as a salted hash, deleted after 7 days).
+  /24 IP prefix, or /56 for IPv6 (stored only as a salted hash, deleted after 7 days).
+  The salt is a random file in DATA_DIR, outside the database and its backups. An
+  invite over the limit isn't lost: it counts when the friend practises on another day.
 
 Two counted invites = one unlock. Max 3 unlocks via invites per device.
-Same-device and repeat devices are ignored.
+Same-device and repeat devices are ignored. The student picks which subject to open,
+and only one that has papers: an unlock can't be spent on an empty subject, it waits.
+A friend who deletes their data takes their invite with them.
 
 **Contribute path:** upload a paper from 2022 or earlier (any of the 6 subjects).
 The AI reads the year and subject from the header and the upload goes to the
@@ -355,7 +363,8 @@ CREATE TABLE unlocks (
 CREATE TABLE invite_credits (
   inviter_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
   invitee_id TEXT NOT NULL UNIQUE REFERENCES devices(id) ON DELETE CASCADE,
-  counted_at INTEGER
+  counted_at INTEGER,
+  radar_opened_at INTEGER             -- one of the three steps (migration 003)
 );
 CREATE TABLE squads (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, join_code TEXT NOT NULL UNIQUE,
@@ -417,12 +426,13 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | Method | Path | Notes |
 |---|---|---|
 | POST | /session | create or refresh the device session |
-| GET | /me | alias, unlocks, stamps, lifetime aura, tier, aura this week, invite link |
+| GET | /me | alias, invites, unlocks, invite code (Phase 6: stamps, lifetime aura, tier, aura this week) |
 | PUT | /me/alias | { alias, usesRealName } |
 | DELETE | /me | delete everything for this device |
-| GET | /subjects | list + locked state for this device |
+| GET | /subjects | list + locked state and alias for this device |
 | GET | /subjects/:code | subject JSON (403 if locked) |
-| POST | /invites/claim | { code }, called once after onboarding |
+| POST | /invites/claim | { code }, called when `/i/:code` opens; creates the session of a new device |
+| POST | /unlocks | { subject }: spend an earned unlock on a locked subject that has papers |
 | POST | /focus/start | { subject?, kind, phoneDown? } |
 | POST | /focus/beat | { sessionId }, max once per 25 s |
 | POST | /focus/end | { sessionId } |
@@ -453,7 +463,8 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 - No login wall. First screen is Home with the big wordmark and a "try DS" path.
   The alias step can be skipped ("roll one for me").
 - DS, OOPJ and AM3 are fully usable without inviting anyone.
-- Works offline after first load for the open subjects: a service worker caches
+- Works offline after first load for the open subjects (radar, repeat offenders, mock,
+  Wrapped, receipt; practice needs the server): a service worker caches
   the app shell, self-hosted fonts and subject JSON. Proven by a test that loads
   the app, shuts the server down, goes offline and reloads. If that test isn't
   passing by Phase 8, remove every "works offline" claim.

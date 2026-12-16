@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/unlock", "/nope"];
+const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/i/nope", "/nope"];
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
 
 /** Records every CSP violation, including ones that fire before app code runs. */
@@ -97,7 +97,7 @@ async function badgeRect(page: Page) {
   });
 }
 
-for (const path of ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/unlock", "/nope"]) {
+for (const path of ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/i/nope", "/nope"]) {
   test(`${path}: nothing tappable sits under the Embarko badge`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");

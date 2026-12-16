@@ -6,6 +6,7 @@ import { Sticker } from "../../components/stamp";
 import { useSubject } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
+import { InviteStrip } from "../you/InviteStrip";
 import type { SubjectContext } from "./context";
 import styles from "./Subject.module.css";
 
@@ -37,73 +38,80 @@ export default function SubjectLayout() {
   const tab = TABS.find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
 
   return (
-    <main className={styles.page}>
-      <div className={styles.topBar}>
-        <Link to="/" aria-label="déjà q, back to home" className={styles.back}>
-          {pc ? (
-            <span className={styles.brand}>
-              déjà <span>q</span>
-            </span>
-          ) : (
-            <ChevronLeft />
-          )}
-        </Link>
-        <Sticker tone="ink" shape="tag" rotate={2} className={styles.badge}>
-          {pc ? entry.name : `${entry.shortName} · radar`}
-        </Sticker>
-      </div>
+    <>
+      <InviteStrip code={entry.code} />
+      <main className={styles.page}>
+        <div className={styles.topBar}>
+          <Link to="/" aria-label="déjà q, back to home" className={styles.back}>
+            {pc ? (
+              <span className={styles.brand}>
+                déjà <span>q</span>
+              </span>
+            ) : (
+              <ChevronLeft />
+            )}
+          </Link>
+          <Sticker tone="ink" shape="tag" rotate={2} className={styles.badge}>
+            {pc ? entry.name : `${entry.shortName} · radar`}
+          </Sticker>
+        </div>
 
-      <h1 className={styles.title}>
-        {pc ? (
-          tab.title
-        ) : (
+        <h1 className={styles.title}>
+          {pc ? (
+            tab.title
+          ) : (
+            <>
+              the lore,{" "}
+              <br />
+              stamped
+            </>
+          )}
+          <span className={styles.dot}>.</span>
+        </h1>
+
+        {view.state === "loading" && <p className={styles.status}>stamping the papers…</p>}
+        {view.state === "error" && (
+          <p className={styles.status}>
+            {view.status === 403 ? (
+              <>
+                this subject is classified. <Link to="/unlock">declassify it</Link>
+              </>
+            ) : view.status === 404 ? (
+              "papers for this subject are landing soon."
+            ) : (
+              "the lore didn't load. check your connection and refresh."
+            )}
+          </p>
+        )}
+
+        {view.state === "ready" && (
           <>
-            the lore,{" "}
-            <br />
-            stamped
+            <div className={styles.extras}>
+              <Sticker tone="lime" mono rotate={-2} to={`/s/${entry.code}/wrapped`}>
+                PLAY WRAPPED
+              </Sticker>
+              <Sticker tone="white" mono rotate={1.5} to={`/s/${entry.code}/receipt`}>
+                PRINT RECEIPT
+              </Sticker>
+            </div>
+
+            <nav ref={tabs} aria-label={`${entry.shortName} sections`} className={styles.tabs}>
+              {TABS.map((t) => (
+                <NavLink
+                  key={t.label}
+                  to={t.to ? `/s/${entry.code}/${t.to}` : `/s/${entry.code}`}
+                  end={t.end}
+                  className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}
+                >
+                  {t.label}
+                </NavLink>
+              ))}
+            </nav>
+
+            <Outlet context={{ ...view.data, entry } satisfies SubjectContext} />
           </>
         )}
-        <span className={styles.dot}>.</span>
-      </h1>
-
-      {view.state === "loading" && <p className={styles.status}>stamping the papers…</p>}
-      {view.state === "error" && (
-        <p className={styles.status}>
-          {view.status === 403
-            ? "this subject is classified. declassify it from home."
-            : view.status === 404
-              ? "papers for this subject are landing soon."
-              : "the lore didn't load. check your connection and refresh."}
-        </p>
-      )}
-
-      {view.state === "ready" && (
-        <>
-          <div className={styles.extras}>
-            <Sticker tone="lime" mono rotate={-2} to={`/s/${entry.code}/wrapped`}>
-              PLAY WRAPPED
-            </Sticker>
-            <Sticker tone="white" mono rotate={1.5} to={`/s/${entry.code}/receipt`}>
-              PRINT RECEIPT
-            </Sticker>
-          </div>
-
-          <nav ref={tabs} aria-label={`${entry.shortName} sections`} className={styles.tabs}>
-            {TABS.map((t) => (
-              <NavLink
-                key={t.label}
-                to={t.to ? `/s/${entry.code}/${t.to}` : `/s/${entry.code}`}
-                end={t.end}
-                className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}
-              >
-                {t.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <Outlet context={{ ...view.data, entry } satisfies SubjectContext} />
-        </>
-      )}
-    </main>
+      </main>
+    </>
   );
 }

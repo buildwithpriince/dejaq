@@ -39,3 +39,20 @@ export const CloseIcon = ({ size = 20 }: P) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
+export const CheckIcon = ({ size = 22 }: P) => (
+  <svg {...base(size)} strokeWidth={3}>
+    <path d="M5 12.5l4.5 4.5L19 7" />
+  </svg>
+);
+export const DiceIcon = ({ size = 26 }: P) => (
+  <svg {...base(size)} strokeWidth={2}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+    <g fill="currentColor" stroke="none">
+      <circle cx="8.5" cy="8.5" r="1.5" />
+      <circle cx="15.5" cy="8.5" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="8.5" cy="15.5" r="1.5" />
+      <circle cx="15.5" cy="15.5" r="1.5" />
+    </g>
+  </svg>
+);

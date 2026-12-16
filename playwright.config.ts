@@ -14,6 +14,8 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
+    // The worker would answer instead of the server. offline.spec.ts turns it on.
+    serviceWorkers: "block",
     channel: process.env.E2E_CHANNEL ?? "msedge",
     ...devices["iPhone 13"],
     defaultBrowserType: "chromium",
