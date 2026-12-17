@@ -270,7 +270,11 @@ in Embarko's env vars (App setup tab), never in code.
 - [x] One real paper read by Gemini: the 2023 DS scan (481×637 px), sent through the upload route.
       All 14 questions, marks and choices right, 13 of 14 topics as we labelled them, 67 s.
       The automated tests use a stand-in (`e2e/fake-gemini.mjs`)
-- [ ] Embarko env vars: `AI_PROVIDER=gemini`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_CAP`, `ADMIN_TOKEN`
+- [x] Embarko env vars: `AI_PROVIDER=gemini`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_CAP`, `ADMIN_TOKEN`
+      (24 characters or more). Saving them in App setup is not enough: the app needs a restart
+      ("apply") to see them
+- [x] Live since 17 Dec: route tests pass on the live site at 390, 360 and 1440 px, a 9 MB file gets
+      through Embarko's proxies, and Prince checked uploads and `/admin` there
 
 Decided while building (Phase 5):
 - Gemini over plain `fetch` (Prince picked it; its SDK is 13.9 MB). Google uses free-tier content to
@@ -300,6 +304,16 @@ Left for later: approved papers are added to the subject data by hand with the s
 - [ ] Phone-down mode keeps counting for 10 min with the phone face-down
 - [ ] Creator can remove a member and rotate the code
 - [ ] Each stamp can be earned in a test
+
+Still open from earlier phases (Prince, 17 Dec: don't forget these). None of them blocks building
+Phase 6, but ask Prince about them when it starts:
+- [ ] Age rule, Prince decides before uploads are promoted: Google's terms for Gemini ask for users
+      who are 18 or older, and some first-years may be 17. Keep Gemini, or change the provider
+      (`server/lib/ai.ts`)
+- [ ] Papers for OOP with Java (`oopj`), AM III (`am3`) and at least one locked subject (`cm`, `elec`
+      or `comm`). Until a locked subject has papers, students can't spend the unlocks they earn
+- [ ] Phone checks on the live site: the invite flow with 2 phones, share cards on an iPhone and an
+      Android phone, and `npm run check:ip` from a phone hotspot
 
 ## Phase 7 — Paper Toss (25–26 Dec)
 
