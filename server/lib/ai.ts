@@ -32,10 +32,12 @@ export class AiError extends Error {
   }
 }
 
-type Settings = { model: string; key: string; baseUrl: string | undefined };
+type Settings = { model: string; key: string; baseUrl: string | undefined; retryWaitsMs: readonly number[] };
 
 const TIMEOUT_MS = 120_000;
 const MAX_OUTPUT_TOKENS = 24_000;
+/** Gemini often answers 503 "overloaded" for a moment. Papers are read in the background, so waiting is fine. */
+const RETRY_WAITS_MS = [4_000, 12_000, 30_000];
 
 // ---------------------------------------------------------------- Gemini
 
@@ -47,7 +49,7 @@ const GeminiAnswer = z.object({
 });
 
 /** Gemini Interactions API, https://aistudio.google.com/docs/interactions */
-function gemini({ model, key, baseUrl = "https://generativelanguage.googleapis.com" }: Settings): Ai {
+function gemini({ model, key, baseUrl = "https://generativelanguage.googleapis.com", retryWaitsMs }: Settings): Ai {
   return async ({ rules, task, file, schema }) => {
     const input = [
       ...(file
@@ -64,9 +66,8 @@ function gemini({ model, key, baseUrl = "https://generativelanguage.googleapis.c
         : []),
       { type: "text", text: task },
     ];
-    let res: Response;
-    try {
-      res = await fetch(new URL("/v1beta/interactions", baseUrl), {
+    const send = () =>
+      fetch(new URL("/v1beta/interactions", baseUrl), {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key, "Api-Revision": "2026-05-20" },
         body: JSON.stringify({
@@ -79,6 +80,15 @@ function gemini({ model, key, baseUrl = "https://generativelanguage.googleapis.c
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
+    let res: Response;
+    try {
+      res = await send();
+      for (const wait of retryWaitsMs) {
+        if (res.status !== 503) break;
+        await res.body?.cancel();
+        await new Promise((done) => setTimeout(done, wait));
+        res = await send();
+      }
     } catch (err) {
       throw new AiError("down", `no answer (${err instanceof Error ? err.name : "unknown"})`);
     }
@@ -101,14 +111,14 @@ function gemini({ model, key, baseUrl = "https://generativelanguage.googleapis.c
 const PROVIDERS: Record<string, (s: Settings) => Ai> = { gemini };
 
 /** The configured provider, or null when uploads can't be read (nothing set, or a provider we don't know). */
-export function makeAi(env: Env): Ai | null {
+export function makeAi(env: Env, retryWaitsMs: readonly number[] = RETRY_WAITS_MS): Ai | null {
   if (!env.AI_PROVIDER || !env.AI_MODEL || !env.AI_API_KEY) return null;
   const provider = Object.hasOwn(PROVIDERS, env.AI_PROVIDER) ? PROVIDERS[env.AI_PROVIDER] : undefined;
   if (!provider) {
     console.warn("[ai] unknown AI_PROVIDER, reading papers is off");
     return null;
   }
-  return provider({ model: env.AI_MODEL, key: env.AI_API_KEY, baseUrl: env.AI_BASE_URL });
+  return provider({ model: env.AI_MODEL, key: env.AI_API_KEY, baseUrl: env.AI_BASE_URL, retryWaitsMs });
 }
 
 function parseJson(text: string): unknown {

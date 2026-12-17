@@ -15,18 +15,19 @@ afterEach(() => {
 });
 
 type Seen = { url: string; headers: Record<string, unknown>; body: any };
-async function standIn(status: number, answer: unknown) {
+async function standIn(status: number | number[], answer: unknown) {
+  const statuses = [status].flat(); // one per request, the last one repeats
   const seen: Seen[] = [];
   server = createServer((req, res) => {
     let raw = "";
     req.on("data", (c) => (raw += c)).on("end", () => {
       seen.push({ url: req.url!, headers: req.headers, body: JSON.parse(raw) });
-      res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(answer));
+      res.writeHead(statuses[Math.min(seen.length, statuses.length) - 1]!, { "Content-Type": "application/json" }).end(JSON.stringify(answer));
     });
   });
   await new Promise<void>((done) => server!.listen(0, "127.0.0.1", done));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const ai = makeAi(loadEnv({ AI_PROVIDER: "gemini", AI_MODEL: "some-model", AI_API_KEY: "secret-key", AI_BASE_URL: base }))!;
+  const ai = makeAi(loadEnv({ AI_PROVIDER: "gemini", AI_MODEL: "some-model", AI_API_KEY: "secret-key", AI_BASE_URL: base }), [1, 1, 1])!;
   return { ai, seen };
 }
 const done = (text: string) => ({
@@ -65,6 +66,22 @@ describe("Gemini", () => {
   ])("%s becomes an AiError that repeats nothing from the answer", async (_name, status, answer, kind, message) => {
     const { ai } = await standIn(status, answer);
     await expect(ai(ask)).rejects.toMatchObject({ kind, message });
+  });
+
+  it("an overloaded provider is asked again, the same way", async () => {
+    const { ai, seen } = await standIn([503, 503, 200], done('{"ok":true}'));
+    expect(await ai(ask)).toEqual({ ok: true });
+    expect(seen).toHaveLength(3);
+    expect(seen[2]!.body).toEqual(seen[0]!.body);
+  });
+
+  it.each([
+    ["always overloaded", 503, 4],
+    ["over quota", 429, 1],
+  ])("gives up when it is %s", async (_name, status, requests) => {
+    const { ai, seen } = await standIn(status, {});
+    await expect(ai(ask)).rejects.toMatchObject({ kind: "down", message: `HTTP ${status}` });
+    expect(seen).toHaveLength(requests);
   });
 
   it("an unreachable provider is 'down'", async () => {

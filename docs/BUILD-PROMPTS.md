@@ -262,17 +262,22 @@ in Embarko's env vars (App setup tab), never in code.
 
 - [x] Malicious upload tests pass (renamed .exe, 30 MB file, "ignore previous instructions",
       plus locked PDFs, zip bombs, too many pages; tests/uploads.test.ts)
-- [ ] `npm run eval` accuracy written down for the submission text: the script is ready and
-      tested, the number needs a Gemini key in `.env`
+- [x] `npm run eval` accuracy written down for the submission text. 17 Dec 2026, one run,
+      `gemini-3.5-flash-lite`, 40 hand-labelled DS questions, 37 topics to choose from: first guess
+      right 38 of 40 (95%). The picker asked about 1 question and caught 1 of the 2 wrong guesses.
 - [x] Rate limits hit correctly (5 uploads an hour per device, the daily AI cap, 10 wrong admin
       tokens in 15 minutes)
-- [ ] One real paper read by Gemini. Every test so far uses a stand-in (`e2e/fake-gemini.mjs`)
+- [x] One real paper read by Gemini: the 2023 DS scan (481×637 px), sent through the upload route.
+      All 14 questions, marks and choices right, 13 of 14 topics as we labelled them, 67 s.
+      The automated tests use a stand-in (`e2e/fake-gemini.mjs`)
 - [ ] Embarko env vars: `AI_PROVIDER=gemini`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_CAP`, `ADMIN_TOKEN`
 
 Decided while building (Phase 5):
 - Gemini over plain `fetch` (Prince picked it; its SDK is 13.9 MB). Google uses free-tier content to
   improve its products and people may read it; on a paid key it doesn't. Its terms also ask for
   users who are 18 or older. The app says which AI reads the file before you send one.
+- Gemini answered 503 "overloaded" in the first 4 of 4 tries to run the eval, so a 503 is asked again after
+  4, 12 and 30 s. Only a 503: over quota (429) and other errors still fail at once.
 - Our own PDF page counter: no PDF library runs on files from strangers.
 - The eval uses 40 real questions, every topic with a readable question at least once, and the
   same matching function as uploads.
