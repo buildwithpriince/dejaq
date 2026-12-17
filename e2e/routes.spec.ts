@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/i/nope", "/nope"];
+const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/upload", "/upload/nope", "/admin", "/i/nope", "/nope"];
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
 
 /** Records every CSP violation, including ones that fire before app code runs. */
@@ -80,8 +80,8 @@ test("receipt share card renders to a 1080×1920 PNG", async ({ page }) => {
   expect([buf.readUInt32BE(16), buf.readUInt32BE(20)]).toEqual([1080, 1920]);
 });
 
-// Embarko injects a fixed 98×36 badge 12px from the bottom-left corner of every
-// page (measured live, 14 Dec 2026). Locally there is no badge, so put a
+// Embarko injects a fixed 98×36 badge in the bottom-left corner of every page, 12px
+// from the edges on phones and 16px from 768px up (measured live, Dec 2026). Locally there is no badge, so put a
 // stand-in of the same size there; on the live site the real one is used.
 async function badgeRect(page: Page) {
   return page.evaluate(() => {
@@ -89,7 +89,8 @@ async function badgeRect(page: Page) {
     if (!el) {
       el = document.createElement("div");
       el.id = "badge-stand-in";
-      Object.assign(el.style, { position: "fixed", left: "12px", bottom: "12px", width: "98px", height: "36px", zIndex: "2147483646" });
+      const gap = window.innerWidth < 768 ? "12px" : "16px";
+      Object.assign(el.style, { position: "fixed", left: gap, bottom: gap, width: "98px", height: "36px", zIndex: "2147483646" });
       document.body.append(el);
     }
     const r = el.getBoundingClientRect();
@@ -97,7 +98,7 @@ async function badgeRect(page: Page) {
   });
 }
 
-for (const path of ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/i/nope", "/nope"]) {
+for (const path of ROUTES) {
   test(`${path}: nothing tappable sits under the Embarko badge`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");

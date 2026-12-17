@@ -214,6 +214,17 @@
   vertical-align: middle;
 }
 
+/* your own paper, on the personal radar */
+.postmark.mine {
+  border-color: var(--violet);
+  background: var(--violet);
+  color: var(--white);
+}
+
+.square.mine {
+  background: var(--violet);
+}
+
 .square b {
   display: none; /* the marks are written in the square on a PC */
 }
@@ -708,6 +719,17 @@
     opacity: 1;
   }
 
+  .radar .postmark.mine {
+    padding: 2px 12px 4px;
+    border-radius: 99px;
+    background: var(--pink);
+    color: var(--ink);
+  }
+
+  .radar .square.mine {
+    background: var(--pink);
+  }
+
   .square b {
     display: block;
     font-size: clamp(17px, 1.45vw, 26px);
@@ -792,6 +814,11 @@
   .radar .disclaimer {
     order: 1; /* under the buttons */
     margin: 0 4px;
+  }
+
+  .radar .ownPaper {
+    order: 2;
+    margin: -10px 4px 0;
   }
 
   /* ---- repeat offenders: a wall of colour cards */

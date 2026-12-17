@@ -1,6 +1,7 @@
 // API response shapes shared by client and server.
 
 import type { PracticeState } from "./practice.js";
+import type { UploadedPaper, UploadProblem, UploadPurpose, UploadStatus } from "./upload.js";
 
 export type HealthResponse = {
   ok: boolean;
@@ -43,7 +44,9 @@ export type MeResponse = {
   inviteCode: string;
   /** Friends who opened the link: counted = did enough to count, pending = not yet. */
   invites: { counted: number; pending: number };
-  /** Unlocks earned through invites and not used yet. */
+  /** Older papers this device contributed. An approved one is an unlock and the LEGEND stamp. */
+  contributions: { pending: number; approved: number };
+  /** Unlocks earned (2 friends, or an approved paper) and not used yet. */
   unlocksAvailable: number;
   /** Locked subjects this device has declassified. */
   unlocked: string[];
@@ -64,3 +67,50 @@ export type ClaimResponse = { status: "welcome" | "known" | "own" };
 
 /** POST /api/unlocks. */
 export type UnlockResponse = { unlocked: string[]; unlocksAvailable: number };
+
+/** POST /api/upload, GET /api/uploads/:id and PUT /api/uploads/:id/topic. Only ever sent to the owner. */
+export type UploadView = {
+  id: string;
+  subject: string;
+  /** The year the student chose. */
+  year: number;
+  purpose: UploadPurpose;
+  status: UploadStatus;
+  createdAt: number;
+  /** Set when status is "failed". */
+  problem: UploadProblem | null;
+  /** Set when status is "ready": the questions and their topics, for the personal radar. */
+  result: UploadedPaper | null;
+  /** The year the AI saw on the paper, when there was one. */
+  printedYear: number | null;
+};
+
+/** GET /api/uploads. canRead = personal papers can be read right now. */
+export type UploadsResponse = { uploads: UploadView[]; canRead: boolean };
+
+/** Why POST /api/upload said no, as { error }. The client has the words for each. */
+export type UploadRefusal =
+  | "too-big"
+  | "wrong-type"
+  | "too-many-pages"
+  | "locked"
+  | "unreadable"
+  | "already-have"
+  | "too-new"
+  | "too-many-waiting"
+  | "busy"
+  | "not-ready";
+
+/** GET /api/admin/queue. */
+export type AdminQueueResponse = {
+  papers: {
+    id: string;
+    subject: string;
+    year: number;
+    mime: string;
+    createdAt: number;
+    /** What the AI read in the heading, null when it couldn't. A hint for the reviewer, nothing more. */
+    heading: { isQuestionPaper: boolean; subject: string; year: number } | null;
+  }[];
+  ai: { on: boolean; callsToday: number; dailyCap: number };
+};

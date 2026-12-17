@@ -215,7 +215,7 @@ Must hold at the end:
 - [x] Playwright has a desktop project, and it passes with 390 and 360
 - [x] `npm test`, `npm run typecheck` and `npm run build` pass
 
-Not deployed on its own: it ships with the next deploy (Phase 3 is not live yet either).
+Live since 16 Dec.
 
 ## Phase 4 — Identity, alias, unlocks (20–22 Dec)
 
@@ -231,11 +231,15 @@ Not deployed on its own: it ships with the next deploy (Phase 3 is not live yet 
 - [x] Delete-my-data really deletes (a row in every table that can hold one, then none left; in the
       browser the session cookie, saved mocks and the offline copy of the alias go too)
 - [x] Invite flow with two separate browsers, start to finish (`e2e/identity.spec.ts`)
+- [x] Live since 16 Dec: route and privacy tests pass on the live site at 390, 360 and 1440 px, zero CSP
+      violations, all three badge hashes match, and radar, mock and receipt open offline after one visit.
+      Right after a deploy the old version can still answer for a moment: check that the live
+      `assets/index-*.js` name matches `dist/` before testing
 - [ ] After the deploy: invite flow tested with 2 phones
 - [ ] At least one locked subject (cm, elec, comm) has papers. Until then nothing can be unlocked:
       the unlock page says so and earned unlocks wait
 
-Left for later: "drop a pre-2023 paper" (Phase 5; the unlock page says "next update"; deleting a
+Left for later: "drop a pre-2023 paper" (done in Phase 5; deleting a
 device must then also remove its files from disk) and the 25 aura per counted invite (Phase 6: also
 credit invites counted before then, from `invite_credits.counted_at`).
 
@@ -256,9 +260,29 @@ in Embarko's env vars (App setup tab), never in code.
 > 40 questions from data/subjects (hide their topics first) and print accuracy,
 > plus how many wrong answers the low-confidence picker caught.
 
-- [ ] Malicious upload tests pass
-- [ ] `npm run eval` accuracy written down for the submission text
-- [ ] Rate limits hit correctly
+- [x] Malicious upload tests pass (renamed .exe, 30 MB file, "ignore previous instructions",
+      plus locked PDFs, zip bombs, too many pages; tests/uploads.test.ts)
+- [x] `npm run eval` accuracy written down for the submission text. 17 Dec 2026, one run,
+      `gemini-3.5-flash-lite`, 40 hand-labelled DS questions, 37 topics to choose from: first guess
+      right 38 of 40 (95%). The picker asked about 1 question and caught 1 of the 2 wrong guesses.
+- [x] Rate limits hit correctly (5 uploads an hour per device, the daily AI cap, 10 wrong admin
+      tokens in 15 minutes)
+- [x] One real paper read by Gemini: the 2023 DS scan (481×637 px), sent through the upload route.
+      All 14 questions, marks and choices right, 13 of 14 topics as we labelled them, 67 s.
+      The automated tests use a stand-in (`e2e/fake-gemini.mjs`)
+- [ ] Embarko env vars: `AI_PROVIDER=gemini`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_CAP`, `ADMIN_TOKEN`
+
+Decided while building (Phase 5):
+- Gemini over plain `fetch` (Prince picked it; its SDK is 13.9 MB). Google uses free-tier content to
+  improve its products and people may read it; on a paid key it doesn't. Its terms also ask for
+  users who are 18 or older. The app says which AI reads the file before you send one.
+- Gemini answered 503 "overloaded" in the first 4 of 4 tries to run the eval, so a 503 is asked again after
+  4, 12 and 30 s. Only a 503: over quota (429) and other errors still fail at once.
+- Our own PDF page counter: no PDF library runs on files from strangers.
+- The eval uses 40 real questions, every topic with a readable question at least once, and the
+  same matching function as uploads.
+
+Left for later: approved papers are added to the subject data by hand with the scripts.
 
 ## Phase 6 — Focus, squad, aura, passport (23–25 Dec)
 

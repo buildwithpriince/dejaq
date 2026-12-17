@@ -2,7 +2,8 @@
 // Pure function of a validated SubjectFile: no AI, no I/O, same result on client and server.
 //
 // All marks are REQUIRED marks (see requiredMarks): a question in an OR pair counts
-// half, one of "any 3 of 5" counts 3/5. Only past-paper questions count; the AI pool never does.
+// half, one of "any 3 of 5" counts 3/5. Only questions from real papers count (ours, and the
+// ones a student uploaded for their own radar); the AI pool never does.
 
 import { requiredMarks, roundMarks, STYLES, type Paper, type SubjectFile } from "./subject.js";
 
@@ -70,7 +71,7 @@ export function computeRadar(subject: SubjectFile): Radar {
   };
 
   const questions = subject.questions
-    .filter((q) => q.source === "pyq")
+    .filter((q) => q.source !== "ai")
     .map((q) => {
       const paper = paperOf(q.paperId);
       return { q, year: paper.year, req: requiredMarks(q, paper) };

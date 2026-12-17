@@ -4,12 +4,19 @@ import type { Question } from "@shared/subject";
 import { yy } from "../../lib/format";
 import styles from "./QuestionBits.module.css";
 
-type SourceProps = { years: number[]; sideQuest: boolean };
+type SourceProps = {
+  years: number[];
+  sideQuest: boolean;
+  /** The year of the student's own paper it comes from. */
+  upload?: number | undefined;
+};
 
 /** Where a question comes from. A never-asked topic is always AI-written, so say both. */
-export function SourceTag({ years, sideQuest }: SourceProps) {
+export function SourceTag({ years, sideQuest, upload }: SourceProps) {
   const [tone, label] =
-    years.length > 0
+    upload !== undefined
+      ? [styles.mine, `your upload · ${yy(upload)}`]
+      : years.length > 0
       ? [styles.pyq, `PYQ · ${years.map(yy).join(" ")}`]
       : sideQuest
         ? [styles.side, "side quest · never asked · AI-written"]

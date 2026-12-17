@@ -14,7 +14,7 @@ const PC = [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
 ];
-const BADGE = { right: 110, height: 48 }; // Embarko's 98×36 pill, 12px from the bottom-left
+const BADGE = { right: 114, height: 52 }; // Embarko's 98×36 pill, 16px from the bottom-left on screens this wide
 
 const box = async (l: Locator) => (await l.boundingBox())!;
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -178,7 +178,7 @@ test("radar: actions sit beside the heatmap and stay in view", async ({ page }) 
 
 // Every page but home, at every PC width: fills the window, headline in view, nothing
 // tappable under the badge or smaller than 44px, no sideways scroll, no axe violations.
-const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/i/nope", "/nope"];
+const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/start", "/unlock", "/privacy", "/upload", "/upload?for=unlock", "/admin", "/i/nope", "/nope"];
 for (const path of PAGES) {
   test(`${path}: has a PC layout at every width`, async ({ page }) => {
     await page.goto(path);
@@ -205,7 +205,7 @@ for (const path of PAGES) {
       expect(found.small, at).toEqual([]);
       expect(found.badge, at).toEqual([]);
       expect(found.cut, at).toEqual([]);
-      if (!["/unlock", "/privacy", "/i/nope", "/nope", "/s/ds/receipt"].includes(path)) expect(found.width, `${at}: uses the width`).toBeGreaterThan(size.width * 0.8);
+      if (!["/unlock", "/privacy", "/admin", "/i/nope", "/nope", "/s/ds/receipt"].includes(path)) expect(found.width, `${at}: uses the width`).toBeGreaterThan(size.width * 0.8);
       if (size.width === 1024 || size.width === 1440) {
         const axe = await new AxeBuilder({ page }).analyze();
         expect(axe.violations.map((v) => `${at} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);

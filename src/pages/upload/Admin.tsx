@@ -1,0 +1,130 @@
+// /admin: the review queue for contributed papers. Not linked from anywhere. The
+// token stays in this component's memory: never in storage, never in a URL.
+
+import { useState, type FormEvent } from "react";
+import { CATALOG } from "@shared/catalog";
+import { istDay } from "@shared/time";
+import type { AdminQueueResponse } from "@shared/types";
+import { cx } from "../../components/stamp/style";
+import { plural } from "../../lib/format";
+import { PageTop } from "../you/PageTop";
+import you from "../you/You.module.css";
+import styles from "./Admin.module.css";
+
+const nameOf = (code: string) => CATALOG.find((c) => c.code === code)?.name ?? "another subject";
+
+async function call(token: string, path: string, body?: unknown): Promise<Response> {
+  const res = await fetch(`/api/admin/${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "x-admin-token": token, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    credentials: "same-origin",
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  if (!res.ok) {
+    throw new Error(res.status === 401 ? "wrong token." : res.status === 429 ? "too many tries. wait 15 minutes." : "that didn't work. try again.");
+  }
+  return res;
+}
+
+export default function Admin() {
+  const [token, setToken] = useState("");
+  const [queue, setQueue] = useState<AdminQueueResponse | null>(null);
+  const [said, setSaid] = useState("");
+
+  const run = async (work: () => Promise<string>) => {
+    setSaid("…");
+    try {
+      setSaid(await work());
+    } catch (err) {
+      setSaid(err instanceof TypeError ? "no connection." : err instanceof Error ? err.message : "that didn't work.");
+    }
+  };
+  const load = async () => {
+    setQueue((await (await call(token, "queue")).json()) as AdminQueueResponse);
+    return "";
+  };
+  const save = async (path: string, name: string) => {
+    const url = URL.createObjectURL(await (await call(token, path)).blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    return "downloaded.";
+  };
+  const decide = async (id: string, decision: "approve" | "reject") => {
+    await call(token, `uploads/${id}`, { decision });
+    await load();
+    return decision === "approve" ? "approved. they got their unlock." : "rejected, file deleted.";
+  };
+
+  return (
+    <main className={cx(you.page, styles.page)}>
+      <PageTop />
+      <h1 className={you.title}>
+        review desk<span>.</span>
+      </h1>
+      {!queue ? (
+        <form
+          className={styles.login}
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            void run(load);
+          }}
+        >
+          <label htmlFor="token">admin token</label>
+          <input id="token" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
+          <button type="submit" className={you.primary}>
+            open
+          </button>
+        </form>
+      ) : (
+        <>
+          <p className={you.lead}>
+            {plural(queue.papers.length, "paper")} waiting. AI reader {queue.ai.on ? `on: ${queue.ai.callsToday} of ${queue.ai.dailyCap} calls used today` : "off"}.
+          </p>
+          <ul className={styles.queue}>
+            {queue.papers.map((p) => (
+              <li key={p.id}>
+                <h2>
+                  {nameOf(p.subject)} {p.year}
+                </h2>
+                <p>
+                  Sent {istDay(p.createdAt)}.{" "}
+                  {!p.heading
+                    ? "The AI didn't read the heading."
+                    : !p.heading.isQuestionPaper
+                      ? "The AI doesn't think this is a question paper."
+                      : `The AI read: ${nameOf(p.heading.subject)}, ${p.heading.year || "no year"}.`}
+                  {p.heading && (p.heading.subject !== p.subject || p.heading.year !== p.year) && <b> Doesn't match, look closely.</b>}
+                </p>
+                <div>
+                  <button type="button" onClick={() => void run(() => save(`uploads/${p.id}/file`, `${p.subject}-${p.year}.${p.mime.split("/")[1]}`))}>
+                    download
+                  </button>
+                  <button type="button" onClick={() => window.confirm("Approve? The student gets an unlock.") && void run(() => decide(p.id, "approve"))}>
+                    approve
+                  </button>
+                  <button type="button" onClick={() => window.confirm("Reject? The file is deleted.") && void run(() => decide(p.id, "reject"))}>
+                    reject
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.tools}>
+            <button type="button" onClick={() => void run(load)}>
+              refresh
+            </button>
+            <button type="button" onClick={() => void run(() => save("backup", `dejaq-${istDay()}.db`))}>
+              download a backup
+            </button>
+          </p>
+        </>
+      )}
+      <p role="status" className={you.problem}>
+        {said}
+      </p>
+    </main>
+  );
+}

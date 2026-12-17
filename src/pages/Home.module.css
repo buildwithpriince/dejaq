@@ -276,6 +276,10 @@
   padding: 28px var(--gutter) 0;
 }
 
+.privacy + .privacy {
+  margin-left: 20px;
+}
+
 .privacy {
   display: inline-flex;
   align-items: center;

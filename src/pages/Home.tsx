@@ -101,6 +101,9 @@ export default function Home() {
         <Link to="/privacy" className={styles.privacy}>
           privacy
         </Link>
+        <Link to="/upload" className={styles.privacy}>
+          add a paper
+        </Link>
       </footer>
     </main>
   );

@@ -21,6 +21,8 @@ const COMMON_MARKS_MIN = 5; // enough questions with these marks to fill an OR p
 
 export type MockSource =
   | { kind: "pyq"; years: number[] }
+  /** From a paper this student uploaded (the subject went through withUploads). */
+  | { kind: "upload"; year: number }
   | { kind: "ai" }
   /** Topic never asked in the papers we have. Those questions are always AI-written. */
   | { kind: "side-quest" };
@@ -55,7 +57,9 @@ export const mockSlots = (m: Mock) => m.sections.flatMap((s) => s.questions.flat
 type TemplateSlot = { section: string; main: string; marks: number; attempt: number; of: number };
 
 function template(subject: SubjectFile): { paper: Paper; slots: TemplateSlot[] } {
-  const paper = [...subject.papers].sort(
+  // The structure always comes from a paper we checked by hand, never from an upload.
+  const uploaded = new Set(subject.questions.filter((q) => q.source === "upload").map((q) => q.paperId));
+  const paper = subject.papers.filter((p) => !uploaded.has(p.paperId)).sort(
     (a, b) => b.year - a.year || Number(b.session === "endsem") - Number(a.session === "endsem"),
   )[0]!;
   const slots: TemplateSlot[] = [];
@@ -157,7 +161,7 @@ export function buildMock(subject: SubjectFile, radar: Radar, opts: { marks: Moc
     const years = (question.repeatGroup && groupYears.get(question.repeatGroup)) || [yearOf.get(question.paperId)!];
     return {
       question,
-      source: { kind: "pyq", years },
+      source: question.source === "upload" ? { kind: "upload", year: years[0]! } : { kind: "pyq", years },
       weight: topics.get(question.topic)!.marksShare,
       repeats: years.length,
     };

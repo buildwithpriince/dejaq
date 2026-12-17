@@ -17,6 +17,8 @@ export type SubjectStore = {
   summaries: (unlocked: ReadonlySet<string>) => SubjectSummary[];
   /** Serialised JSON of each ready subject, so every request sends the same bytes. */
   json: Map<string, string>;
+  /** The parsed files, for matching uploaded papers against the syllabus. */
+  files: ReadonlyMap<string, SubjectFile>;
   /** Question ids (past questions and AI pool) of each ready subject. */
   questionIds: Map<string, ReadonlySet<string>>;
 };
@@ -73,5 +75,5 @@ export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
     [...files].map(([code, s]) => [code, new Set([...s.questions, ...s.aiPool].map((q) => q.id))] as const),
   );
 
-  return { summaries, json, questionIds };
+  return { summaries, json, files, questionIds };
 }

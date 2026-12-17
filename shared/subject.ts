@@ -81,7 +81,7 @@ export type SyllabusTopic = z.infer<typeof SyllabusTopicSchema>;
 export type SubjectFile = z.infer<typeof SubjectFileSchema>;
 
 /** Marks a question is worth towards what a student must answer. */
-export function requiredMarks(q: Question, paper: Paper): number {
+export function requiredMarks(q: Pick<Question, "marks" | "choiceGroup">, paper: Paper): number {
   if (!q.choiceGroup) return q.marks;
   const group = paper.choiceGroups.find((g) => g.id === q.choiceGroup);
   if (!group) throw new Error(`unknown choice group ${q.choiceGroup} in ${paper.paperId}`);
@@ -92,7 +92,7 @@ export function requiredMarks(q: Question, paper: Paper): number {
  * Sum of required marks of a paper's questions. Choice parts are fractions
  * (2 marks × 3/5 = 1.2), so the sum is rounded to drop floating-point dust.
  */
-export function paperRequiredMarks(paper: Paper, questions: Question[]): number {
+export function paperRequiredMarks(paper: Paper, questions: Pick<Question, "paperId" | "marks" | "choiceGroup">[]): number {
   const total = questions
     .filter((q) => q.paperId === paper.paperId)
     .reduce((sum, q) => sum + requiredMarks(q, paper), 0);

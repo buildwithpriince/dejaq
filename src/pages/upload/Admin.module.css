@@ -1,0 +1,95 @@
+/* A desk for one person: plain on purpose. */
+.page h1 {
+  margin-top: 18px;
+}
+
+.page h1 span {
+  color: var(--stamp-red);
+}
+
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 480px;
+  margin: 22px 0 12px;
+}
+
+.login label {
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--touch-min);
+  font-weight: 700;
+}
+
+.login input {
+  height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.queue {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue li {
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--white);
+}
+
+.queue h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--weight-black);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.queue p {
+  margin: 8px 0 14px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.queue b {
+  color: var(--stamp-red-ink);
+}
+
+.queue div,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tools {
+  margin: 20px 0;
+}
+
+.queue button,
+.tools button {
+  min-height: var(--touch-min);
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.queue button:nth-child(2) {
+  background: var(--lime);
+}

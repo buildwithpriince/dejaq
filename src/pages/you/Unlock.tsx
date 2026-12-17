@@ -183,7 +183,11 @@ function Vault({ me, onChange }: { me: MeResponse | null; onChange: () => void }
         {problem}
       </p>
       {empty && <p className={styles.note}>No papers in these yet. Invites you collect now are saved until they land.</p>}
-      <p className={styles.note}>Got a paper from 2022 or earlier? Dropping it here will unlock a subject too. That opens in the next update.</p>
+      <p className={styles.note}>
+        Got a paper from 2022 or earlier? <Link to="/upload?for=unlock" className={you.inText}>Send it in</Link>: an approved one unlocks a subject too.
+        {me && me.contributions.pending > 0 && ` ${plural(me.contributions.pending, "paper")} of yours ${me.contributions.pending === 1 ? "is" : "are"} in review.`}
+        {me && me.contributions.approved > 0 && ` ${plural(me.contributions.approved, "paper")} approved. Legend.`}
+      </p>
     </section>
   );
 }

@@ -7,7 +7,7 @@ import { INVITE_CODE } from "../../shared/invites.js";
 import type { ClaimResponse, UnlockResponse } from "../../shared/types.js";
 import type { DB } from "../lib/db/index.js";
 import { findInviter, wasInvitedBy } from "../lib/db/invites.js";
-import { listUnlocks, spendInviteUnlock, unlocksAvailable } from "../lib/db/unlocks.js";
+import { listUnlocks, spendUnlock, unlocksAvailable } from "../lib/db/unlocks.js";
 import type { Env } from "../lib/env.js";
 import { requireSession, startSession } from "../lib/session.js";
 import type { SubjectStore } from "../lib/subjects.js";
@@ -60,7 +60,7 @@ export function invitesRouter(db: DB, env: Env, store: SubjectStore, newDeviceLi
       return;
     }
     const { id } = req.device!;
-    if (!spendInviteUnlock(db, id, subject, Date.now())) {
+    if (!spendUnlock(db, id, subject, Date.now())) {
       res.status(403).json({ error: "no unlocks" });
       return;
     }
