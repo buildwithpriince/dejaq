@@ -75,6 +75,8 @@ export type FocusResponse = {
   id: string;
   kind: "focus" | "break";
   startedAt: number;
+  /** Time since the session began, by the server's clock. */
+  elapsedMs: number;
   countedMs: number;
   sinceBreak: number;
   /** Today's focus aura is used up (300 minutes). */

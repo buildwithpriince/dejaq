@@ -370,6 +370,8 @@ Unlocks after 45 focus minutes since the last break. 15-minute hard stop:
 the game freezes and shows "break's over, lock back in". Ending on time counts
 toward TOUCH GRASS. Paper Toss: drag/flick, random ceiling-fan wind each throw,
 streak + best score (stored locally only).
+The server says how old a running break is (`elapsedMs`), so starting it again in another tab
+doesn't restart the clock. Without a pointer, left and right arrows aim and space throws.
 
 ## 7. Data model (SQLite)
 

@@ -1,7 +1,7 @@
 // /focus: the timer, phone-down mode and breaks (SPEC §6 "Focus timer").
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { FOCUS_MAX_PER_DAY, STREAK_MINUTES } from "@shared/aura";
 import { BREAK_AFTER_MINUTES, BREAK_MS } from "@shared/focus";
 import { FlapDigit } from "../../components/stamp";
@@ -18,6 +18,7 @@ import styles from "./Focus.module.css";
 export default function Focus() {
   const { run, busy, problem, capped } = useFocus();
   const { state } = useLocation();
+  const navigate = useNavigate();
   const subjects = useSubjects();
   const [me, reload] = useMe();
   const [picked, setPicked] = useState<string | null>(() => (state as { subject?: string } | null)?.subject ?? null);
@@ -121,6 +122,11 @@ export default function Focus() {
               {onBreak ? "back to it" : "lock in"}
             </button>
           )}
+          {onBreak && left > 0 && (
+            <Link to="/break" className={styles.second}>
+              paper toss
+            </Link>
+          )}
           {onBreak ? (
             <button type="button" className={styles.second} aria-disabled={busy} onClick={() => !busy && void stopFocus()}>
               done for today
@@ -134,7 +140,7 @@ export default function Focus() {
                 type="button"
                 className={styles.second}
                 aria-disabled={toBreak !== 0 || busy}
-                onClick={() => toBreak === 0 && !busy && void startFocus({ kind: "break" })}
+                onClick={() => toBreak === 0 && !busy && void startFocus({ kind: "break" }).then((ok) => ok && navigate("/break"))}
               >
                 {toBreak === 0 ? "15 min break" : `break in ${toBreak ?? BREAK_AFTER_MINUTES} min`}
               </button>

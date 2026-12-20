@@ -215,8 +215,38 @@ These files are mockups: copy the visual language, not the markup structure.
   off the flap and stamp animations.
 - No emoji in the UI. Icons are inline stroke SVG.
 
+## Saving usage (Prince, 20 Dec 2026: best output for the least limit)
+
+Save on how the work is done, never on quality: the security rules, the tests for
+every route and the full run at the end of a phase always stay.
+
+- **No screenshots**, unless Prince asks for one. Check screens with Playwright and
+  measurements instead: nothing overlapping, cut off, under the badge or under 44 px,
+  no sideways scroll, axe clean. Then give Prince a short list of pages to look at,
+  because these checks can't judge how a screen looks.
+- **Before a phase, suggest the model and wait.** When Prince asks for a phase, first reply with
+  only: which model and effort to use for it, why in one line, and whether to split the phase.
+  Build nothing until Prince says "start" (the model is switched in the app by Prince).
+  Cheapest model that does it well: a smaller one for screens, the game, copy and docs; the
+  strongest for security, the database and hard bugs.
+- One phase per session, starting from `docs/BUILD-PROMPTS.md`. Suggest a new session when a
+  phase ends, and splitting a big phase (server first, then screens).
+- Write each file once, with the Write tool, one file per call. Never put several files in
+  one long shell command: above about 25 KB it is refused and everything is written again.
+- Read only the parts of a file you need, and don't read it again after editing it.
+- While building, run only the tests for what changed. Run all unit tests and the full
+  `npm run e2e` once, at the end of the phase. After a fix, rerun what failed and what
+  the fix touches.
+- Keep command output short: failures and totals only (`| tail`, `--reporter=line`).
+- Don't use connectors or subagents the task doesn't need. Keep replies short.
+
 ## Working style
 
+- **As many commits as possible** (Prince, 20 Dec): on the phase's branch, commit each finished
+  piece right away without asking: one route with its tests, one screen, one fix, one doc
+  change. Every commit is a real change that builds, with its own message; never empty or
+  split just for the count. Pushing, pull requests, merging and deploying still need Prince's OK.
+  Merge with a merge commit, not a squash, so the commits stay in `main`.
 - Small commits, one feature per branch. Explain the why before the how in PR notes.
 - Every API route gets a test (vitest + supertest) for: happy path, bad input,
   no session, wrong user.

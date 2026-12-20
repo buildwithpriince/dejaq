@@ -47,6 +47,7 @@ export function focusRouter(db: DB, store: SubjectStore): Router {
       id: s.id,
       kind: s.kind,
       startedAt: s.startedAt,
+      elapsedMs: Math.max(0, Date.now() - s.startedAt),
       countedMs: s.countedMs,
       sinceBreak: minutesSinceBreak(db, s.deviceId),
       capped,

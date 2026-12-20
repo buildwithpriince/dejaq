@@ -111,6 +111,10 @@
 }
 
 .second {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-height: 52px;
   padding: 0 8px;
   border: 2px solid var(--ink);

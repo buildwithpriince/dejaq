@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Aura } from "./components/aura/Aura";
 import { InkFilter } from "./components/stamp";
+import Break from "./pages/break/Break";
 import Focus from "./pages/focus/Focus";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
@@ -38,6 +39,7 @@ const router = createBrowserRouter([
   { path: "/s/:code/wrapped", element: <Wrapped /> },
   { path: "/s/:code/receipt", element: <Receipt /> },
   { path: "/focus", element: <Focus /> },
+  { path: "/break", element: <Break /> },
   { path: "/squad", element: <Squad /> },
   { path: "/squad/join/:code", element: <Join /> },
   { path: "/passport", element: <Passport /> },
