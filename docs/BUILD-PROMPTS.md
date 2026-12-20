@@ -390,7 +390,7 @@ Looked at and left as it is:
 - [x] axe: 0 violations on every route. Offline test passes
 - [x] GitHub Actions (`.github/workflows/ci.yml`): typecheck, unit tests, build, audit and the browser
       tests in 3 parts on every push, against a local server with `e2e/server.env`, no secrets
-- [ ] First green run on GitHub (needs the push)
+- [x] First green run on GitHub (20 Dec, run 50615058509): all 4 jobs, the longest about 6 minutes
 - [x] 269 unit tests passed. Browser tests: 256 passed, 68 skipped (desktop-only or 390-only)
 - [x] Lighthouse 13.9 mobile, local production build, 16 routes: accessibility 100 everywhere,
       performance 88 or more (targets 95 and 85)
