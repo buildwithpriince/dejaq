@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { expectLayout } from "./layout";
 
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
 
@@ -9,6 +10,7 @@ async function expectClean(page: Page, where: string) {
   expect(axe.violations.map((v) => `${where} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, where).toBeLessThanOrEqual(0);
+  await expectLayout(page, where);
 }
 
 const paper = (page: Page) => page.locator('[data-print="paper"]');

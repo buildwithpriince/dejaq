@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { expectLayout } from "./layout";
 
 const LOCAL = /localhost|127\.0\.0\.1/.test(process.env.E2E_BASE_URL ?? "localhost");
 const ALIAS = /^[A-Za-z0-9_]{3,20}$/;
@@ -9,6 +10,7 @@ async function expectClean(page: Page, where: string) {
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.map((v) => `${where} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), where).toBeLessThanOrEqual(0);
+  await expectLayout(page, where);
 }
 
 const unique = () => `t_${Math.random().toString(36).slice(2, 12)}`;

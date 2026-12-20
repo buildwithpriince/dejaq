@@ -377,8 +377,40 @@ Looked at and left as it is:
 - [ ] After the deploy: open the live app on a phone that used it before. Alias and aura are still there
 - [ ] Delete old backup files from the laptop now and then: the privacy page says we do
 
-**Session 2, QA (open):** 360, 390 and desktop on every screen, smoke test against the live URL, axe,
-the offline test, GitHub Actions and Lighthouse.
+**Session 2, QA (done 20 Dec, branch `phase-8-qa`).**
+
+- [x] Every route at 360, 390 and desktop, measured (`e2e/layout.ts`): nothing cut off, covered,
+      under 44 px or scrolling sideways, also in the squad, upload, invite, mock and break states
+- [x] Fixed: the Wrapped, receipt and focus stickers on the radar were 33 to 35 px tall
+- [x] Smoke walk that runs against the live site (`e2e/smoke.spec.ts`,
+      `$env:E2E_BASE_URL="https://dejaq.embarko.app"; npm run smoke`). Passed on 20 Dec, on the
+      version from before Phase 8. One earlier try logged a blocked inline script and didn't come
+      back in 5 repeats; the likely cause is the page shown while the app wakes (not proven), so the
+      walk now reloads once before it counts
+- [x] axe: 0 violations on every route. Offline test passes
+- [x] GitHub Actions (`.github/workflows/ci.yml`): typecheck, unit tests, build, audit and the browser
+      tests in 3 parts on every push, against a local server with `e2e/server.env`, no secrets
+- [x] First green run on GitHub (20 Dec, run 50615058509): all 4 jobs, the longest about 6 minutes
+- [x] 269 unit tests passed. Browser tests: 256 passed, 68 skipped (desktop-only or 390-only)
+- [x] Lighthouse 13.9 mobile, local production build, 16 routes: accessibility 100 everywhere,
+      performance 88 or more (targets 95 and 85)
+
+Embarko's proxy sends files as it gets them, so the script and styles went out uncompressed and
+five pages scored 79 to 82. The server now compresses them once at start
+(`server/lib/precompressed.ts`):
+
+| Route | Performance before → after |
+|---|---|
+| `/s/:code/wrapped` | 79 → 94 |
+| `/s/:code/receipt`, `/s/:code/practice` | 79 → 93 |
+| `/squad` | 81 → 96 |
+| `/passport/stamps` | 82 → 96 |
+| `/` | 89 → 91 |
+| `/unlock` | 87 → 88 |
+
+The other nine scored 99 or 100 before the change and were not measured again. Not measured: the
+live site after a deploy, and pages that need an id (`/upload/:id`, a real squad or invite link).
+`/` and `/unlock` still shift while loading (CLS 0.18 and 0.24), within the performance target.
 
 ## Phase 9 — Ship + submit (27–31 Dec)
 

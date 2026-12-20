@@ -8,6 +8,7 @@ import { makeAi, type Ai } from "./lib/ai.js";
 import type { DB } from "./lib/db/index.js";
 import type { Env } from "./lib/env.js";
 import { SPA_DIR } from "./lib/paths.js";
+import { precompressed } from "./lib/precompressed.js";
 import { purgeNetworkCounts } from "./lib/db/invites.js";
 import { loadNetworkSalt, networkHasher } from "./lib/network.js";
 import { sameOriginOnly } from "./lib/sameOrigin.js";
@@ -133,6 +134,7 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   app.use("/api", api);
 
   // Built SPA: hashed assets are immutable; index.html must always revalidate.
+  app.use("/assets", precompressed(join(spaDir, "assets")));
   app.use(
     "/assets",
     express.static(join(spaDir, "assets"), { immutable: true, maxAge: "1y", index: false }),

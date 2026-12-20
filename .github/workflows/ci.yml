@@ -1,0 +1,67 @@
+name: ci
+
+# Every push. Nothing here needs a secret or touches the live site: the browser tests run
+# against a server started on the runner from e2e/server.env.
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      # The config's default is Microsoft Edge; the runner gets Playwright's own Chromium,
+      # which matches the installed Playwright version.
+      E2E_CHANNEL: chromium
+      E2E_BASE_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start the throwaway server
+        run: |
+          node --env-file=e2e/server.env server-dist/server/index.js > server.log 2>&1 &
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://localhost:3100/api/health
+      - run: npx playwright test --shard=${{ matrix.shard }}/3 --workers=2 --reporter=line
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-${{ matrix.shard }}
+          path: |
+            test-results/
+            server.log
+          retention-days: 7

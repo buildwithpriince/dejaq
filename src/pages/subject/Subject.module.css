@@ -53,7 +53,14 @@
 }
 
 .extras a {
+  position: relative;
   min-height: 32px;
+}
+
+.extras a::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0; /* 44px to tap */
 }
 
 /* ---- tabs */
