@@ -13,7 +13,7 @@ const PLACES = [
   { label: "subjects", to: "/", pcTo: "/#subjects", under: /^\/($|s\/|upload|unlock)/, Icon: PapersIcon },
   { label: "focus", to: "/focus", under: /^\/(focus|break)/, Icon: HourglassIcon },
   { label: "squad", to: "/squad", under: /^\/squad/, Icon: PeopleIcon },
-  { label: "passport", to: "/passport", under: /^\/passport/, Icon: PassportIcon },
+  { label: "passport", to: "/passport", under: /^\/(passport|account)/, Icon: PassportIcon },
 ];
 
 /** Pages that are one task, with their own way out. */

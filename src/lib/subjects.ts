@@ -67,6 +67,12 @@ export function useAlias(): string | null | undefined {
   return res.state === "ready" ? res.data.alias : undefined;
 }
 
+/** True when students can log in here. False until the answer is in. */
+export function useAccountsOn(): boolean {
+  const res = useJson<SubjectsResponse>(LIST);
+  return res.state === "ready" && res.data.accounts === true; // an offline copy from before has no such field
+}
+
 /** Lifetime aura as far as this device knows. */
 export function useAuraTotal(): number {
   const res = useJson<SubjectsResponse>(LIST);

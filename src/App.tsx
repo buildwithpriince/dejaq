@@ -20,6 +20,7 @@ import Admin from "./pages/upload/Admin";
 import Upload from "./pages/upload/Upload";
 import UploadResult from "./pages/upload/UploadResult";
 import Wrapped from "./pages/Wrapped";
+import Account from "./pages/you/Account";
 import Invited from "./pages/you/Invited";
 import Privacy from "./pages/you/Privacy";
 import Start from "./pages/you/Start";
@@ -49,6 +50,7 @@ const router = createBrowserRouter([
       { path: "/passport", element: <Passport /> },
       { path: "/passport/stamps", element: <Stamps /> },
       { path: "/start", element: <Start /> },
+      { path: "/account", element: <Account /> },
       { path: "/i/:code", element: <Invited /> },
       { path: "/unlock", element: <Unlock /> },
       { path: "/upload", element: <Upload /> },
