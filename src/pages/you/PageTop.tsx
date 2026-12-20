@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { TopLinks } from "../../components/nav/Nav";
 import styles from "./You.module.css";
 
-/** The small wordmark that leads home, with room for one thing on the right. */
+/** The small wordmark that leads home, the main links on a PC, and room for one thing on the right. */
 export function PageTop({ children }: { children?: ReactNode }) {
   return (
     <header className={styles.top}>
@@ -11,6 +12,7 @@ export function PageTop({ children }: { children?: ReactNode }) {
           déjà <span>q</span>
         </span>
       </Link>
+      <TopLinks className={styles.places} />
       {children}
     </header>
   );

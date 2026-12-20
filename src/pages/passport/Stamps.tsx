@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { STAMPS, stampName, tierOf, type StampId } from "@shared/aura";
 import type { MeResponse } from "@shared/types";
+import { TopLinks } from "../../components/nav/Nav";
 import { ChevronLeft } from "../../components/Icons";
 import { CardFrame } from "../../components/share/CardFrame";
 import { ShareSheet } from "../../components/share/ShareSheet";
@@ -24,6 +25,7 @@ export default function Stamps() {
 
   return (
     <main className={cx(you.page, styles.page)}>
+      <TopLinks className={styles.places} />
       <header className={styles.top}>
         <Link to="/passport" aria-label="Back to passport" className={styles.back}>
           <ChevronLeft />

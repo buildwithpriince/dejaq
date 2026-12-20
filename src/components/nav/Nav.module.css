@@ -1,0 +1,89 @@
+/* ---------- phones and tablets: right of the Embarko badge, inside the strip that
+   --badge-clear already keeps free at the end of every page */
+.dock {
+  position: fixed;
+  left: 118px; /* the badge ends at 110px, at 114px from 768px up */
+  right: 10px;
+  bottom: max(6px, calc(env(safe-area-inset-bottom) - 14px));
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: 48px;
+  max-width: 440px;
+  padding: 2px;
+  border-radius: 16px;
+  background: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.dock a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 14px;
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dock a[aria-current] {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.dock a:focus-visible {
+  outline-color: var(--sky);
+  outline-offset: -3px;
+}
+
+/* A running mock, a break game: the page is one task until it is over. */
+:global(body):has([data-one-task]) .dock {
+  display: none;
+}
+
+/* Jumping to something on the page stops short of the dock. */
+:global(html):has(.dock) {
+  scroll-padding-bottom: 64px;
+}
+
+/* ---------- PC: plain links in the page's own colour */
+.links {
+  display: flex;
+  gap: 4px;
+}
+
+.links a,
+:global(header) > .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 16px 2px;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+
+.links a:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.links a[aria-current] {
+  text-decoration: underline 3px;
+  text-underline-offset: 7px;
+}
+
+@media print {
+  .dock,
+  .links {
+    display: none;
+  }
+}

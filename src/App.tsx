@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Aura } from "./components/aura/Aura";
+import { Shell } from "./components/nav/Nav";
 import { InkFilter } from "./components/stamp";
 import Break from "./pages/break/Break";
 import Focus from "./pages/focus/Focus";
@@ -25,33 +26,38 @@ import Start from "./pages/you/Start";
 import Unlock from "./pages/you/Unlock";
 
 const router = createBrowserRouter([
-  { path: "/", element: <Home /> },
   {
-    path: "/s/:code",
-    element: <SubjectLayout />,
+    element: <Shell />,
     children: [
-      { index: true, element: <RadarTab /> },
-      { path: "repeats", element: <RepeatsTab /> },
-      { path: "mock", element: <MockTab /> },
-      { path: "practice", element: <PracticeTab /> },
+      { path: "/", element: <Home /> },
+      {
+        path: "/s/:code",
+        element: <SubjectLayout />,
+        children: [
+          { index: true, element: <RadarTab /> },
+          { path: "repeats", element: <RepeatsTab /> },
+          { path: "mock", element: <MockTab /> },
+          { path: "practice", element: <PracticeTab /> },
+        ],
+      },
+      { path: "/s/:code/wrapped", element: <Wrapped /> },
+      { path: "/s/:code/receipt", element: <Receipt /> },
+      { path: "/focus", element: <Focus /> },
+      { path: "/break", element: <Break /> },
+      { path: "/squad", element: <Squad /> },
+      { path: "/squad/join/:code", element: <Join /> },
+      { path: "/passport", element: <Passport /> },
+      { path: "/passport/stamps", element: <Stamps /> },
+      { path: "/start", element: <Start /> },
+      { path: "/i/:code", element: <Invited /> },
+      { path: "/unlock", element: <Unlock /> },
+      { path: "/upload", element: <Upload /> },
+      { path: "/upload/:id", element: <UploadResult /> },
+      { path: "/admin", element: <Admin /> },
+      { path: "/privacy", element: <Privacy /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
-  { path: "/s/:code/wrapped", element: <Wrapped /> },
-  { path: "/s/:code/receipt", element: <Receipt /> },
-  { path: "/focus", element: <Focus /> },
-  { path: "/break", element: <Break /> },
-  { path: "/squad", element: <Squad /> },
-  { path: "/squad/join/:code", element: <Join /> },
-  { path: "/passport", element: <Passport /> },
-  { path: "/passport/stamps", element: <Stamps /> },
-  { path: "/start", element: <Start /> },
-  { path: "/i/:code", element: <Invited /> },
-  { path: "/unlock", element: <Unlock /> },
-  { path: "/upload", element: <Upload /> },
-  { path: "/upload/:id", element: <UploadResult /> },
-  { path: "/admin", element: <Admin /> },
-  { path: "/privacy", element: <Privacy /> },
-  { path: "*", element: <NotFound /> },
 ]);
 
 export default function App() {

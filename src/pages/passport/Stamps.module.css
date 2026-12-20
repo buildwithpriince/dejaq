@@ -298,6 +298,10 @@
     color: var(--white);
   }
 
+  .places {
+    margin-left: -16px;
+  }
+
   .top {
     gap: 12px;
     margin-bottom: clamp(8px, 1.6vh, 20px);

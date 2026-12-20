@@ -13,13 +13,14 @@
 //
 // The copy never names a university: the subjects come from the data.
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
-import { Link } from "react-router";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { Link, useLocation } from "react-router";
 import { APP_NAME } from "@shared/brand";
 import type { Question } from "@shared/subject";
 import type { SubjectSummary } from "@shared/types";
 import { Disclaimer } from "../../components/Disclaimer";
 import { ArrowRight } from "../../components/Icons";
+import { TopLinks } from "../../components/nav/Nav";
 import { Sticker } from "../../components/stamp";
 import { cx, vars } from "../../components/stamp/style";
 import { marks, plural, yy } from "../../lib/format";
@@ -59,7 +60,13 @@ export default function DesktopHome({ subjects, alias, aura }: Props) {
     const el = track.current;
     if (el) window.scrollTo({ top: storyLength(el) / SCENES, behavior });
   };
-  const toSubjects = () => document.getElementById("subjects")?.scrollIntoView({ behavior });
+
+  // The "subjects" link. Once the story is in, the list sits much lower, so this goes there again.
+  const { hash, key } = useLocation();
+  const told = story !== null;
+  useLayoutEffect(() => {
+    if (hash === "#subjects") document.getElementById("subjects")?.scrollIntoView({ behavior: "instant" });
+  }, [hash, key, told]);
 
   return (
     <main className={styles.page}>
@@ -80,23 +87,15 @@ export default function DesktopHome({ subjects, alias, aura }: Props) {
               déjà<span> q</span>
             </span>
           </h1>
-          <nav className={styles.corner} aria-label="Shortcuts">
+          <div className={styles.corner}>
+            <TopLinks className={styles.places} />
             {alias !== undefined && (
               <Link to={alias ? "/passport" : "/start"} className={styles.jump} viewTransition>
                 {alias ? `${alias} · ${aura.toLocaleString("en-IN")}` : "pick your alias"}
                 {alias && <span className="dq-sr"> aura, open your passport</span>}
               </Link>
             )}
-            <Link to="/squad" className={styles.jump} viewTransition>
-              squad
-            </Link>
-            <Link to="/focus" className={styles.jump} viewTransition>
-              focus
-            </Link>
-            <button type="button" className={styles.jump} onClick={toSubjects}>
-              pick a subject
-            </button>
-          </nav>
+          </div>
         </div>
       </section>
 
@@ -478,7 +477,6 @@ function Subjects({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
       )}
       <div className={styles.foot}>
         <Disclaimer className={styles.disclaimer} />
-        <Link to="/passport">passport</Link>
         <Link to="/upload">add a paper</Link>
         <Link to="/privacy">privacy</Link>
       </div>
