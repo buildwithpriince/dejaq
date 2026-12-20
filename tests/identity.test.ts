@@ -57,6 +57,7 @@ describe("GET /api/me", () => {
     const res = await call("get", "/me", { cookie: await newDevice() });
     expect(res.headers["cache-control"]).toBe("no-store");
     expect(res.body).toEqual({
+      signedIn: false,
       alias: null,
       usesRealName: false,
       inviteCode: expect.stringMatching(/^[A-Z2-7]{10}$/),

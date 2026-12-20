@@ -16,6 +16,8 @@ import { newDeviceLimiter, sessionMiddleware } from "./lib/session.js";
 import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
 import { uploadReader } from "./lib/uploadReader.js";
+import { makeSupabase } from "./lib/db/supabase.js";
+import { accountRouter, supabaseDown } from "./routes/account.js";
 import { adminRouter } from "./routes/admin.js";
 import { focusRouter } from "./routes/focus.js";
 import { healthRouter } from "./routes/health.js";
@@ -107,6 +109,7 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
 
   const networkHash = networkHasher(loadNetworkSalt(env.DATA_DIR));
   purgeNetworkCounts(db, Date.now());
+  const supabase = makeSupabase(env);
   const newDeviceLimit = newDeviceLimiter();
   const files = uploadFiles(env.DATA_DIR);
   const reader = uploadReader({ db, env, files, subjects, ai });
@@ -119,18 +122,20 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   api.use(sessionMiddleware(db, env));
   api.use(healthRouter(db));
   api.use(sessionRouter(db, env, newDeviceLimit));
-  api.use(meRouter(db, env, networkHash, files, subjects));
+  api.use(meRouter(db, env, networkHash, files, subjects, supabase));
+  api.use(accountRouter(db, env, supabase));
   api.use(invitesRouter(db, env, subjects, newDeviceLimit));
-  api.use(subjectsRouter(db, subjects, networkHash));
+  api.use(subjectsRouter(db, subjects, networkHash, supabase !== null));
   api.use(practiceRouter(db, subjects, networkHash));
   api.use(focusRouter(db, subjects));
   api.use(squadsRouter(db));
   api.use(reportsRouter(db, subjects));
   api.use(uploadsRouter({ db, files, subjects, reader }));
-  api.use(adminRouter({ db, env, files, reader, subjects }));
+  api.use(adminRouter({ db, env, files, reader, subjects, supabase }));
   api.use((_req, res) => {
     res.status(404).json({ error: "not found" });
   });
+  api.use(supabaseDown);
   app.use("/api", api);
 
   // Built SPA: hashed assets are immutable; index.html must always revalidate.

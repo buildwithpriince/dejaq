@@ -9,10 +9,13 @@ import { Router, type RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { istDay } from "../../shared/time.js";
+import { COLLEGE_ID, type AdminCollegesResponse } from "../../shared/account.js";
 import type { AdminQueueResponse } from "../../shared/types.js";
 import { UPLOAD_ID } from "../../shared/upload.js";
 import { backupDb, type DB } from "../lib/db/index.js";
+import { collegeQueue, decideCollege } from "../lib/db/profiles.js";
 import { closeReport, openReports } from "../lib/db/reports.js";
+import type { Supabase } from "../lib/db/supabase.js";
 import { decideUpload, getUpload, markFileGone, reviewQueue } from "../lib/db/uploads.js";
 import type { Env } from "../lib/env.js";
 import type { UploadFiles } from "../lib/uploadFiles.js";
@@ -25,13 +28,16 @@ export const ADMIN_TRIES = 10;
 const Params = z.strictObject({ id: z.string().regex(UPLOAD_ID) });
 const DecisionBody = z.strictObject({ decision: z.enum(["approve", "reject"]) });
 const ReportBody = z.strictObject({ decision: z.enum(["dismiss", "reset-alias"]) });
+const CollegeParams = z.strictObject({ id: z.string().regex(COLLEGE_ID) });
+/** null = put it on the list, an id = it is the same college as that one. */
+const CollegeBody = z.strictObject({ sameAs: z.string().regex(COLLEGE_ID).nullable() });
 const EXTENSION: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
-type Deps = { db: DB; env: Env; files: UploadFiles; reader: UploadReader; subjects: SubjectStore };
+type Deps = { db: DB; env: Env; files: UploadFiles; reader: UploadReader; subjects: SubjectStore; supabase: Supabase | null };
 
-export function adminRouter({ db, env, files, reader, subjects }: Deps): Router {
+export function adminRouter({ db, env, files, reader, subjects, supabase }: Deps): Router {
   const router = Router();
 
   // A crash in the middle of a download would leave a full copy of the database behind.
@@ -125,6 +131,26 @@ export function adminRouter({ db, env, files, reader, subjects }: Deps): Router 
       return;
     }
     if (!closeReport(db, params.data.id, body.data.decision === "reset-alias")) {
+      res.status(404).json({ error: "not found" });
+      return;
+    }
+    res.status(204).end();
+  });
+
+  // Apart from the queue above, so that one still opens when Supabase is down.
+  router.get("/admin/colleges", async (_req, res) => {
+    const body: AdminCollegesResponse = { on: supabase !== null, colleges: supabase ? await collegeQueue(supabase) : [] };
+    res.json(body);
+  });
+
+  router.post("/admin/colleges/:id", async (req, res) => {
+    const params = CollegeParams.safeParse(req.params);
+    const body = CollegeBody.safeParse(req.body);
+    if (!params.success || !body.success) {
+      res.status(400).json({ error: "bad request" });
+      return;
+    }
+    if (!supabase || !(await decideCollege(supabase, params.data.id, body.data.sameAs))) {
       res.status(404).json({ error: "not found" });
       return;
     }

@@ -17,7 +17,9 @@ import { countInviteIfEarned, inviteeProgress, inviteTotals } from "../lib/db/in
 import { mySquad, settleWeeks } from "../lib/db/squads.js";
 import { listUnlocks, unlocksAvailable } from "../lib/db/unlocks.js";
 import type { Env } from "../lib/env.js";
+import { SupabaseError, type Supabase } from "../lib/db/supabase.js";
 import { contributionTotals } from "../lib/db/uploads.js";
+import { deleteLogin } from "../lib/login.js";
 import type { NetworkHash } from "../lib/network.js";
 import { requireSession, sessionCookieName, sessionCookieOptions } from "../lib/session.js";
 import type { SubjectStore } from "../lib/subjects.js";
@@ -29,7 +31,7 @@ const NoBody = z.strictObject({}).optional();
 /** Alias tries per device per hour. Also slows down anyone checking which names exist. */
 export const ALIAS_TRIES_PER_HOUR = 30;
 
-export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: UploadFiles, store: SubjectStore): Router {
+export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: UploadFiles, store: SubjectStore, supabase: Supabase | null): Router {
   const router = Router();
 
   const aliasLimit = rateLimit({
@@ -50,6 +52,7 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: Uplo
     if (squad) settleWeeks(db, squad, now); // a finished week can have earned a stamp
     const { createdAt, ...profile } = getProfile(db, id);
     const body: MeResponse = {
+      signedIn: req.device!.accountId !== null,
       ...profile,
       invites: inviteTotals(db, id),
       contributions: contributionTotals(db, id),
@@ -87,10 +90,17 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: Uplo
     res.set("Cache-Control", "no-store").json(body);
   });
 
-  router.delete("/me", requireSession, (req, res) => {
+  router.delete("/me", requireSession, async (req, res) => {
     if (!NoBody.safeParse(req.body).success) {
       res.status(400).json({ error: "bad request" });
       return;
+    }
+    // The login and the profile first: if Supabase doesn't answer, nothing is deleted and the
+    // student can try again, instead of being left with half an account.
+    const { accountId } = req.device!;
+    if (accountId) {
+      if (!supabase) throw new SupabaseError("delete login: accounts are off");
+      await deleteLogin(supabase, accountId);
     }
     for (const file of deleteDevice(db, req.device!.id, Date.now())) files.remove(file);
     // clearCookie only works with the same flags the cookie was set with.

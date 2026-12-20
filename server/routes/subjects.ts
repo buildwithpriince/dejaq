@@ -15,7 +15,7 @@ import type { SubjectStore } from "../lib/subjects.js";
 
 const Params = z.strictObject({ code: z.string().regex(SUBJECT_CODE) });
 
-export function subjectsRouter(db: DB, store: SubjectStore, networkHash: NetworkHash): Router {
+export function subjectsRouter(db: DB, store: SubjectStore, networkHash: NetworkHash, accounts: boolean): Router {
   const router = Router();
 
   router.get("/subjects", (req, res) => {
@@ -23,6 +23,7 @@ export function subjectsRouter(db: DB, store: SubjectStore, networkHash: Network
       subjects: store.summaries(new Set(req.device ? listUnlocks(db, req.device.id) : [])),
       alias: req.device?.alias ?? null,
       aura: req.device ? auraTotal(db, req.device.id) : 0,
+      accounts,
     };
     res.set("Cache-Control", "private, no-cache").json(body);
   });

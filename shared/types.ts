@@ -29,8 +29,8 @@ export type SubjectSummary = {
   topRepeatCount?: number;
 };
 
-/** alias and aura = this device's: null when it has no alias (or no session yet). */
-export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null; aura: number };
+/** alias and aura = this device's: null when it has no alias (or no session yet). accounts = students can log in. */
+export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null; aura: number; accounts: boolean };
 
 /** Comes back with everything that can earn aura: what it brought and where that leaves you. */
 export type AuraGain = { gained: number; total: number; stamps: StampId[] };
@@ -44,6 +44,8 @@ export type PracticeRateResponse = { state: PracticeState; aura: AuraGain };
 
 /** GET /api/me: everything this device sees about itself. */
 export type MeResponse = {
+  /** Logged in with Google, so this opens on other devices too. */
+  signedIn: boolean;
   alias: string | null;
   usesRealName: boolean;
   /** Code for this device's own /i/<code> link. */
