@@ -46,6 +46,7 @@ test("alias: roll, steal, type, save, and see it on home", async ({ page }) => {
   await page.getByRole("button", { name: "that's me" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.getByRole("link", { name: alias }).click();
+  await page.getByRole("link", { name: "change alias" }).click();
   await expect(input).toHaveValue(alias); // changing it starts from the one you have
 });
 

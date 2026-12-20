@@ -1,7 +1,9 @@
 // Invites: who opened whose link, and when that starts to count (SPEC §5).
 
+import { AURA } from "../../../shared/aura.js";
 import { COUNTED_PER_NETWORK_PER_DAY, RATINGS_TO_COUNT } from "../../../shared/invites.js";
 import { DAY_MS, istDay } from "../../../shared/time.js";
+import { addEvent } from "./events.js";
 import type { DB } from "./index.js";
 
 export function findInviter(db: DB, inviteCode: string): string | undefined {
@@ -61,6 +63,8 @@ export function countInviteIfEarned(db: DB, deviceId: string, networkHash: strin
        ON CONFLICT (ip_prefix_hash, day) DO UPDATE SET count = invite_ip_limits.count + 1`,
     ).run(networkHash, day);
     db.prepare("UPDATE invite_credits SET counted_at = ? WHERE invitee_id = ?").run(now, deviceId);
+    const inviter = db.prepare("SELECT inviter_id FROM invite_credits WHERE invitee_id = ?").pluck().get(deviceId) as string;
+    addEvent(db, { deviceId: inviter, type: "invite", value: AURA.invite, at: now });
     return true;
   })();
 }

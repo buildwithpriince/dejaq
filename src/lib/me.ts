@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AliasRequest, AliasResponse, ClaimResponse, MeResponse, UnlockResponse } from "@shared/types";
+import { forgetAura, noteTotal } from "./aura";
+import { forgetFocus } from "./focus";
 import { forgetSession, getMine, postMine, putMine, send, startWith } from "./session";
 import { forgetLoaded, HttpError, type Loadable } from "./subjects";
 
@@ -12,7 +14,7 @@ export const RATED = "dq-rated";
 export function useMe(): [Loadable<MeResponse>, () => void] {
   const [me, setMe] = useState<Loadable<MeResponse>>({ state: "loading" });
   const load = useCallback(() => {
-    getMine<MeResponse>("/api/me").then(
+    getMe().then(
       (data) => setMe({ state: "ready", data }),
       (err: unknown) => setMe({ state: "error", status: err instanceof HttpError ? err.status : 0 }),
     );
@@ -21,7 +23,11 @@ export function useMe(): [Loadable<MeResponse>, () => void] {
   return [me, load];
 }
 
-export const getMe = () => getMine<MeResponse>("/api/me");
+export async function getMe(): Promise<MeResponse> {
+  const me = await getMine<MeResponse>("/api/me");
+  noteTotal(me.aura.total, true);
+  return me;
+}
 
 export async function saveAlias(body: AliasRequest): Promise<AliasResponse> {
   const saved = await putMine<AliasResponse>("/api/me/alias", body);
@@ -87,6 +93,8 @@ export async function deleteMyData(): Promise<boolean> {
   }
   forgetSession();
   forgetLoaded();
+  forgetFocus();
+  forgetAura();
   claims.clear();
   try {
     for (const key of Object.keys(localStorage)) if (key.startsWith("dq-")) localStorage.removeItem(key);

@@ -148,6 +148,31 @@
   justify-content: center;
 }
 
+/* ---- focus, squad, passport */
+.doors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px var(--gutter) 0;
+}
+
+.doors a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.doors a:hover {
+  background: var(--white);
+  color: var(--ink);
+}
+
 /* ---- subject slips */
 .subjects {
   padding: 0 var(--gutter);

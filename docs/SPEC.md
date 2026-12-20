@@ -222,7 +222,8 @@ The share card always shows the big wordmark and the app URL.
   "your upload · '22", "side quest · never asked".
 - Header disclaimer: "Built from past patterns for practice. Not a prediction."
 - "lock in" starts the timer (counts as focus time). Self-mark at the end:
-  enter marks per question → score → aura.
+  enter marks per question → score → aura. The server notes the start, and a paper
+  finished in under 10 minutes brings no aura and no stamp. The first score counts.
 - Shuffle button. Print/PDF via a print stylesheet.
 - Built by `shared/mock.ts` from a seed, so the same seed always gives the same
   paper. The real paper is 70 marks: slots are dropped or repeated to reach
@@ -267,9 +268,10 @@ in the submission. Personal uploads stay private to that device.
 ### Review desk (`/admin`)
 Not linked anywhere. The admin token is typed in and lives only in that page's memory.
 Shows waiting papers with what the AI read from the heading (flagged when it doesn't
-match), download, approve, reject, AI calls used today, and the database backup.
+match), download, approve, reject, AI calls used today, and the database backup. Also
+the open reports: close one, or take a reported alias away (its owner picks a new one).
 
-### Focus timer
+### Focus timer (`/focus`)
 Start from any subject screen or the squad. Counts only while the tab is visible
 (`visibilitychange`).
 
@@ -281,9 +283,14 @@ digit flip. Tap twice to exit. If the wake lock is refused (low battery, iOS
 version), show: "keep this screen open: locking your phone pauses the timer".
 Squad board shows these members as "in flight · phone down". The client sends a heartbeat every 30 s; the server credits
 at most 1 focus minute per 60 s window per device, capped at 300 min per day.
+The heartbeat carries the time the timer was on screen (`activeMs`); the server takes the
+least of that, the real time since the last beat, and 90 s. A started mock paper runs the
+timer too. A break needs 45 focus minutes since the last one and lasts 15 minutes; it counts
+for TOUCH GRASS when the student ends it themselves in time (60 s of slack).
 
 ### Squad (`/squad`)
 - Create a squad (name 3–24 chars) or join via `/squad/join/<code>`. Max 12 members.
+  One squad per student, and both need an alias first.
 - Live board: poll `GET /api/squads/:id/live` every 15 s (no WebSockets on Embarko).
   Status from the last heartbeat:
   - in flight: focusing, heartbeat < 90 s old
@@ -295,9 +302,11 @@ at most 1 focus minute per 60 s window per device, capped at 300 min per day.
   by aura gained since Monday 00:00 IST, so someone who joins late can still win.
   Both views are computed from the events table; nothing is ever deleted or reset.
   Also titles: most solved, most improved, longest streak.
-- Leave squad any time. Squad data is never public.
-- The squad creator can remove a member and rotate the join code. Any member can
-  report an alias.
+- Leave squad any time. Squad data is never public. When the creator leaves, the member
+  who has been there longest runs it; an empty squad is deleted.
+- The squad creator can remove a member (which also changes the join code) and rotate the
+  join code. Any member can report an alias. Members are told apart by a `ref` made for that
+  squad, so device ids never leave the server.
 
 ### Time and dates
 All times are stored as UTC epoch milliseconds. Every "day" and "week" (streaks,
@@ -314,7 +323,7 @@ the more you practise, the more you earn.
 | Action | Aura |
 |---|---|
 | focus minute (normal or phone-down) | 1 (max 300/day, against bots and forgotten timers) |
-| practice question rated | 5 |
+| practice question rated (new, or due again) | 5 |
 | practice question rated "nailed it" on its second try | +5 bonus |
 | mock paper finished | 40 + score % / 2 |
 | stamp earned | 100 |
@@ -323,6 +332,7 @@ the more you practise, the more you earn.
 
 Caps exist only against cheating, never against honest farming: practice,
 mocks and stamps are uncapped (practice is limited only by the questions available).
+Practice rated and invites counted before Phase 6 were credited by migration 005.
 
 **Tiers** (lifetime aura), shown on the passport and next to the alias:
 
@@ -387,7 +397,8 @@ CREATE TABLE invite_credits (
 );
 CREATE TABLE squads (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, join_code TEXT NOT NULL UNIQUE,
-  created_by TEXT REFERENCES devices(id) ON DELETE SET NULL, created_at INTEGER NOT NULL
+  created_by TEXT REFERENCES devices(id) ON DELETE SET NULL, created_at INTEGER NOT NULL,
+  settled_week INTEGER NOT NULL DEFAULT 0  -- weeks before it have their MAIN CHARACTER (005)
 );
 CREATE TABLE squad_members (
   squad_id TEXT NOT NULL REFERENCES squads(id) ON DELETE CASCADE,
@@ -397,7 +408,14 @@ CREATE TABLE squad_members (
 CREATE TABLE sessions_focus (
   id TEXT PRIMARY KEY, device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
   subject TEXT, kind TEXT NOT NULL CHECK (kind IN ('focus','break')),
-  started_at INTEGER NOT NULL, last_beat_at INTEGER NOT NULL, ended_at INTEGER
+  started_at INTEGER NOT NULL, last_beat_at INTEGER NOT NULL, ended_at INTEGER,
+  phone_down INTEGER NOT NULL DEFAULT 0,   -- added by 005_focus_squads, like the next two
+  counted_ms INTEGER NOT NULL DEFAULT 0,   -- time with the timer on screen
+  minutes INTEGER NOT NULL DEFAULT 0       -- whole minutes of it already handled
+);
+CREATE TABLE mock_runs (                   -- 005_focus_squads
+  id TEXT PRIMARY KEY, device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+  subject TEXT NOT NULL, started_at INTEGER NOT NULL, finished_at INTEGER, percent INTEGER
 );
 CREATE TABLE events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -447,19 +465,21 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | Method | Path | Notes |
 |---|---|---|
 | POST | /session | create or refresh the device session |
-| GET | /me | alias, invites, unlocks, invite code (Phase 6: stamps, lifetime aura, tier, aura this week) |
+| GET | /me | alias, invites, unlocks, invite code, aura (lifetime and this week), focus today, streak, stamps and progress, passport number |
 | PUT | /me/alias | { alias, usesRealName } |
 | DELETE | /me | delete everything for this device |
-| GET | /subjects | list + locked state and alias for this device |
+| GET | /subjects | list + locked state, alias and lifetime aura for this device |
 | GET | /subjects/:code | subject JSON (403 if locked) |
 | POST | /invites/claim | { code }, called when `/i/:code` opens; creates the session of a new device |
 | POST | /unlocks | { subject }: spend an earned unlock on a locked subject that has papers |
 | POST | /focus/start | { subject?, kind, phoneDown? } |
-| POST | /focus/beat | { sessionId }, max once per 25 s |
+| POST | /focus/beat | { sessionId, activeMs }, max once per 25 s |
 | POST | /focus/end | { sessionId } |
 | GET | /practice/:code | this device's ratings and due times for a subject |
 | POST | /practice/rate | { questionId, rating: cooked / kinda / nailed } |
-| POST | /mock/finish | { subject, marksObtained, marksTotal, questionIds } |
+| POST | /mock/start | { subject } → id |
+| POST | /mock/finish | { mockId, marksObtained, marksTotal } |
+| GET | /squad | the squad this device is in, if any |
 | POST | /upload | multipart: file, subject, year, purpose |
 | GET | /uploads | this device's papers, and whether the AI reader is on |
 | GET | /uploads/:id | status + personal radar data (owner only) |
@@ -469,20 +489,21 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | POST | /squads/join | { code } |
 | GET | /squads/:id/live | members' status, today's total, week board (members only) |
 | DELETE | /squads/:id/members/me | leave |
-| DELETE | /squads/:id/members/:deviceId | creator only: remove a member |
+| DELETE | /squads/:id/members/:ref | creator only: remove a member |
 | POST | /squads/:id/rotate-code | creator only |
 | POST | /reports | { targetType, targetId, reason, note? } |
 | GET | /admin/backup | download a consistent copy of the database (admin token) |
 | GET | /admin/queue | header `x-admin-token` |
 | GET | /admin/uploads/:id/file | download a contributed paper |
 | POST | /admin/uploads/:id | { decision: approve or reject } |
+| POST | /admin/reports/:id | { decision: dismiss or reset-alias } |
 
 ## 9. Routes (client)
 
 `/` home · `/start` alias onboarding · `/s/:code` radar ·
 `/s/:code/wrapped` · `/s/:code/receipt` · `/s/:code/mock` · `/s/:code/practice` ·
 `/upload` · `/upload/:id` · `/admin` · `/unlock` · `/i/:code` invite landing · `/squad` ·
-`/squad/join/:code` · `/passport` · `/break` · `/privacy`
+`/squad/join/:code` · `/focus` · `/passport` · `/passport/stamps` · `/break` · `/privacy`
 
 ## 10. Demo-readiness (judges open the link on a phone)
 - No login wall. First screen is Home with the big wordmark and a "try DS" path.

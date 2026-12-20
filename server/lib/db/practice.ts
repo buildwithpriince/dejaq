@@ -1,4 +1,6 @@
+import { AURA } from "../../../shared/aura.js";
 import { schedule, type PracticeState, type Rating } from "../../../shared/practice.js";
+import { addEvent } from "./events.js";
 import type { DB } from "./index.js";
 
 const COLUMNS = "question_id AS questionId, rating, due_at AS dueAt, tries, streak";
@@ -10,12 +12,15 @@ export function listPracticeStates(db: DB, deviceId: string): PracticeState[] {
     .all(deviceId) as PracticeState[];
 }
 
-/** Saves a rating and schedules when the card comes back. */
+/**
+ * Saves a rating and schedules when the card comes back. It earns aura when the card was
+ * new or due. Rating one early is fine, but the same card can't be farmed in a loop.
+ */
 export function ratePracticeQuestion(
   db: DB,
-  input: { deviceId: string; questionId: string; rating: Rating; now: number },
+  input: { deviceId: string; questionId: string; subject: string; rating: Rating; now: number },
 ): PracticeState {
-  const { deviceId, questionId, rating, now } = input;
+  const { deviceId, questionId, subject, rating, now } = input;
   return db.transaction((): PracticeState => {
     const prev = db
       .prepare(`SELECT ${COLUMNS} FROM practice_state WHERE device_id = ? AND question_id = ?`)
@@ -28,6 +33,10 @@ export function ratePracticeQuestion(
        ON CONFLICT (device_id, question_id) DO UPDATE SET
          rating = excluded.rating, due_at = excluded.due_at, tries = excluded.tries, streak = excluded.streak`,
     ).run(deviceId, questionId, rating, dueAt, tries, streak);
+    if (!prev || prev.dueAt <= now) {
+      const bonus = tries === 2 && rating === "nailed" ? AURA.secondTry : 0;
+      addEvent(db, { deviceId, type: "practice", subject, value: AURA.practice + bonus, at: now });
+    }
     return { questionId, rating, dueAt, tries, streak };
   })();
 }

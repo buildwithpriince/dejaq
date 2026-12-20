@@ -48,7 +48,14 @@
   background: var(--white);
 }
 
-.queue h2 {
+.part {
+  margin: 28px 0 0;
+  font-size: 26px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.04em;
+}
+
+.queue :is(h2, h3) {
   margin: 0;
   font-size: 22px;
   font-weight: var(--weight-black);
@@ -60,6 +67,11 @@
   margin: 8px 0 14px;
   font-size: 16px;
   line-height: 1.4;
+}
+
+.queue .target {
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .queue b {

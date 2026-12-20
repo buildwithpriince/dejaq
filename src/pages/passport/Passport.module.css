@@ -1,0 +1,502 @@
+/* docs/design/B2-Passport. Phones: the cover flips open. PC: the book lies open, flat. */
+.page {
+  position: relative;
+  isolation: isolate;
+  color: var(--paper);
+}
+
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 80% at 50% 30%, #2a2a2e 0%, #111113 70%);
+}
+
+.page > header a {
+  color: var(--paper);
+}
+
+.gate {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--on-night-muted);
+}
+
+.book {
+  position: relative;
+  width: min(100%, 320px);
+  height: 452px;
+  margin: 22px auto 0;
+  perspective: 1600px;
+}
+
+.data,
+.cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 12px 4px;
+}
+
+.data {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 14px;
+  background-color: #f4efdf;
+  background-image:
+    repeating-radial-gradient(circle at 85% 15%, transparent 0 7px, rgba(29, 43, 79, 0.07) 7px 8px),
+    repeating-linear-gradient(120deg, transparent 0 11px, rgba(216, 184, 106, 0.12) 11px 12px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  color: var(--passport-navy);
+}
+
+.data > p {
+  margin: 0;
+}
+
+.dataTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.dataTop span:first-child {
+  font-family: var(--font-passport);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dataTop span + span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.photo {
+  position: absolute;
+  top: 54px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 116px;
+  border-radius: 3px;
+  background: var(--passport-navy);
+  color: var(--passport-gold);
+  font-size: 32px;
+  font-weight: var(--weight-black);
+  text-transform: uppercase;
+}
+
+/* the first four fields sit beside the photo, the rest under it in pairs */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 14px 0 0;
+}
+
+.fields div:nth-child(-n + 4) {
+  grid-column: 1 / -1;
+  margin-left: 106px;
+}
+
+.fields dt {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 12px;
+  color: #514c3f;
+  text-transform: uppercase;
+}
+
+.fields dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.data .mrz {
+  margin-top: auto;
+  padding: 6px 4px;
+  background: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 3.5vw, 14px);
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+}
+
+.mrz span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* ---- the cover */
+.cover {
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background-color: var(--passport-navy);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.05) 0.7px, transparent 0.8px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0) 22px);
+  background-size:
+    3px 3px,
+    100% 100%;
+  box-shadow:
+    0 30px 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(216, 184, 106, 0.15);
+  color: var(--passport-gold);
+  font: inherit;
+  transform-origin: left center;
+  cursor: pointer;
+}
+
+.coverIn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 32px 20px 24px;
+  text-align: center;
+}
+
+.republic {
+  font-family: var(--font-passport);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.hindi {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.crest {
+  width: 138px;
+  margin-top: 30px;
+}
+
+.crest text {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  letter-spacing: -1px;
+}
+
+.word {
+  margin-top: auto;
+  font-family: var(--font-passport);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+}
+
+.chip {
+  width: 34px;
+  margin-top: 12px;
+}
+
+@media screen and (max-width: 1023px) {
+  .cover {
+    backface-visibility: hidden;
+    transition: transform 1100ms cubic-bezier(0.2, 0.75, 0.15, 1);
+  }
+
+  .book[data-open="true"] .cover {
+    transform: rotateY(-168deg);
+  }
+}
+
+/* ---- under the book */
+.say {
+  position: relative; /* above the shadow of the book */
+  min-height: 70px;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.say p {
+  margin: 5px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--on-night-muted);
+}
+
+.say p:first-child {
+  margin: 0;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: var(--weight-black);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.gold,
+.line {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 2px solid var(--passport-gold);
+  border-radius: 999px;
+  background: var(--passport-gold);
+  color: var(--passport-navy);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.line {
+  background: none;
+  color: var(--passport-gold);
+}
+
+.gold:hover {
+  color: var(--passport-navy);
+}
+
+.line:hover {
+  color: var(--white);
+}
+
+:is(.gold, .line, .cover):focus-visible {
+  outline-color: var(--white);
+}
+
+/* ---------- PC: cover on the left, data page on the right, as big as the window */
+@media screen and (min-width: 1024px) {
+  .page {
+    color: var(--ink);
+  }
+
+  .page::before {
+    background: var(--passport-gold);
+  }
+
+  .page > header a,
+  .gate {
+    color: var(--ink);
+  }
+
+  .gate {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+
+  .book {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    width: 100%;
+    height: auto;
+    min-height: 400px;
+    margin: clamp(6px, 1.4vh, 20px) 0 0;
+    perspective: none;
+  }
+
+  .data,
+  .cover {
+    position: relative;
+    border-radius: 0 var(--panel) var(--panel) 0;
+    background-image: none;
+    box-shadow: none;
+  }
+
+  .cover {
+    border-radius: var(--panel) 0 0 var(--panel);
+    cursor: default;
+  }
+
+  .coverIn {
+    justify-content: space-between;
+    padding: clamp(24px, 4vh, 48px);
+  }
+
+  .republic {
+    font-size: clamp(28px, 2.6vw, 50px);
+  }
+
+  .hindi,
+  .chip {
+    display: none;
+  }
+
+  .crest {
+    width: min(56%, 30vh);
+    margin: 0;
+  }
+
+  .word {
+    margin: 0;
+    font-size: clamp(38px, 3.6vw, 70px);
+  }
+
+  .data {
+    display: grid;
+    grid-template: auto 1fr auto / clamp(130px, 14vw, 270px) minmax(0, 1fr);
+    gap: clamp(12px, 2.2vh, 28px) clamp(22px, 2.6vw, 52px);
+    padding: clamp(20px, 2.2vw, 44px);
+  }
+
+  .data > p {
+    grid-column: 1 / -1;
+  }
+
+  .dataTop span:first-child {
+    font-size: clamp(24px, 2vw, 38px);
+  }
+
+  .dataTop span + span {
+    font-size: 16px;
+  }
+
+  .photo {
+    position: static;
+    width: auto;
+    height: 100%;
+    max-height: 36vh;
+    border-radius: 18px;
+    font-size: clamp(60px, 6.4vw, 124px);
+    letter-spacing: -0.06em;
+  }
+
+  .fields {
+    gap: clamp(8px, 1.5vh, 22px) 24px;
+    align-content: space-between;
+    margin: 0;
+  }
+
+  .fields div:nth-child(n) {
+    grid-column: auto;
+    margin: 0;
+  }
+
+  .fields div[data-field="alias"] {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .fields dt {
+    font-family: var(--font-display);
+    font-size: clamp(15px, 1vw, 18px);
+    font-weight: 600;
+    line-height: 1.3;
+    text-transform: lowercase;
+  }
+
+  .fields dd {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 1.75vw, 34px);
+    font-weight: var(--weight-black);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    text-transform: lowercase;
+  }
+
+  .fields div[data-field="passport no."] dd {
+    text-transform: uppercase;
+  }
+
+  .fields div[data-field="alias"] dd {
+    font-size: clamp(32px, 3.2vw, 62px);
+  }
+
+  .fields div[data-field="date of issue"] {
+    order: 1;
+  }
+
+  .data .mrz {
+    margin: 0;
+    padding: 0;
+    background: none;
+    font-size: clamp(16px, 1.7vw, 33px);
+    letter-spacing: 0;
+  }
+
+  /* what it says and what you can do, in one row */
+  .say {
+    min-height: 0;
+    margin: clamp(12px, 2.2vh, 24px) 520px 0 0;
+    text-align: left;
+  }
+
+  .say p {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(17px, 1.2vw, 22px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .say p:first-child {
+    color: var(--ink);
+    font-size: clamp(26px, 2.3vw, 44px);
+    letter-spacing: -0.05em;
+  }
+
+  .buttons {
+    position: absolute;
+    right: var(--gutter-wide);
+    bottom: calc(20px + var(--badge-clear));
+  }
+
+  .gold,
+  .line {
+    flex: none;
+    min-height: clamp(58px, 7.6vh, 74px);
+    padding: 0 32px 2px;
+    border: 0;
+    background: var(--passport-navy);
+    color: var(--white);
+    font-size: clamp(19px, 1.4vw, 25px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+    transition: scale 300ms var(--spring);
+  }
+
+  .line {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .gold:hover {
+    color: var(--white);
+    scale: 1.05;
+  }
+
+  .line:hover {
+    color: var(--ink);
+    scale: 1.05;
+  }
+
+  :is(.gold, .line):focus-visible {
+    outline-color: var(--violet);
+  }
+}

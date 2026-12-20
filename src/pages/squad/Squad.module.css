@@ -1,0 +1,833 @@
+.title {
+  margin-top: 18px;
+}
+
+.title span,
+.name span {
+  color: var(--stamp-red);
+}
+
+.alone {
+  margin-top: 26px;
+}
+
+.problem {
+  margin-top: 14px;
+}
+
+/* ---- no squad yet: two doors */
+.needs {
+  display: grid;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.needs p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.doors {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.doors form {
+  display: grid;
+  gap: 10px;
+  padding: 18px 16px;
+  background: var(--white);
+}
+
+.doors label {
+  font-size: 22px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.04em;
+}
+
+.doors input {
+  width: 100%;
+  height: 54px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.doors input::placeholder {
+  color: var(--ink-faded);
+  font-weight: 400;
+  opacity: 1;
+}
+
+/* ---- the terminal */
+.invite {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.head {
+  margin-top: 8px;
+}
+
+.gate {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.page .name {
+  margin-top: 2px;
+  font-size: clamp(32px, 9.2vw, 44px);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.board {
+  margin-top: 16px;
+  padding: 16px 16px 8px;
+  border-radius: 18px;
+  background: #111;
+  box-shadow: 0 18px 30px rgba(18, 18, 18, 0.22);
+  color: #f5f2e8;
+  text-align: center;
+}
+
+.boardTop {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lime);
+}
+
+.boardTop span + span {
+  color: var(--on-night-muted);
+}
+
+.clock {
+  margin: 14px 0 6px;
+  font-size: min(10.2vw, 54px);
+}
+
+.clock > span {
+  background: linear-gradient(#262626 50%, #1a1a1a 50%);
+}
+
+.clock > span:nth-child(n + 7) {
+  color: var(--lime);
+}
+
+.rows {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: left;
+}
+
+.rows thead th {
+  padding: 0 0 6px;
+  font-size: 10px;
+  font-weight: 400;
+  color: #9a9a9a;
+}
+
+.rows thead th:nth-child(2) {
+  width: 36px;
+}
+
+.rows thead th:nth-child(3) {
+  width: 112px;
+}
+
+.rows tr > :last-child {
+  text-align: right;
+}
+
+.rows tbody tr > * {
+  height: 34px;
+  padding: 0;
+  border-top: 1px solid #2a2a2a;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.rows tbody th {
+  overflow: hidden;
+  padding-right: 8px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+.rows i,
+.flyer i {
+  font-style: normal;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.rows tr:is([data-status="in flight"], [data-status="phone down"]) td:last-child {
+  color: var(--lime);
+}
+
+.rows tr[data-status="boarding"] td:last-child {
+  color: #ffc94d;
+}
+
+.rows tr[data-status="break"] td:last-child {
+  color: #ff8a78;
+}
+
+.rows tr[data-status="landed"] {
+  color: #9a9a9a;
+}
+
+/* ---- top flyers: boarding passes */
+.flyers {
+  margin-top: 22px;
+}
+
+.flyersTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flyers h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.4px;
+}
+
+.tabs {
+  display: inline-flex;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #dcd7cb;
+}
+
+/* 44px to tap, drawn as a slimmer pill inside */
+.tabs button {
+  min-height: var(--touch-min);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 5px #dcd7cb;
+  color: var(--paper);
+}
+
+.passes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passes li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.passes p {
+  margin: 0;
+}
+
+.seat,
+.facts,
+.route,
+.rank {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 6px;
+}
+
+.route {
+  font-weight: 700;
+}
+
+.flyer {
+  font-size: 16px;
+  font-weight: var(--weight-black);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.rank {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+}
+
+.passes li:nth-child(3) {
+  background: var(--stamp-red-fill);
+  color: var(--white);
+}
+
+.passes li:nth-child(n + 4) {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.passes li:first-child {
+  grid-column: 1 / -1;
+  min-height: 124px;
+  padding: 12px 98px 12px 14px;
+  border-radius: 14px;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.passes li:first-child .flyer {
+  font-size: clamp(22px, 6.6vw, 28px);
+}
+
+.passes li:first-child .rank {
+  inset: 12px 0 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  border-left: 2px dashed rgba(18, 18, 18, 0.45);
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: var(--weight-black);
+  letter-spacing: -2px;
+}
+
+/* the notches where the stub tears off */
+.passes li:first-child::before,
+.passes li:first-child::after {
+  content: "";
+  position: absolute;
+  right: 73px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.passes li:first-child::before {
+  top: -10px;
+}
+
+.passes li:first-child::after {
+  bottom: -10px;
+}
+
+.passes li:first-child .first {
+  position: absolute;
+  top: 11px;
+  right: 96px;
+  font-size: 10px;
+}
+
+.titles {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.titles div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.titles dt {
+  flex: none;
+  font-weight: 700;
+}
+
+.titles dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.boardIt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  margin-top: 22px;
+  padding: 0 8px 0 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.boardIt:hover {
+  color: var(--white);
+}
+
+.boardIt span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* ---- people */
+.manage {
+  margin-top: 14px;
+}
+
+.manage summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.manage ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manage li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  border-top: 1px solid var(--rule);
+}
+
+.manage li > span {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.manage small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.manage li > button,
+.tools button {
+  min-height: var(--touch-min);
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.tools {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.tools button {
+  padding: 0;
+}
+
+.said {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- PC: the departures hall. Board left, passes right, all in view */
+@media screen and (min-width: 1024px) {
+  .page {
+    background: var(--pink);
+  }
+
+  .page .title {
+    max-width: 11em;
+    margin-top: clamp(10px, 3vh, 40px);
+  }
+
+  .title span,
+  .name span {
+    color: var(--white);
+  }
+
+  .alone {
+    align-self: flex-start;
+  }
+
+  .needs {
+    flex: 1;
+    align-content: space-between;
+    justify-items: start;
+    margin-top: clamp(22px, 4vh, 48px);
+    padding: clamp(24px, 2.6vw, 50px);
+    border-radius: var(--panel);
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .needs p {
+    max-width: 10em;
+    font-size: min(5.4vw, 11vh, 104px);
+    font-weight: var(--weight-black);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  .needs a,
+  .needs a:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .doors {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(10px, 0.9vw, 16px);
+    margin-top: clamp(22px, 5vh, 56px);
+  }
+
+  .doors form {
+    gap: 18px;
+    padding: clamp(22px, 2.2vw, 42px);
+    border-radius: var(--panel);
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .doors form + form {
+    background: var(--violet);
+  }
+
+  .doors label {
+    font-size: clamp(32px, 2.9vw, 56px);
+    letter-spacing: -0.05em;
+  }
+
+  .doors input {
+    height: 72px;
+    padding: 0 22px 2px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--white);
+    font-size: clamp(22px, 1.7vw, 32px);
+    letter-spacing: -0.03em;
+  }
+
+  .doors button,
+  .doors button:hover {
+    justify-self: start;
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .live {
+    display: grid;
+    grid-template: auto auto 1fr / minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: clamp(10px, 0.9vw, 16px);
+    align-items: start;
+  }
+
+  .live > header,
+  .live .head {
+    grid-column: 1 / -1;
+  }
+
+  .invite {
+    min-height: 52px;
+    padding: 0 24px 2px;
+    border: 0;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 19px;
+    transition: scale 300ms var(--spring);
+  }
+
+  .invite:hover {
+    scale: 1.05;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin: 0 0 clamp(12px, 2vh, 24px);
+  }
+
+  .gate {
+    flex: none;
+    margin-bottom: 0.7em;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(17px, 1.3vw, 23px);
+    letter-spacing: -0.02em;
+  }
+
+  .page .name {
+    font-size: min(6.4vw, 13vh, 128px);
+    line-height: 1;
+  }
+
+  .board {
+    margin: 0;
+    padding: clamp(18px, 1.8vw, 34px);
+    border-radius: var(--panel);
+    background: var(--ink);
+    box-shadow: none;
+  }
+
+  .boardTop {
+    font-family: var(--font-display);
+    font-size: clamp(18px, 1.4vw, 25px);
+    letter-spacing: -0.03em;
+    text-transform: lowercase;
+  }
+
+  .page .clock {
+    justify-content: center;
+    width: 100%;
+    gap: 0.06em;
+    margin: clamp(12px, 2.4vh, 28px) 0;
+    font-family: var(--font-display);
+    font-size: min(6.4vw, 17vh);
+    font-weight: var(--weight-black);
+  }
+
+  .clock > span {
+    min-width: 0.78em;
+    border-radius: 0.14em;
+    background: #262626;
+  }
+
+  .clock > span::after {
+    display: none;
+  }
+
+  .rows {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(18px, 1.4vw, 25px);
+    letter-spacing: -0.025em;
+  }
+
+  .rows thead th {
+    padding: 0;
+    font-size: 0;
+  }
+
+  .rows thead th:nth-child(2) {
+    width: 18%;
+  }
+
+  .rows thead th:nth-child(3) {
+    width: 38%;
+  }
+
+  .rows tbody tr > * {
+    height: clamp(46px, 6vh, 62px);
+    font-weight: 700;
+    text-transform: lowercase;
+  }
+
+  .side .flyers {
+    margin: 0;
+  }
+
+  .flyers h2 {
+    font-size: clamp(22px, 1.8vw, 34px);
+    letter-spacing: -0.045em;
+  }
+
+  .tabs {
+    background: var(--white);
+  }
+
+  .tabs button {
+    padding: 0 18px 2px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+
+  .tabs button[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 5px var(--white);
+  }
+
+  .passes {
+    gap: clamp(8px, 0.7vw, 12px);
+    margin-top: 12px;
+  }
+
+  .passes li {
+    min-height: 104px;
+    padding: 14px 18px 16px;
+    border-radius: 22px;
+    transition: translate 400ms var(--spring);
+  }
+
+  .passes li:hover {
+    translate: 0 -5px;
+  }
+
+  .passes li:nth-child(2) {
+    background: var(--violet);
+    color: var(--white);
+  }
+
+  .passes li:nth-child(3) {
+    background: var(--sky);
+    color: var(--ink);
+  }
+
+  .passes li:first-child {
+    min-height: clamp(130px, 19vh, 190px);
+    padding: 18px 26px 20px;
+    border-radius: var(--panel);
+  }
+
+  .passes li:first-child .flyer {
+    font-size: clamp(30px, 2.9vw, 56px);
+    letter-spacing: -0.055em;
+  }
+
+  .passes li:first-child::before,
+  .passes li:first-child::after,
+  .passes li:first-child .first,
+  .route {
+    display: none;
+  }
+
+  .passes li:first-child .rank {
+    inset: 12px 22px auto auto;
+    width: auto;
+    border: 0;
+    font-size: clamp(30px, 2.9vw, 56px);
+  }
+
+  .seat,
+  .facts,
+  .rank {
+    font-family: var(--font-display);
+    font-size: clamp(15px, 1.05vw, 19px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+
+  .flyer {
+    font-size: clamp(20px, 1.6vw, 30px);
+    letter-spacing: -0.045em;
+  }
+
+  .titles div {
+    font-size: clamp(16px, 1.15vw, 21px);
+    line-height: 1.3;
+  }
+
+  .boardIt {
+    height: clamp(62px, 8vh, 80px);
+    margin-top: 14px;
+    padding: 0 12px 2px 30px;
+    font-size: clamp(21px, 1.6vw, 30px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.04em;
+  }
+
+  .boardIt span {
+    width: 50px;
+    height: 50px;
+    transition: translate 300ms var(--spring);
+  }
+
+  .boardIt:hover span {
+    translate: 4px 0;
+  }
+
+  .manage {
+    margin-top: 8px;
+  }
+
+  .manage summary,
+  .manage li > span,
+  .manage li > button,
+  .tools button,
+  .said {
+    font-size: 17px;
+  }
+
+  .manage li,
+  .tools {
+    border-color: rgba(18, 18, 18, 0.25);
+  }
+}

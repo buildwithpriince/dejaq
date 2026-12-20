@@ -41,9 +41,9 @@ const part = (t: number, from: number, length: number) => clamp01((t - from) / l
 const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
-type Props = { subjects: Loadable<SubjectSummary[]>; alias: string | null | undefined };
+type Props = { subjects: Loadable<SubjectSummary[]>; alias: string | null | undefined; aura: number };
 
-export default function DesktopHome({ subjects, alias }: Props) {
+export default function DesktopHome({ subjects, alias, aura }: Props) {
   const list = subjects.state === "ready" ? subjects.data : [];
   const first = list.find((s) => s.status === "open");
   const view = useSubject(first?.code ?? "ds");
@@ -82,10 +82,17 @@ export default function DesktopHome({ subjects, alias }: Props) {
           </h1>
           <nav className={styles.corner} aria-label="Shortcuts">
             {alias !== undefined && (
-              <Link to="/start" className={styles.jump} viewTransition>
-                {alias ?? "pick your alias"}
+              <Link to={alias ? "/passport" : "/start"} className={styles.jump} viewTransition>
+                {alias ? `${alias} · ${aura.toLocaleString("en-IN")}` : "pick your alias"}
+                {alias && <span className="dq-sr"> aura, open your passport</span>}
               </Link>
             )}
+            <Link to="/squad" className={styles.jump} viewTransition>
+              squad
+            </Link>
+            <Link to="/focus" className={styles.jump} viewTransition>
+              focus
+            </Link>
             <button type="button" className={styles.jump} onClick={toSubjects}>
               pick a subject
             </button>
@@ -471,6 +478,7 @@ function Subjects({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
       )}
       <div className={styles.foot}>
         <Disclaimer className={styles.disclaimer} />
+        <Link to="/passport">passport</Link>
         <Link to="/upload">add a paper</Link>
         <Link to="/privacy">privacy</Link>
       </div>

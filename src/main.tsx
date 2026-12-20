@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource/space-mono/latin-400.css";
 import "@fontsource/space-mono/latin-700.css";
+import "@fontsource/cormorant-sc/latin-700.css"; // passport only
 import "./styles/global.css";
 import "./styles/stamps.css";
 

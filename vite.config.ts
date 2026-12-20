@@ -11,6 +11,9 @@ import { serviceWorker } from "./vite-plugins/service-worker";
 const apiPort = process.env.API_PORT ?? "3000";
 
 export default defineConfig({
+  // The browser code takes nothing from .env. Reading it would let its NODE_ENV=development turn
+  // a build into a development one, without the service worker.
+  envDir: false,
   plugins: [react(), cspMeta(), serviceWorker()],
   resolve: {
     alias: {

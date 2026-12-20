@@ -1,6 +1,9 @@
 // API response shapes shared by client and server.
 
+import type { StampId } from "./aura.js";
+import type { BoardStatus } from "./focus.js";
 import type { PracticeState } from "./practice.js";
+import type { ReportReason } from "./squad.js";
 import type { UploadedPaper, UploadProblem, UploadPurpose, UploadStatus } from "./upload.js";
 
 export type HealthResponse = {
@@ -26,15 +29,18 @@ export type SubjectSummary = {
   topRepeatCount?: number;
 };
 
-/** alias = this device's, or null when it has none (or no session yet). */
-export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null };
+/** alias and aura = this device's: null when it has no alias (or no session yet). */
+export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null; aura: number };
+
+/** Comes back with everything that can earn aura: what it brought and where that leaves you. */
+export type AuraGain = { gained: number; total: number; stamps: StampId[] };
 
 /** POST /api/session. created = this browser had no device session yet. */
 export type SessionResponse = { created: boolean };
 
 /** GET /api/practice/:code and POST /api/practice/rate. */
 export type PracticeResponse = { states: PracticeState[] };
-export type PracticeRateResponse = { state: PracticeState };
+export type PracticeRateResponse = { state: PracticeState; aura: AuraGain };
 
 /** GET /api/me: everything this device sees about itself. */
 export type MeResponse = {
@@ -52,7 +58,71 @@ export type MeResponse = {
   unlocked: string[];
   /** Set when this device came through a friend's link: what it still has to do. */
   invited: { alias: boolean; radar: boolean; rated: number; counted: boolean } | null;
+  /** Lifetime aura, and what was gained since Monday (IST). */
+  aura: { total: number; week: number };
+  /** Days in a row with enough focus time, 0 when it broke. */
+  streak: number;
+  passport: { number: string; issuedAt: number };
+  stamps: { stamp: StampId; earnedAt: number }[];
+  /** How far the stamps that can be counted are. */
+  progress: Partial<Record<StampId, { done: number; of: number }>>;
+  /** Today's focus minutes, and how many since the last break. */
+  focus: { today: number; sinceBreak: number };
 };
+
+/** POST /api/focus/start, /beat and /end. countedMs = time counted in this session so far. */
+export type FocusResponse = {
+  id: string;
+  kind: "focus" | "break";
+  startedAt: number;
+  countedMs: number;
+  sinceBreak: number;
+  /** Today's focus aura is used up (300 minutes). */
+  capped: boolean;
+  aura: AuraGain;
+};
+
+/** POST /api/mock/start and /mock/finish. */
+export type MockStartResponse = { id: string };
+export type MockFinishResponse = { result: "ok" | "too-fast"; aura: AuraGain };
+
+/** GET /api/squad: the squad this device is in. */
+export type MySquadResponse = { squad: { id: string; name: string } | null };
+/** POST /api/squads and /squads/join. */
+export type SquadResponse = { id: string };
+/** Why they said no, as { error }. */
+export type SquadRefusal = "no-alias" | "in-squad" | "full" | "not-allowed";
+
+export type SquadMember = {
+  /** Only means something inside this squad. */
+  ref: string;
+  alias: string | null;
+  you: boolean;
+  creator: boolean;
+  status: BoardStatus;
+  subject: string | null;
+  /** Length of the running session. */
+  elapsedMs: number;
+  aura: number;
+  weekAura: number;
+};
+
+export type Title = { ref: string; value: number } | null;
+
+/** GET /api/squads/:id/live, members only. */
+export type SquadLiveResponse = {
+  id: string;
+  name: string;
+  code: string;
+  members: SquadMember[];
+  /** Focus time of the whole squad today (IST). */
+  todaySeconds: number;
+  /** Who holds each title. Null when nobody has earned it. */
+  titles: { solved: Title; improved: Title; streak: Title };
+};
+
+/** POST /api/reports. An alias is reported by its ref in your squad. */
+export type ReportRequest = { targetType: "question" | "alias"; targetId: string; reason: ReportReason; note?: string };
 
 /** PUT /api/me/alias. 409 { error: "taken" } when another device has it. */
 export type AliasRequest = { alias: string; usesRealName: boolean };
@@ -111,6 +181,15 @@ export type AdminQueueResponse = {
     createdAt: number;
     /** What the AI read in the heading, null when it couldn't. A hint for the reviewer, nothing more. */
     heading: { isQuestionPaper: boolean; subject: string; year: number } | null;
+  }[];
+  reports: {
+    id: string;
+    targetType: "question" | "alias";
+    reason: ReportReason;
+    note: string | null;
+    createdAt: number;
+    /** The reported alias, or the question's id and text. */
+    target: string;
   }[];
   ai: { on: boolean; callsToday: number; dailyCap: number };
 };

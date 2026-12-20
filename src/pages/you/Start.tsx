@@ -36,7 +36,7 @@ export default function Start() {
 
   const open = subjects.state === "ready" ? subjects.data.find((s) => s.status === "open") : undefined;
   // Back to the screen that asked, else on to the next invite step, else home.
-  const next = state === "unlock" ? "/unlock" : invited && open ? `/s/${open.code}` : "/";
+  const next = typeof state === "string" && state.startsWith("/") ? state : invited && open ? `/s/${open.code}` : "/";
 
   // Changing an alias starts from the one you have.
   useEffect(() => {

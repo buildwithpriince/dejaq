@@ -1,8 +1,14 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
+import { Aura } from "./components/aura/Aura";
 import { InkFilter } from "./components/stamp";
+import Focus from "./pages/focus/Focus";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import Passport from "./pages/passport/Passport";
+import Stamps from "./pages/passport/Stamps";
 import Receipt from "./pages/Receipt";
+import Join from "./pages/squad/Join";
+import Squad from "./pages/squad/Squad";
 import SubjectLayout from "./pages/subject/SubjectLayout";
 import RadarTab from "./pages/subject/RadarTab";
 import RepeatsTab from "./pages/subject/RepeatsTab";
@@ -31,6 +37,11 @@ const router = createBrowserRouter([
   },
   { path: "/s/:code/wrapped", element: <Wrapped /> },
   { path: "/s/:code/receipt", element: <Receipt /> },
+  { path: "/focus", element: <Focus /> },
+  { path: "/squad", element: <Squad /> },
+  { path: "/squad/join/:code", element: <Join /> },
+  { path: "/passport", element: <Passport /> },
+  { path: "/passport/stamps", element: <Stamps /> },
   { path: "/start", element: <Start /> },
   { path: "/i/:code", element: <Invited /> },
   { path: "/unlock", element: <Unlock /> },
@@ -46,6 +57,7 @@ export default function App() {
     <>
       <InkFilter />
       <RouterProvider router={router} />
+      <Aura />
     </>
   );
 }

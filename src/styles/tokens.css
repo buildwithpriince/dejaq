@@ -32,7 +32,7 @@
   /* type: self-hosted via @fontsource (see src/main.tsx) */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
-  --font-passport: "Cormorant SC", Georgia, serif; /* passport screens only; loaded in Phase 6 */
+  --font-passport: "Cormorant SC", Georgia, serif; /* passport screens only */
 
   --weight-regular: 400;
   --weight-semibold: 600;

@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CATALOG } from "../../shared/catalog.js";
+import { buildDeck } from "../../shared/practice.js";
 import { computeRadar } from "../../shared/radar.js";
 import { SubjectFileSchema, validateSubject, type SubjectFile } from "../../shared/subject.js";
 import type { SubjectSummary } from "../../shared/types.js";
@@ -21,7 +22,26 @@ export type SubjectStore = {
   files: ReadonlyMap<string, SubjectFile>;
   /** Question ids (past questions and AI pool) of each ready subject. */
   questionIds: Map<string, ReadonlySet<string>>;
+  /** What LORE KEEPER and SIDE QUEST HERO ask for, per subject. */
+  goals: ReadonlyMap<string, Goals>;
 };
+
+/** Each entry is done when any one of its questions has been practised. */
+export type Goals = { repeats: string[][]; sideQuests: string[][] };
+
+/** Only what practice mode can show counts: a stamp must never be out of reach. */
+function goalsOf(subject: SubjectFile): Goals {
+  const radar = computeRadar(subject);
+  const deck = buildDeck(subject, radar);
+  return {
+    repeats: radar.repeatOffenders
+      .filter((o) => deck.some((c) => c.question.repeatGroup === o.group))
+      .map((o) => o.questionIds),
+    sideQuests: radar.sideQuests
+      .map((t) => deck.filter((c) => c.question.topic === t.topic).map((c) => c.question.id))
+      .filter((ids) => ids.length > 0),
+  };
+}
 
 export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
   const json = new Map<string, string>();
@@ -75,5 +95,7 @@ export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
     [...files].map(([code, s]) => [code, new Set([...s.questions, ...s.aiPool].map((q) => q.id))] as const),
   );
 
-  return { summaries, json, files, questionIds };
+  const goals = new Map([...files].map(([code, s]) => [code, goalsOf(s)] as const));
+
+  return { summaries, json, files, questionIds, goals };
 }

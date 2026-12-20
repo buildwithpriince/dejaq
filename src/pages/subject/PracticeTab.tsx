@@ -3,8 +3,10 @@ import { buildDeck, coverage, nextCard, type PracticeState, type Rating } from "
 import { DAY_MS, istDayStart } from "@shared/time";
 import type { PracticeRateResponse, PracticeResponse } from "@shared/types";
 import { Disclaimer } from "../../components/Disclaimer";
+import { Report } from "../../components/report/Report";
 import { InkStamp } from "../../components/stamp";
 import { vars } from "../../components/stamp/style";
+import { showAura } from "../../lib/aura";
 import { RATED } from "../../lib/me";
 import { getMine, postMine } from "../../lib/session";
 import { PC, useMedia } from "../../lib/useMedia";
@@ -71,17 +73,18 @@ export default function PracticeTab() {
     if (!card || save.kind === "busy") return;
     setSave({ kind: "busy" });
     try {
-      const { state } = await postMine<PracticeRateResponse>("/api/practice/rate", {
+      const { state, aura } = await postMine<PracticeRateResponse>("/api/practice/rate", {
         questionId: card.question.id,
         rating,
       });
+      showAura(aura);
       window.dispatchEvent(new Event(RATED));
       const at = Date.now();
       setStates(new Map(states).set(state.questionId, state));
       setNow(at);
       setRevealed(false);
       setEarly(false);
-      setSave({ kind: "saved", text: `stamped. that one's back ${when(state.dueAt, at)}.` });
+      setSave({ kind: "saved", text: `stamped. that one's back ${when(state.dueAt, at)}.${aura.gained === 0 ? " no aura, it wasn't due yet." : ""}` });
       requestAnimationFrame(() => {
         window.scrollTo(0, 0);
         heading.current?.focus({ preventScroll: true });
@@ -138,6 +141,7 @@ export default function PracticeTab() {
       {card.question.unclear && <p className={styles.meta}>[?] means the scan was hard to read there.</p>}
       <p className={styles.meta}>
         {card.question.topic} · {card.question.marks} marks
+        <Report type="question" id={card.question.id} className={styles.flag} />
       </p>
       {!pc && keyPoints}
     </article>

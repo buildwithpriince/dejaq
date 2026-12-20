@@ -270,7 +270,11 @@ in Embarko's env vars (App setup tab), never in code.
 - [x] One real paper read by Gemini: the 2023 DS scan (481×637 px), sent through the upload route.
       All 14 questions, marks and choices right, 13 of 14 topics as we labelled them, 67 s.
       The automated tests use a stand-in (`e2e/fake-gemini.mjs`)
-- [ ] Embarko env vars: `AI_PROVIDER=gemini`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_CAP`, `ADMIN_TOKEN`
+- [x] Embarko env vars: `AI_PROVIDER=gemini`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_CAP`, `ADMIN_TOKEN`
+      (24 characters or more). Saving them in App setup is not enough: the app needs a restart
+      ("apply") to see them
+- [x] Live since 17 Dec: route tests pass on the live site at 390, 360 and 1440 px, a 9 MB file gets
+      through Embarko's proxies, and Prince checked uploads and `/admin` there
 
 Decided while building (Phase 5):
 - Gemini over plain `fetch` (Prince picked it; its SDK is 13.9 MB). Google uses free-tier content to
@@ -295,11 +299,33 @@ Left for later: approved papers are added to the subject data by hand with the s
 > that opens on tap, data page with MRZ lines, B2-Passport-Stamps visa page)
 > with all stamp rules from SPEC §6. Squad endpoints must reject non-members.
 
-- [ ] 2 phones in one squad see each other within 15 s
-- [ ] Non-member gets 403 on /squads/:id/live
-- [ ] Phone-down mode keeps counting for 10 min with the phone face-down
-- [ ] Creator can remove a member and rotate the code
-- [ ] Each stamp can be earned in a test
+- [x] 2 phones in one squad see each other within 15 s (two separate browsers in
+      `e2e/squad.spec.ts`; two real phones are still to do on the live site)
+- [x] Non-member gets 403 on /squads/:id/live, whether or not the squad exists
+- [ ] Phone-down mode keeps counting for 10 min with the phone face-down.
+      20 Dec: 10 real minutes in Edge on a PC gave 10 minutes and 10 aura. Still to do on a real phone, where
+      the screen lock matters
+- [x] Creator can remove a member and rotate the code
+- [x] Each stamp can be earned in a test (`tests/focus.test.ts`, `tests/squads.test.ts`)
+
+Decided while building (Phase 6):
+- One squad per student. Removing someone also changes the join code, or they could walk back in.
+- The heartbeat and the squad board have their own rate limit (see CLAUDE.md).
+- Practice pays aura only when a question is new or due again, so rating one card over and over
+  earns nothing. A mock paper done in under 10 minutes earns nothing either.
+- The build ignores `.env` (`envDir: false`): a local `NODE_ENV=development` made a development
+  bundle without the offline worker. The live site never had an `.env`.
+- `/break` (the game) is Phase 7. The break timer itself already runs on `/focus`.
+
+Still open from earlier phases (Prince, 17 Dec: don't forget these). None of them blocks building
+Phase 6, but ask Prince about them when it starts:
+- [ ] Age rule, Prince decides before uploads are promoted: Google's terms for Gemini ask for users
+      who are 18 or older, and some first-years may be 17. Keep Gemini, or change the provider
+      (`server/lib/ai.ts`)
+- [ ] Papers for OOP with Java (`oopj`), AM III (`am3`) and at least one locked subject (`cm`, `elec`
+      or `comm`). Until a locked subject has papers, students can't spend the unlocks they earn
+- [ ] Phone checks on the live site: the invite flow with 2 phones, share cards on an iPhone and an
+      Android phone, and `npm run check:ip` from a phone hotspot
 
 ## Phase 7 — Paper Toss (25–26 Dec)
 

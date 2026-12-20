@@ -52,6 +52,23 @@ export default function Privacy() {
               <dd>How you rated each question and when it comes back.</dd>
             </div>
             <div>
+              <dt>your focus time and aura</dt>
+              <dd>
+                When the timer ran, for which subject, your mock paper scores in %, and the aura, streaks and stamps they earned you.
+              </dd>
+            </div>
+            <div>
+              <dt>your squad</dt>
+              <dd>
+                Which squad you're in. Its members see your alias, what you're studying right now, your aura, streak and how many questions you
+                solved. Nobody outside it sees any of that, and you can leave any time.
+              </dd>
+            </div>
+            <div>
+              <dt>things you flag</dt>
+              <dd>What you reported and why, so a human can check it. The squad isn't told who reported an alias.</dd>
+            </div>
+            <div>
               <dt>your invites</dt>
               <dd>Whose link you opened, who opened yours, and what you unlocked. Nobody sees who it was, only how many.</dd>
             </div>
@@ -72,7 +89,7 @@ export default function Privacy() {
             </div>
           </dl>
           <p>
-            Your mock papers, your marks, and copies of the open subjects and of the papers you added stay in this browser. Our host, Embarko, runs the server and handles the
+            Your mock papers, the marks for each answer, and copies of the open subjects and of the papers you added stay in this browser. Our host, Embarko, runs the server and handles the
             connection.
           </p>
         </section>
@@ -111,8 +128,8 @@ function Delete() {
             : state === "failed"
               ? "that didn't work, nothing was deleted. check your connection and try again."
               : state === "idle"
-                ? "Alias, practice, invites, unlocks and papers, in one go."
-                : "This can't be undone. Your alias becomes free for anyone, your unlocks are gone, and invites you counted for stop counting."}
+                ? "Alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go."
+                : "This can't be undone. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting."}
       </p>
       <div className={styles.choices}>
         {over ? (

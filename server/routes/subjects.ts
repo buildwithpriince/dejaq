@@ -6,6 +6,7 @@ import { z } from "zod";
 import { CATALOG, SUBJECT_CODE } from "../../shared/catalog.js";
 import type { SubjectsResponse } from "../../shared/types.js";
 import { canOpen } from "../lib/access.js";
+import { auraTotal } from "../lib/db/events.js";
 import type { DB } from "../lib/db/index.js";
 import { countInviteIfEarned, markRadarOpened } from "../lib/db/invites.js";
 import { listUnlocks } from "../lib/db/unlocks.js";
@@ -21,6 +22,7 @@ export function subjectsRouter(db: DB, store: SubjectStore, networkHash: Network
     const body: SubjectsResponse = {
       subjects: store.summaries(new Set(req.device ? listUnlocks(db, req.device.id) : [])),
       alias: req.device?.alias ?? null,
+      aura: req.device ? auraTotal(db, req.device.id) : 0,
     };
     res.set("Cache-Control", "private, no-cache").json(body);
   });

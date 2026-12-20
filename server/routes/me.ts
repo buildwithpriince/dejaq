@@ -4,16 +4,23 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { ALIAS } from "../../shared/alias.js";
+import { liveStreak, passportNumber } from "../../shared/aura.js";
+import { istDayStart } from "../../shared/time.js";
 import type { AliasResponse, MeResponse } from "../../shared/types.js";
 import { aliasIsClean } from "../lib/aliasFilter.js";
+import { stampProgress } from "../lib/aura.js";
 import { deleteDevice, getProfile, setAlias } from "../lib/db/devices.js";
+import { auraThisWeek, auraTotal, focusMinutesSince, lastStreakDay, listStamps } from "../lib/db/events.js";
+import { minutesSinceBreak } from "../lib/db/focus.js";
 import type { DB } from "../lib/db/index.js";
 import { countInviteIfEarned, inviteeProgress, inviteTotals } from "../lib/db/invites.js";
+import { mySquad, settleWeeks } from "../lib/db/squads.js";
 import { listUnlocks, unlocksAvailable } from "../lib/db/unlocks.js";
 import type { Env } from "../lib/env.js";
 import { contributionTotals } from "../lib/db/uploads.js";
 import type { NetworkHash } from "../lib/network.js";
 import { requireSession, SESSION_COOKIE, sessionCookieOptions } from "../lib/session.js";
+import type { SubjectStore } from "../lib/subjects.js";
 import type { UploadFiles } from "../lib/uploadFiles.js";
 
 const AliasBody = z.strictObject({ alias: z.string().regex(ALIAS), usesRealName: z.boolean() });
@@ -22,7 +29,7 @@ const NoBody = z.strictObject({}).optional();
 /** Alias tries per device per hour. Also slows down anyone checking which names exist. */
 export const ALIAS_TRIES_PER_HOUR = 30;
 
-export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: UploadFiles): Router {
+export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: UploadFiles, store: SubjectStore): Router {
   const router = Router();
 
   const aliasLimit = rateLimit({
@@ -38,7 +45,10 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: Uplo
 
   router.get("/me", requireSession, (req, res) => {
     const { id } = req.device!;
-    const profile = getProfile(db, id);
+    const now = Date.now();
+    const squad = mySquad(db, id);
+    if (squad) settleWeeks(db, squad, now); // a finished week can have earned a stamp
+    const { createdAt, ...profile } = getProfile(db, id);
     const body: MeResponse = {
       ...profile,
       invites: inviteTotals(db, id),
@@ -46,6 +56,12 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: Uplo
       unlocksAvailable: unlocksAvailable(db, id),
       unlocked: listUnlocks(db, id),
       invited: inviteeProgress(db, id),
+      aura: { total: auraTotal(db, id), week: auraThisWeek(db, id, now) },
+      streak: liveStreak(lastStreakDay(db, id), now),
+      passport: { number: passportNumber(id), issuedAt: createdAt },
+      stamps: listStamps(db, id),
+      progress: stampProgress(db, store, id, now),
+      focus: { today: focusMinutesSince(db, id, istDayStart(now)), sinceBreak: minutesSinceBreak(db, id) },
     };
     res.set("Cache-Control", "no-store").json(body);
   });
@@ -76,7 +92,7 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: Uplo
       res.status(400).json({ error: "bad request" });
       return;
     }
-    for (const file of deleteDevice(db, req.device!.id)) files.remove(file);
+    for (const file of deleteDevice(db, req.device!.id, Date.now())) files.remove(file);
     // clearCookie only works with the same flags the cookie was set with.
     const { maxAge: _maxAge, ...options } = sessionCookieOptions(env);
     res.clearCookie(SESSION_COOKIE, options).set("Cache-Control", "no-store").status(204).end();

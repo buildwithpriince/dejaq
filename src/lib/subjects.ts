@@ -5,12 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import { computeRadar, type Radar } from "@shared/radar";
 import type { SubjectFile } from "@shared/subject";
 import type { SubjectsResponse, SubjectSummary } from "@shared/types";
+import { noteTotal, useAura } from "./aura";
 
 export type Loadable<T> =
   | { state: "loading" }
   | { state: "ready"; data: T }
   | { state: "error"; status: number };
 
+const LIST = "/api/subjects";
 const cache = new Map<string, Promise<unknown>>();
 
 async function getJson<T>(url: string): Promise<T> {
@@ -22,6 +24,7 @@ async function getJson<T>(url: string): Promise<T> {
     });
     // Don't keep failures: the next visit retries.
     p.catch(() => cache.delete(url));
+    if (url === LIST) p.then((list) => noteTotal((list as SubjectsResponse).aura ?? 0, false), () => undefined);
     cache.set(url, p);
   }
   return p;
@@ -54,14 +57,21 @@ function useJson<T>(url: string | null): Loadable<T> {
 }
 
 export function useSubjects(): Loadable<SubjectSummary[]> {
-  const res = useJson<SubjectsResponse>("/api/subjects");
+  const res = useJson<SubjectsResponse>(LIST);
   return res.state === "ready" ? { state: "ready", data: res.data.subjects } : res;
 }
 
 /** This device's alias, null when it has none yet. Undefined until the answer is in. */
 export function useAlias(): string | null | undefined {
-  const res = useJson<SubjectsResponse>("/api/subjects");
+  const res = useJson<SubjectsResponse>(LIST);
   return res.state === "ready" ? res.data.alias : undefined;
+}
+
+/** Lifetime aura as far as this device knows. */
+export function useAuraTotal(): number {
+  const res = useJson<SubjectsResponse>(LIST);
+  const { total } = useAura();
+  return total ?? (res.state === "ready" ? res.data.aura : 0);
 }
 
 export type SubjectView = { subject: SubjectFile; radar: Radar };

@@ -6,6 +6,7 @@ import { CATALOG, SUBJECT_CODE } from "../../shared/catalog.js";
 import { RATINGS } from "../../shared/practice.js";
 import type { PracticeRateResponse, PracticeResponse } from "../../shared/types.js";
 import { canOpen } from "../lib/access.js";
+import { awardPracticeStamps, earning } from "../lib/aura.js";
 import type { DB } from "../lib/db/index.js";
 import { countInviteIfEarned } from "../lib/db/invites.js";
 import { listPracticeStates, ratePracticeQuestion } from "../lib/db/practice.js";
@@ -62,7 +63,12 @@ export function practiceRouter(db: DB, store: SubjectStore, networkHash: Network
     }
     const deviceId = req.device!.id;
     const now = Date.now();
-    const body: PracticeRateResponse = { state: ratePracticeQuestion(db, { deviceId, questionId, rating, now }) };
+    const { value: state, aura } = earning(db, deviceId, () => {
+      const saved = ratePracticeQuestion(db, { deviceId, questionId, subject: entry.code, rating, now });
+      awardPracticeStamps(db, store, deviceId, entry.code, now);
+      return saved;
+    });
+    const body: PracticeRateResponse = { state, aura };
     countInviteIfEarned(db, deviceId, networkHash(req.ip), now);
     res.set("Cache-Control", "no-store").json(body);
   });
