@@ -41,6 +41,7 @@ createServer((req, res) => {
   req.on("end", () => {
     const send = (status, body) => res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
     if (req.method === "GET") return send(200, { ok: true }); // "are you up?"
+    if (!raw) return send(400, {});
     const { input } = JSON.parse(raw);
     const file = input.find((part) => part.type === "document" || part.type === "image");
     const task = input.at(-1).text;

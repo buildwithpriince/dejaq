@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
 // reload. It starts its own server from the built app (npm run build first), because it
 // has to kill it.
 
-test.use({ serviceWorkers: "allow" });
+test.use({ serviceWorkers: "allow", extraHTTPHeaders: {} });
 
 let server: ChildProcess;
 let dataDir: string;
