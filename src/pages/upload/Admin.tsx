@@ -2,6 +2,7 @@
 // token stays in this component's memory: never in storage, never in a URL.
 
 import { useState, type FormEvent } from "react";
+import type { AdminCollegesResponse, College } from "@shared/account";
 import { CATALOG } from "@shared/catalog";
 import { istDay } from "@shared/time";
 import type { AdminQueueResponse } from "@shared/types";
@@ -29,6 +30,7 @@ async function call(token: string, path: string, body?: unknown): Promise<Respon
 export default function Admin() {
   const [token, setToken] = useState("");
   const [queue, setQueue] = useState<AdminQueueResponse | null>(null);
+  const [colleges, setColleges] = useState<AdminCollegesResponse["colleges"] | null>(null);
   const [said, setSaid] = useState("");
 
   const run = async (work: () => Promise<string>) => {
@@ -41,6 +43,10 @@ export default function Admin() {
   };
   const load = async () => {
     setQueue((await (await call(token, "queue")).json()) as AdminQueueResponse);
+    // On its own, so the queue still opens when Supabase is down.
+    const res = await call(token, "colleges").catch(() => null);
+    const list = res && ((await res.json()) as AdminCollegesResponse);
+    setColleges(list ? list.colleges : null);
     return "";
   };
   const save = async (path: string, name: string) => {
@@ -56,6 +62,11 @@ export default function Admin() {
     await call(token, `reports/${id}`, { decision });
     await load();
     return decision === "dismiss" ? "closed." : "alias gone. they'll be asked for a new one.";
+  };
+  const settleCollege = async (c: College, sameAs: string | null) => {
+    await call(token, `colleges/${c.id}`, { sameAs });
+    await load();
+    return sameAs ? "moved. the copy is gone." : "on the list.";
   };
   const decide = async (id: string, decision: "approve" | "reject") => {
     await call(token, `uploads/${id}`, { decision });
@@ -136,6 +147,31 @@ export default function Admin() {
                       reset alias
                     </button>
                   )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <h2 className={styles.part}>{colleges ? `${plural(colleges.length, "college")} to check` : "colleges didn't load"}</h2>
+          <ul className={styles.queue}>
+            {(colleges ?? []).map((c) => (
+              <li key={c.id}>
+                <h3>{c.name}</h3>
+                <p>
+                  {[c.university?.name ?? "no university given", c.city].join(" · ")}. {plural(c.students, "student")}.
+                </p>
+                <div>
+                  <button type="button" onClick={() => void run(() => settleCollege(c, null))}>
+                    put it on the list
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = window.prompt("The id of the listed college it is the same as (Supabase, table colleges):")?.trim();
+                      if (id) void run(() => settleCollege(c, id));
+                    }}
+                  >
+                    it's a copy of…
+                  </button>
                 </div>
               </li>
             ))}
