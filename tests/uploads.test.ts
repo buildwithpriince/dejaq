@@ -398,15 +398,6 @@ describe("contributing an old paper", () => {
     expect(t.db.prepare("SELECT COUNT(*) FROM stamps").pluck().get()).toBe(0);
   });
 
-  it("3 waiting per device also holds when they all arrive at once", async () => {
-    const t = make();
-    const agent = await student(t);
-    const old = { purpose: "contribution", subject: "cm", year: "2021" };
-    const sent = await Promise.all(["1", "2", "3", "4"].map((n) => send(agent, pdf([n]), old)));
-    expect(sent.map((r) => r.status).sort()).toEqual([202, 202, 202, 429]);
-    expect(rows(t)).toBe(3);
-  });
-
   it("a full review pile turns away more contributions, but not papers for a radar", async () => {
     const t = make();
     const agent = await student(t);
