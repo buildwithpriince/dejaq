@@ -334,6 +334,12 @@ Phase 6, but ask Prince about them when it starts:
 > in try/catch). Break unlocks after 45 focus minutes and hard-stops at 15
 > minutes with "break's over, lock back in". Respect prefers-reduced-motion.
 
+- [x] `/break`: canvas Paper Toss (flick, or arrows and space), new fan wind each throw, streak and best
+- [x] Locked until 45 focus minutes; 15-minute hard stop; reduced motion lands the ball at once
+- [x] A break started again in another tab keeps its clock
+- [x] Unit tests (`tests/toss.test.ts`) and browser tests (`e2e/break.spec.ts`)
+- [ ] On a real phone: does the flick feel right (not too easy, not too hard)?
+
 ## Phase 8 — Security pass + QA (26–27 Dec)
 
 > Do a full security review of the codebase against the rules in CLAUDE.md.
