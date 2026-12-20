@@ -9,6 +9,8 @@ const NAME = /^[a-f0-9]{32}$/;
 
 /** All waiting files together. Keeps a flood of uploads from filling the disk the database lives on. */
 export const STORAGE_MAX_BYTES = 300 * 1024 * 1024;
+/** Contributed papers wait for a person, so a pile of them may not block papers that are read at once. */
+export const REVIEW_MAX_BYTES = 240 * 1024 * 1024;
 
 export type UploadFiles = ReturnType<typeof uploadFiles>;
 
@@ -23,8 +25,8 @@ export function uploadFiles(dataDir: string) {
   };
 
   return {
-    hasRoomFor: (bytes: number): boolean =>
-      readdirSync(dir).reduce((sum, f) => sum + statSync(join(dir, f)).size, 0) + bytes <= STORAGE_MAX_BYTES,
+    hasRoomFor: (bytes: number, forReview: boolean): boolean =>
+      readdirSync(dir).reduce((sum, f) => sum + statSync(join(dir, f)).size, 0) + bytes <= (forReview ? REVIEW_MAX_BYTES : STORAGE_MAX_BYTES),
 
     save(data: Buffer): string {
       const name = randomBytes(16).toString("hex");

@@ -114,9 +114,10 @@ export function uploadsRouter({ db, files, subjects, reader }: Deps): Router {
     const deviceId = req.device!.id;
     const data = req.file.buffer;
 
+    const tooManyWaiting = () => contributionTotals(db, deviceId).pending >= WAITING_MAX;
     if (purpose === "contribution") {
       if (year > CONTRIBUTION_LAST_YEAR) return void refuse("too-new");
-      if (contributionTotals(db, deviceId).pending >= WAITING_MAX) return void refuse("too-many-waiting");
+      if (tooManyWaiting()) return void refuse("too-many-waiting");
     } else {
       if (!canOpen(db, req.device, entry)) {
         res.status(403).json({ error: "classified" });
@@ -129,8 +130,12 @@ export function uploadsRouter({ db, files, subjects, reader }: Deps): Router {
     const checked = await checkFile(data);
     if (!checked.ok) return void refuse(checked.reason);
     const hash = createHash("sha256").update(data).digest("hex");
-    if (purpose === "contribution" && alreadyContributed(db, hash)) return void refuse("already-have");
-    if (!files.hasRoomFor(data.length)) return void refuse("busy");
+    if (purpose === "contribution") {
+      if (alreadyContributed(db, hash)) return void refuse("already-have");
+      // Again: another one sent at the same moment may have been saved while this was checked.
+      if (tooManyWaiting()) return void refuse("too-many-waiting");
+    }
+    if (!files.hasRoomFor(data.length, purpose === "contribution")) return void refuse("busy");
 
     const id = randomBytes(16).toString("hex");
     const file = files.save(data);
