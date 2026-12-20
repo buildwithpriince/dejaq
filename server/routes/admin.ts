@@ -3,7 +3,7 @@
 // so another website can't make an admin's browser do anything here.
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { rmSync } from "node:fs";
+import { readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Router, type RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -33,6 +33,9 @@ type Deps = { db: DB; env: Env; files: UploadFiles; reader: UploadReader; subjec
 
 export function adminRouter({ db, env, files, reader, subjects }: Deps): Router {
   const router = Router();
+
+  // A crash in the middle of a download would leave a full copy of the database behind.
+  for (const f of readdirSync(env.DATA_DIR)) if (/^backup-[0-9a-f]{16}\.db/.test(f)) rmSync(join(env.DATA_DIR, f), { force: true });
 
   const tries = rateLimit({
     windowMs: 15 * 60 * 1000,
