@@ -17,23 +17,23 @@ export default function Privacy() {
       <h1 className={cx(you.title, styles.title)}>
         we barely know you<span>.</span>
       </h1>
-      <p className={cx(you.lead, styles.lead)}>No account, no tracking, no ads. This is all of it.</p>
+      <p className={cx(you.lead, styles.lead)}>You can log in or stay anonymous. No tracking, no ads. This is all of it.</p>
 
       <div className={styles.panels}>
         <section className={styles.never}>
           <h2>never asked</h2>
           <ul>
             <li>
-              <s>phone number</s>
-            </li>
-            <li>
-              <s>email</s>
-            </li>
-            <li>
               <s>location</s>
             </li>
+            <li>
+              <s>contacts</s>
+            </li>
+            <li>
+              <s>roll number</s>
+            </li>
           </ul>
-          <p>Your real name too, unless you choose to type it as your alias.</p>
+          <p>Other students only see your alias. Never your real name, unless you type it there yourself.</p>
         </section>
 
         <section className={styles.kept}>
@@ -44,8 +44,23 @@ export default function Privacy() {
               <dd>The name you picked, and whether you said it's your real one.</dd>
             </div>
             <div>
+              <dt>your login, if you use it</dt>
+              <dd>
+                You log in with Google, through a service called Supabase. Google gives them your name, email and profile picture, and they stay
+                there until you delete your account. We only use the id that comes with them to find your data again. Logging in also adds what you
+                did in this browser to your account.
+              </dd>
+            </div>
+            <div>
+              <dt>what you study, if you log in</dt>
+              <dd>
+                Your college, who sets its papers, your course, branch and semester, to find papers from the same exam. Your phone number too, but
+                only if you type it: it's for reaching you about your account. Other students see none of this. It is stored at Supabase.
+              </dd>
+            </div>
+            <div>
               <dt>a random id</dt>
-              <dd>A cookie tells the server it's the same browser. We only store a scrambled copy (a hash) of it.</dd>
+              <dd>A cookie tells the server it's the same browser. We only store a scrambled copy (a hash) of it. While you log in, a second cookie lives for up to 10 minutes.</dd>
             </div>
             <div>
               <dt>your practice</dt>
@@ -123,14 +138,14 @@ function Delete() {
       <h2>{over ? "gone." : "delete it all"}</h2>
       <p role="status">
         {state === "gone"
-          ? "Everything about this browser is deleted. We don't know you anymore."
+          ? "Everything is deleted, and so is your login if you had one. We don't know you anymore."
           : state === "nothing"
             ? "The server had nothing on you. This browser is clean now too."
             : state === "failed"
               ? "that didn't work, nothing was deleted. check your connection and try again."
               : state === "idle"
-                ? "Alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go."
-                : "This can't be undone. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting."}
+                ? "Login, course, phone number, alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go."
+                : "This can't be undone, and it counts for every device you're logged in on. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting."}
       </p>
       <div className={styles.choices}>
         {over ? (
