@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { expectLayout } from "./layout";
 
 const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/break", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/unlock", "/privacy", "/upload", "/upload/nope", "/admin", "/i/nope", "/nope"];
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
@@ -20,7 +21,7 @@ async function watchCsp(page: Page) {
 }
 
 for (const path of ROUTES) {
-  test(`${path}: no CSP violations, no axe violations, no sideways scroll`, async ({ page }) => {
+  test(`${path}: no CSP violations, no axe violations, nothing cut off or too small`, async ({ page }) => {
     const violations = await watchCsp(page);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -30,8 +31,7 @@ for (const path of ROUTES) {
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+    await expectLayout(page, path);
   });
 }
 
