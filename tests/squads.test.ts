@@ -51,7 +51,7 @@ async function squadOf(size: number) {
 }
 const refOf = async (id: string, viewer: Person, who: Person) =>
   (await board(id, viewer)).members.find((m) => m.alias === who.alias)!.ref;
-const give = (who: Person, value: number, at = Date.now()) => addEvent(t.db, { deviceId: who.id, type: "practice", value, at });
+const give = (who: Person, value: number, at = Date.now()) => addEvent(t.db, { deviceId: who.id, type: "mock", value, at });
 
 describe("making and joining", () => {
   it("creates a squad, and a friend joins with the code", async () => {
@@ -187,6 +187,8 @@ describe("the board", () => {
     give(a, 500, week - 8 * DAY_MS);
     give(b, 40, week);
     await call("post", "/practice/rate", b, { questionId: "ds-ai-q01", rating: "kinda" }).expect(200);
+    // The same card again before it is due: no aura, and no way to "most solved".
+    for (let i = 0; i < 5; i++) await call("post", "/practice/rate", b, { questionId: "ds-ai-q01", rating: "kinda" }).expect(200);
     const { members, titles } = await board(id, a);
     expect(members.map((m) => [m.aura, m.weekAura])).toEqual([[500, 0], [45, 45]]);
     expect(titles.improved).toEqual({ ref: members[1]!.ref, value: 45 });
