@@ -19,7 +19,7 @@ import { listUnlocks, unlocksAvailable } from "../lib/db/unlocks.js";
 import type { Env } from "../lib/env.js";
 import { contributionTotals } from "../lib/db/uploads.js";
 import type { NetworkHash } from "../lib/network.js";
-import { requireSession, SESSION_COOKIE, sessionCookieOptions } from "../lib/session.js";
+import { requireSession, sessionCookieName, sessionCookieOptions } from "../lib/session.js";
 import type { SubjectStore } from "../lib/subjects.js";
 import type { UploadFiles } from "../lib/uploadFiles.js";
 
@@ -95,7 +95,7 @@ export function meRouter(db: DB, env: Env, networkHash: NetworkHash, files: Uplo
     for (const file of deleteDevice(db, req.device!.id, Date.now())) files.remove(file);
     // clearCookie only works with the same flags the cookie was set with.
     const { maxAge: _maxAge, ...options } = sessionCookieOptions(env);
-    res.clearCookie(SESSION_COOKIE, options).set("Cache-Control", "no-store").status(204).end();
+    res.clearCookie(sessionCookieName(env), options).set("Cache-Control", "no-store").status(204).end();
   });
 
   return router;

@@ -10,6 +10,7 @@ import type { Env } from "./lib/env.js";
 import { SPA_DIR } from "./lib/paths.js";
 import { purgeNetworkCounts } from "./lib/db/invites.js";
 import { loadNetworkSalt, networkHasher } from "./lib/network.js";
+import { sameOriginOnly } from "./lib/sameOrigin.js";
 import { newDeviceLimiter, sessionMiddleware } from "./lib/session.js";
 import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
@@ -111,9 +112,10 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
 
   const api = express.Router();
   api.use(pollLimit, globalLimit);
+  api.use(sameOriginOnly);
   api.use(express.json({ limit: "100kb" }));
   api.use(cookieParser());
-  api.use(sessionMiddleware(db));
+  api.use(sessionMiddleware(db, env));
   api.use(healthRouter(db));
   api.use(sessionRouter(db, env, newDeviceLimit));
   api.use(meRouter(db, env, networkHash, files, subjects));

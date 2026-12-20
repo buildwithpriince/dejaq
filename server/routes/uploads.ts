@@ -130,7 +130,7 @@ export function uploadsRouter({ db, files, subjects, reader }: Deps): Router {
     if (!checked.ok) return void refuse(checked.reason);
     const hash = createHash("sha256").update(data).digest("hex");
     if (purpose === "contribution" && alreadyContributed(db, hash)) return void refuse("already-have");
-    if (!files.hasRoomFor(data.length)) return void refuse("busy");
+    if (!files.hasRoomFor(data.length, purpose === "contribution")) return void refuse("busy");
 
     const id = randomBytes(16).toString("hex");
     const file = files.save(data);

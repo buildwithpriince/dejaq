@@ -57,9 +57,9 @@ export function longestStreak(db: DB, deviceId: string): number {
     .get(deviceId) as number;
 }
 
-/** Practice questions rated, ever. */
+/** Practice ratings that earned aura. Rating the same card over and over doesn't add up. */
 export function practiceCount(db: DB, deviceId: string): number {
-  return db.prepare("SELECT COALESCE(SUM(tries), 0) FROM practice_state WHERE device_id = ?").pluck().get(deviceId) as number;
+  return db.prepare("SELECT COUNT(*) FROM events WHERE device_id = ? AND type = 'practice'").pluck().get(deviceId) as number;
 }
 
 /** Books one focus minute, and the streak bonus when it completes the day. False at the daily cap. */

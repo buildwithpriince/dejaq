@@ -90,7 +90,8 @@ export default function Privacy() {
           </dl>
           <p>
             Your mock papers, the marks for each answer, and copies of the open subjects and of the papers you added stay in this browser. Our host, Embarko, runs the server and handles the
-            connection.
+            connection. We also download copies of the database as a backup. If you delete your data it is gone from the app at once, and from
+            those copies when we delete them.
           </p>
         </section>
 

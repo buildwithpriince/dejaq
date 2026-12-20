@@ -9,7 +9,7 @@ import type { DB } from "../lib/db/index.js";
 import { findInviter, wasInvitedBy } from "../lib/db/invites.js";
 import { listUnlocks, spendUnlock, unlocksAvailable } from "../lib/db/unlocks.js";
 import type { Env } from "../lib/env.js";
-import { requireSession, startSession } from "../lib/session.js";
+import { keepOldSession, requireSession, startSession } from "../lib/session.js";
 import type { SubjectStore } from "../lib/subjects.js";
 
 const ClaimBody = z.strictObject({ code: z.string().regex(INVITE_CODE) });
@@ -21,7 +21,7 @@ export function invitesRouter(db: DB, env: Env, store: SubjectStore, newDeviceLi
   // No session needed: opening an invite link is how a new device gets one. The server
   // creates the device here, tied to the inviter, so "new" means "had no session when
   // the link was opened" and the browser is never asked to say so itself.
-  router.post("/invites/claim", newDeviceLimit, (req, res) => {
+  router.post("/invites/claim", keepOldSession(db, env), newDeviceLimit, (req, res) => {
     const parsed = ClaimBody.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "bad request" });

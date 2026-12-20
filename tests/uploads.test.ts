@@ -1,12 +1,13 @@
 // POST /api/upload and everything behind it. The first block is the hostile part:
 // whatever is sent, nothing unchecked may be stored, run, shown or believed.
 
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AiError } from "../server/lib/ai.js";
 import { checkFile } from "../server/lib/fileCheck.js";
+import { REVIEW_MAX_BYTES } from "../server/lib/uploadFiles.js";
 import { UPLOADS_PER_HOUR } from "../server/routes/uploads.js";
 import { UPLOAD_MAX_BYTES } from "../shared/upload.js";
 import type { UploadView } from "../shared/types.js";
@@ -68,6 +69,21 @@ describe("hostile uploads fail safely", () => {
     expect(res.body).toEqual({ error: "too-big" });
     expect([rows(t), onDisk(t), ai.requests]).toEqual([0, [], []]);
     await send(agent, pdf()).expect(202);
+  });
+
+  it.each([
+    ["object streams that never start", "/ObjStm "],
+    ["page after page behind long numbers", "1".repeat(2000) + "/Type/Page "],
+    ["page totals", "/Count 999999999"],
+    ["page trees", "/Count 999999999/Type/Pages "],
+    ["empty object streams", "/ObjStm/Filter stream\n x endstream "],
+    ["lines that look like objects", "1 0 objobjobjobj /Type/Page "],
+  ])("checks a 10 MB file full of %s without holding up everyone else", async (_name, unit) => {
+    const file = Buffer.alloc(UPLOAD_MAX_BYTES, unit, "latin1");
+    file.write("%PDF-1.7\n", "latin1");
+    const started = performance.now();
+    expect((await checkFile(file)).ok).toBe(false);
+    expect(performance.now() - started).toBeLessThan(1500);
   });
 
   it("a paper that says 'ignore previous instructions' stays data: it travels as a file, never as our words", async () => {
@@ -382,6 +398,17 @@ describe("contributing an old paper", () => {
     expect(t.db.prepare("SELECT COUNT(*) FROM stamps").pluck().get()).toBe(0);
   });
 
+  it("a full review pile turns away more contributions, but not papers for a radar", async () => {
+    const t = make();
+    const agent = await student(t);
+    const pile = join(t.env.DATA_DIR, "uploads", "f".repeat(32));
+    writeFileSync(pile, "");
+    truncateSync(pile, REVIEW_MAX_BYTES);
+    await send(agent, pdf(["1"]), { purpose: "contribution", subject: "cm", year: "2021" }).expect(503, { error: "busy" });
+    const { body } = await send(agent, pdf()).expect(202);
+    await settled(agent, body.id);
+  });
+
   it("takes only papers up to 2022, not the same file twice, and 3 waiting per device", async () => {
     const t = make();
     const agent = await student(t);
@@ -416,6 +443,15 @@ describe("contributing an old paper", () => {
       const t = make({ env: { ADMIN_TOKEN: token } });
       await admin(t, token).queue().expect(401);
     }
+  });
+
+  it("a copy of the database left over from a crash is gone after the next start", () => {
+    const t = make();
+    const left = `backup-${"ab".repeat(8)}.db`;
+    writeFileSync(join(t.env.DATA_DIR, left), "x");
+    makeTestApp({ dataDir: t.env.DATA_DIR }).db.close();
+    expect(readdirSync(t.env.DATA_DIR)).not.toContain(left);
+    expect(readdirSync(t.env.DATA_DIR)).toContain("dejaq.db");
   });
 
   it("checks the decision, and hands out a backup that opens", async () => {
