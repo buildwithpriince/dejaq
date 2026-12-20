@@ -245,6 +245,10 @@
   overflow-wrap: anywhere;
 }
 
+.page .account {
+  color: inherit;
+}
+
 .buttons {
   display: flex;
   gap: 10px;

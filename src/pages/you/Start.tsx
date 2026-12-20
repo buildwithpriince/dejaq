@@ -2,12 +2,12 @@
 // opens, so "that's me" is one tap, and "skip" is always there.
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { ALIAS, ALIAS_MAX, rollAlias, rollAliases } from "@shared/alias";
 import { ArrowRight, DiceIcon } from "../../components/Icons";
 import { cx } from "../../components/stamp/style";
 import { getMe, isInvited, saveAlias } from "../../lib/me";
-import { HttpError, useAlias, useSubjects } from "../../lib/subjects";
+import { HttpError, useAccountsOn, useAlias, useSubjects } from "../../lib/subjects";
 import { PageTop } from "./PageTop";
 import you from "./You.module.css";
 import styles from "./Start.module.css";
@@ -30,6 +30,7 @@ export default function Start() {
   const timer = useRef(0);
   const invited = isInvited();
   const current = useAlias();
+  const accounts = useAccountsOn();
   const subjects = useSubjects();
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -111,7 +112,14 @@ export default function Start() {
 
       <p className={cx(you.kicker, styles.kicker)}>{invited ? "STEP 1 / 3 · PICK YOUR ALIAS" : "PICK YOUR ALIAS"}</p>
       <h1 className={cx(you.title, styles.title)}>who are you on the leaderboard?</h1>
-      <p className={you.lead}>An alias keeps you private. Other students see this name, not your real one.</p>
+      <p className={you.lead}>An alias keeps you private. Other students see this name, not your real one.
+        {accounts && current === null && (
+          <>
+            {" "}
+            Been here before? <Link to="/account">log in</Link>
+          </>
+        )}
+      </p>
 
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
         <div className={cx(styles.name, rolling && styles.rolling)}>
