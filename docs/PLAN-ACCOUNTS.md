@@ -1,6 +1,6 @@
 # Accounts, your own subjects, shared papers
 
-Decided with Prince on 20 Dec 2026. Items marked **(proposed)** are not decided yet.
+Decided with Prince on 20 Dec 2026. Items marked **(proposed)** are how we suggest doing it, not decided.
 Where this differs from SPEC.md or CLAUDE.md, this file wins once part 1 starts; part 1
 updates those two files.
 
@@ -18,17 +18,13 @@ who sits the same exam, so the app gets more useful with every upload.
   others already added.
 - Uploads are shared with the same course by default (Prince, 20 Dec, passed on by the Phase 8
   session). The upload screen has a "keep it private" switch, and papers already uploaded stay private.
+- Sign-up asks for course and branch as well as semester (Prince, 21 Dec).
+- Matching is on the university, or on the college itself if it is autonomous (Prince, 21 Dec).
+- A shared paper is "not checked yet" until a second student confirms it, and can be reported (Prince, 21 Dec).
+- Students on the same course can open the paper itself, not only its questions: "we are here to help
+  students" (Prince, 21 Dec).
 - Phone home: option 1, "Drop your papers" (https://claude.ai/artifact/KjRJNzPP8gF54KRog8od47).
   It doesn't lead with any one college's subject. Data Structures becomes the example.
-
-## Still open: Prince hasn't answered
-
-Marked **(proposed)** below. Don't build these until Prince says yes.
-
-- [ ] Ask for course and branch as well as semester
-- [ ] Match on the university (or autonomous college), not on the college alone
-- [ ] A shared paper is "not checked yet" until a second student confirms it, and can be reported
-- [ ] Only the questions are shared, never the file or who sent it
 
 ## Sign-up: one short page after Google
 
@@ -36,14 +32,14 @@ Marked **(proposed)** below. Don't build these until Prince says yes.
 |---|---|---|
 | Alias | yes, one is suggested | the name others see. The Google name is never shown |
 | University or college | yes | finds papers from the same exam |
-| Course and branch **(proposed)** | yes | Civil and Computer students share a year and semester, but not papers |
+| Course and branch | yes | Civil and Computer students share a year and semester, but not papers |
 | Semester | yes | the year of study follows from it |
 | Phone number | no | only if the student wants to give it. Say what it is for, next to the field |
 
 - Looking around and the example need no login. "add my papers" asks for it.
 - The semester goes out of date: ask again when a new term starts.
 
-## Who sets the paper (proposed)
+## Who sets the paper
 
 Many colleges belong to one university and sit the same paper, so matching on the college alone
 would split students who share an exam. The profile keeps the college, and the match uses the
@@ -69,26 +65,45 @@ Match key: `exam_body + course + branch + semester + subject`.
 
 Decided: shared with the same course by default.
 
-- The upload page says it before sending: "students on your course will see these questions", with
+- The upload page says it before sending: "students on your course will see this paper", with
   a "keep it private" switch. Papers uploaded before this change stay private.
-- **Same release, not later:** today the app promises "only you see them". That wording in the app, the
+- **Same release, not later:** today the app promises "only you see them" and "the file is deleted once it's read". That wording in the app, the
   privacy page and the privacy rules in CLAUDE.md must change in the release that turns sharing on.
   Sharing never goes live while any of them still says uploads are private.
 
-How it works **(proposed)**:
+How it works:
 
-- Share the questions, marks, topics and year. Never the file, and never who sent it.
+- Share the paper's pages, its questions, marks, topics and year. Who sent it stays hidden **(proposed)**.
+
+Showing the paper safely **(proposed, for part 2)**:
+
+- Keep page images, never the original file: they can't carry scripts, and hidden details such as the
+  author or the place of a photo are gone. The student's browser turns a PDF into images before
+  sending, because the server has only 256 MB of memory.
+- Before sending, the student looks at the pages and confirms there is no name, seat number or
+  handwriting on them, and can cover a part of a page. Covering happens in their browser, so we
+  never receive what is under it.
+- Images live in a private Supabase bucket. Our server checks the login and the match key on every
+  request and sends the image itself. No public links, and no page for search engines.
+- CLAUDE.md now says "never serve uploads publicly". That still holds: only logged-in students on the
+  same course can open a paper. Part 2 writes this exception into the upload rules.
+- Some universities may object to their papers being passed on. "report this paper" includes "this
+  shouldn't be shared", and a takedown removes the images at once.
+- Free storage is limited: shrink each page image, and show Prince how much is used.
+
+What others see about trust:
+
 - A wrong or fake paper would mislead a whole class: show "added by 1 student, not checked yet"
   until a second student uploads the same paper or confirms it, and give everyone "report this paper".
   Enough reports hide it until we review it.
 - The same paper uploaded twice is counted once (file hash, and exam body + subject + year + session).
-- Deleting an account removes the profile. Shared questions stay without any link to the person;
+- Deleting an account removes the profile. Shared papers stay without any link to the person;
   the privacy page and the delete screen say so.
 
 ## Where it lives
 
 Supabase Postgres: `profiles`, `exam_bodies`, `colleges`, `subjects`, `topics`, `papers`, `questions`,
-`paper_confirmations`, `paper_reports`. Squads, focus, aura and unlocks stay in SQLite, tied to the account id.
+`paper_pages`, `paper_confirmations`, `paper_reports`. Squads, focus, aura and unlocks stay in SQLite, tied to the account id.
 
 - Only our server talks to Supabase. The secret key lives in Embarko's App setup tab, never in the
   browser bundle. Row level security is on for every table, with no public policies.
