@@ -2,14 +2,15 @@ import { Link } from "react-router";
 import { APP_NAME, TAGLINE } from "@shared/brand";
 import type { SubjectSummary } from "@shared/types";
 import { Disclaimer } from "../components/Disclaimer";
-import { ArrowRight } from "../components/Icons";
-import { InkStamp, Sticker, TornSlip } from "../components/stamp";
-import { deg, vars } from "../components/stamp/style";
+import { ArrowRight, ChevronRight } from "../components/Icons";
+import { Sticker, TornSlip } from "../components/stamp";
+import { plural } from "../lib/format";
 import { useAlias, useAuraTotal, useSubjects } from "../lib/subjects";
 import { PC, useMedia } from "../lib/useMedia";
 import DesktopHome from "./home/DesktopHome";
 import styles from "./Home.module.css";
 
+/** Phones and tablets: pick a subject and what to do with it. The rest is in the dock (Nav.tsx). */
 export default function Home() {
   const subjects = useSubjects();
   const alias = useAlias();
@@ -19,7 +20,6 @@ export default function Home() {
   const open = list.filter((s) => s.status === "open");
   const soon = list.filter((s) => s.status === "soon");
   const locked = list.filter((s) => s.status === "locked");
-  const first = open[0];
 
   if (desktop) return <DesktopHome subjects={subjects} alias={alias} aura={aura} />;
 
@@ -40,68 +40,57 @@ export default function Home() {
         <p className={styles.tagline}>{TAGLINE.toUpperCase()}</p>
       </header>
 
-      <section className={styles.hero} aria-labelledby="hero-title">
-        <p className={styles.kicker}>END-SEMS LOADING. ARE YOU…</p>
-        <h2 id="hero-title" className={styles.heroTitle}>
-          not
-          <br />
-          cooked<span className={styles.q}>?</span>
+      <section className={styles.subjects} aria-labelledby="pick">
+        <h2 id="pick" className={styles.pick}>
+          pick your subject<span className={styles.q}>.</span>
         </h2>
-        {first?.topRepeatCount ? <RepeatSeal count={first.topRepeatCount} /> : null}
-        <Sticker tone="violet" shape="bubble" rotate={5} className={styles.bubble}>
-          clock the lore
-        </Sticker>
-      </section>
 
-      <Link to={first ? `/s/${first.code}` : "/"} className={styles.lockIn} aria-disabled={!first}>
-        lock in
-        <span className={styles.lockInArrow}>
-          <ArrowRight />
-        </span>
-      </Link>
-
-      <nav className={styles.doors} aria-label="You and your squad">
-        <Link to="/focus">focus</Link>
-        <Link to="/squad">squad</Link>
-        <Link to="/passport">passport</Link>
-      </nav>
-
-      <section className={styles.subjects} aria-label="Subjects">
-        {subjects.state === "loading" && <TornSlip className={styles.slip}>loading the lore…</TornSlip>}
+        {subjects.state === "loading" && <TornSlip className={`${styles.slip} ${styles.waiting}`}>loading the lore…</TornSlip>}
         {subjects.state === "error" && (
           <TornSlip className={styles.slip}>
-            <span className={styles.slipTitle}>the lore didn't load.</span>
-            <span className={styles.slipMeta}>check your connection and refresh.</span>
+            <span className={styles.name}>the lore didn't load.</span>
+            <span className={styles.meta}>check your connection and refresh.</span>
           </TornSlip>
         )}
 
-        {open.map((s, i) => (
-          <OpenSlip key={s.code} s={s} rotate={i % 2 ? 0.8 : -1} hot={i === 0} />
+        {open.map((s) => (
+          <OpenSubject key={s.code} s={s} />
         ))}
 
-        {soon.map((s, i) => (
-          <TornSlip key={s.code} className={styles.slip} rotate={i % 2 ? -0.6 : 0.8}>
-            <span className={styles.slipTitle}>{s.shortName}</span>
-            <span className={styles.slipMeta}>papers landing soon</span>
-            <Sticker tone="lime" mono rotate={-6} className={styles.soonTag}>
-              SOON
-            </Sticker>
-          </TornSlip>
-        ))}
-
-        {locked.length > 0 && (
-          <div className={styles.classified}>
-            <div className={styles.bars} aria-hidden="true">
-              <span />
-              <span />
-            </div>
-            <p className={styles.classifiedMeta}>+{locked.length} subjects classified</p>
-            <Link to="/unlock" className={styles.declassify}>
-              declassify
-            </Link>
-          </div>
+        {list.length > 0 && (
+          <ul className={styles.rest}>
+            {soon.map((s) => (
+              <li key={s.code} className={styles.row}>
+                <span>{s.shortName}</span>
+                <span className={styles.tag}>soon</span>
+              </li>
+            ))}
+            {locked.length > 0 && (
+              <li>
+                <Link to="/unlock" className={styles.row}>
+                  <span>
+                    {plural(locked.length, "locked subject")}
+                    <small>bring 2 friends or an old paper</small>
+                  </span>
+                  <span className={styles.go}>
+                    declassify <ChevronRight size={16} />
+                  </span>
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link to="/upload" className={styles.row}>
+                <span>
+                  got your own papers?
+                  <small>get a radar made from them</small>
+                </span>
+                <span className={styles.go}>
+                  add <ChevronRight size={16} />
+                </span>
+              </Link>
+            </li>
+          </ul>
         )}
-        {locked.length > 0 && <p className={styles.legends}>Bring 2 friends or drop a pre-2023 paper. Legends only.</p>}
       </section>
 
       <footer className={styles.footer}>
@@ -109,39 +98,39 @@ export default function Home() {
         <Link to="/privacy" className={styles.privacy}>
           privacy
         </Link>
-        <Link to="/upload" className={styles.privacy}>
-          add a paper
-        </Link>
       </footer>
     </main>
   );
 }
 
-function OpenSlip({ s, rotate, hot }: { s: SubjectSummary; rotate: number; hot: boolean }) {
-  const meta = [
-    s.papers ? `${s.papers} papers` : null,
-    s.questions ? `${s.questions} Qs` : null,
-    s.clockIt ? `${s.clockIt.toLowerCase()} = main character` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+/** An open subject with its three ways in, so nobody has to guess where to tap. */
+function OpenSubject({ s }: { s: SubjectSummary }) {
+  const to = `/s/${s.code}`;
   return (
-    <Link to={`/s/${s.code}`} className={`dq-torn ${styles.slip} ${styles.slipLink} ${hot ? styles.slipHot : ""}`} style={vars({ rot: deg(rotate) })}>
-      <span className={styles.slipTitle}>{s.name}</span>
-      <span className={styles.slipMeta}>{meta}</span>
-      {hot && (
-        <InkStamp shape="box" tone="red" rotate={8} className={styles.hot}>
-          HOT
-        </InkStamp>
-      )}
-    </Link>
+    <article className={`dq-torn ${styles.slip}`}>
+      <h3 className={styles.name}>
+        <Link to={to}>{s.name}</Link>
+      </h3>
+      <p className={styles.meta}>{[plural(s.papers ?? 0, "paper"), plural(s.questions ?? 0, "question")].join(" · ")}</p>
+      {s.topRepeatCount ? <RepeatSeal count={s.topRepeatCount} /> : null}
+      <div className={styles.ways}>
+        <Link to={to} className={styles.main}>
+          see what repeats
+          <span className={styles.arrow}>
+            <ArrowRight />
+          </span>
+        </Link>
+        <Link to={`${to}/mock`}>mock paper</Link>
+        <Link to={`${to}/practice`}>practice</Link>
+      </div>
+    </article>
   );
 }
 
 /** Round "certified not cooked" seal with the subject's top repeat count. */
 function RepeatSeal({ count }: { count: number }) {
   return (
-    <svg className={`dq-ink ${styles.seal}`} viewBox="0 0 120 120" role="img" aria-label={`${count} times repeated`}>
+    <svg className={`dq-ink ${styles.seal}`} viewBox="0 0 120 120" role="img" aria-label={`One question came up ${count} times`}>
       <defs>
         <path id="dq-seal-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
       </defs>
