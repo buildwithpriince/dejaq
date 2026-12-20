@@ -350,6 +350,36 @@ Phase 6, but ask Prince about them when it starts:
 > test, and run them in GitHub Actions on every push. Run Lighthouse mobile and
 > fix anything below SPEC §10 targets.
 
+**Session 1, security (done 20 Dec).** Line numbers are from before the fixes (commit `d50dc38`).
+
+| Finding | Where | Severity | Fix | Test |
+|---|---|---|---|---|
+| A 10 MB PDF full of `/ObjStm` froze the server for minutes (the check grew with the square of the file size), and everyone waits on the one process | `server/lib/fileCheck.ts:63` | high | every search is bounded or moves forward; 10 MB takes well under 1.5 s | `uploads.test.ts`, 6 hostile files |
+| Every `*.embarko.app` app counts as the same site (not on the public suffix list), so SameSite=Lax let a page there send a form here with a student's cookie | `server/app.ts:112` | medium | `server/lib/sameOrigin.ts`: changes only from our own pages | `session.test.ts` |
+| The same neighbours could plant their own session cookie in a student's browser | `server/lib/session.ts:12` | medium | live cookie is `__Host-dq_sid`; devices from before keep their data and get a new token | `session.test.ts` |
+| A pile of contributed papers could fill the storage and block radar uploads too | `server/lib/uploadFiles.ts:26` | low | contributions stop at 240 of 300 MB | `uploads.test.ts` |
+| A crash during a backup left a full copy of the database on disk | `server/routes/admin.ts:132` | low | removed at the next start | `uploads.test.ts` |
+| "Most solved" in a squad went up by tapping one card over and over | `server/lib/db/events.ts:61` | low | counts ratings that earned aura | `squads.test.ts` |
+| `/privacy` didn't say that downloaded backups still hold deleted data | `src/pages/you/Privacy.tsx:97` | low | says so | text only |
+| A query was put together from strings (constants only, not exploitable) | `server/lib/db/uploads.ts:82` | info | one fixed query | existing upload tests |
+
+Looked at and left as it is:
+- Browsers from before 2023 don't send `Sec-Fetch-Site`, so there a neighbour app could still send a
+  form to `/api/upload`. JSON routes and DELETE stay closed to it.
+- `GET /api/subjects/:code` and the squad board write small bookkeeping (radar opened, finished weeks).
+  Neither gives a stranger anything.
+- One network can use up the day's AI calls (`AI_DAILY_CAP`) with several new devices. A tighter
+  limit per network would lock out a hostel on one wifi.
+
+- [x] `npm audit --omit=dev`: 0 vulnerabilities. No secrets in the git history
+- [x] CSP in the browser console: no violations on any route (production build) or on the live home
+      page with the badge; all three badge hashes match
+- [ ] After the deploy: open the live app on a phone that used it before. Alias and aura are still there
+- [ ] Delete old backup files from the laptop now and then: the privacy page says we do
+
+**Session 2, QA (open):** 360, 390 and desktop on every screen, smoke test against the live URL, axe,
+the offline test, GitHub Actions and Lighthouse.
+
 ## Phase 9 — Ship + submit (27–31 Dec)
 
 - Deploy the final build to the same Embarko app and test the live link on 2 phones.

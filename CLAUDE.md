@@ -136,6 +136,10 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   in an `httpOnly`, `Secure`, `SameSite=Lax` cookie and stores only its SHA-256
   hash. No tokens in localStorage, no tokens in URLs. The `Secure` flag is set
   when `NODE_ENV === "production"`, so local dev and supertest work over http.
+  Live the cookie is `__Host-dq_sid` (locally `dq_sid`): every `*.embarko.app` app is the
+  same site as ours, and only the `__Host-` prefix stops one from planting a cookie here.
+- For the same reason `server/lib/sameOrigin.ts` refuses every change whose `Sec-Fetch-Site`
+  isn't `same-origin`. SameSite=Lax alone does not protect us on this host.
 - Every state-changing route: POST/PUT/DELETE only, session required, zod-validated.
   Reject unknown fields (`.strict()`).
 - Authorisation on every read: squad data only for members; admin routes need
@@ -166,7 +170,7 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   device, because one squad on the same wifi would use up 300; `/api/upload` 5 / hour per device;
   any AI route 10 / hour per device and a daily global cap (`AI_DAILY_CAP`).
 - Uploads: PDF/JPEG/PNG/WebP only, checked by magic bytes, max 10 MB, max 12
-  pages. Store under `${DATA_DIR}/uploads/` with a random file name. Never serve
+  pages. Checking a file must take linear time: one slow file stops the app for everyone. Store under `${DATA_DIR}/uploads/` with a random file name. Never serve
   uploads publicly, never execute them, never trust the original file name.
 - AI input is untrusted data. Paper text goes in a clearly delimited data block;
   the model must return JSON matching a zod schema or the result is discarded.
