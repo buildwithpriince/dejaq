@@ -161,7 +161,9 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
 - Proxy: `app.set("trust proxy", 2)`: Embarko has two proxies in front of the app
   (see Embarko platform notes).
   Never read `X-Real-IP`. Never log full IP addresses.
-- Rate limits: global 300 req / 15 min per IP; `/api/upload` 5 / hour per device;
+- Rate limits: global 300 req / 15 min per IP, except the two calls that repeat by
+  themselves (focus heartbeat, squad board): 3000 / 15 min per IP and 20 / min per
+  device, because one squad on the same wifi would use up 300; `/api/upload` 5 / hour per device;
   any AI route 10 / hour per device and a daily global cap (`AI_DAILY_CAP`).
 - Uploads: PDF/JPEG/PNG/WebP only, checked by magic bytes, max 10 MB, max 12
   pages. Store under `${DATA_DIR}/uploads/` with a random file name. Never serve

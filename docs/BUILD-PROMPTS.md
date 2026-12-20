@@ -299,11 +299,23 @@ Left for later: approved papers are added to the subject data by hand with the s
 > that opens on tap, data page with MRZ lines, B2-Passport-Stamps visa page)
 > with all stamp rules from SPEC §6. Squad endpoints must reject non-members.
 
-- [ ] 2 phones in one squad see each other within 15 s
-- [ ] Non-member gets 403 on /squads/:id/live
-- [ ] Phone-down mode keeps counting for 10 min with the phone face-down
-- [ ] Creator can remove a member and rotate the code
-- [ ] Each stamp can be earned in a test
+- [x] 2 phones in one squad see each other within 15 s (two separate browsers in
+      `e2e/squad.spec.ts`; two real phones are still to do on the live site)
+- [x] Non-member gets 403 on /squads/:id/live, whether or not the squad exists
+- [ ] Phone-down mode keeps counting for 10 min with the phone face-down.
+      20 Dec: 10 real minutes in Edge on a PC gave 10 minutes and 10 aura. Still to do on a real phone, where
+      the screen lock matters
+- [x] Creator can remove a member and rotate the code
+- [x] Each stamp can be earned in a test (`tests/focus.test.ts`, `tests/squads.test.ts`)
+
+Decided while building (Phase 6):
+- One squad per student. Removing someone also changes the join code, or they could walk back in.
+- The heartbeat and the squad board have their own rate limit (see CLAUDE.md).
+- Practice pays aura only when a question is new or due again, so rating one card over and over
+  earns nothing. A mock paper done in under 10 minutes earns nothing either.
+- The build ignores `.env` (`envDir: false`): a local `NODE_ENV=development` made a development
+  bundle without the offline worker. The live site never had an `.env`.
+- `/break` (the game) is Phase 7. The break timer itself already runs on `/focus`.
 
 Still open from earlier phases (Prince, 17 Dec: don't forget these). None of them blocks building
 Phase 6, but ask Prince about them when it starts:
