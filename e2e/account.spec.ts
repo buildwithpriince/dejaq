@@ -58,7 +58,7 @@ test("log in, fill in the page, log out, and find everything again", async ({ pa
   await expectClean(page, "filled in, with a problem");
   await page.getByLabel("phone number, only if you want").fill("");
   await save.click();
-  await expect(page).toHaveURL(/\/passport$/);
+  await expect(page).toHaveURL((url) => url.pathname === "/passport");
 
   await page.getByRole("link", { name: "my account" }).click();
   await expect(page.getByLabel("semester")).toHaveValue("5");
@@ -70,7 +70,7 @@ test("log in, fill in the page, log out, and find everything again", async ({ pa
 
   await page.getByRole("link", { name: "log in" }).click();
   await google(page, email);
-  await expect(page).toHaveURL(/\/passport$/); // the page is filled in, so it isn't asked again
+  await expect(page).toHaveURL((url) => url.pathname === "/passport"); // the page is filled in, so it isn't asked again
   await page.goto("/start");
   await expect(page.getByLabel("Alias")).toHaveValue(alias);
 });
@@ -101,7 +101,7 @@ test("a college that belongs to a university, one that is autonomous, and one th
   await page.getByLabel("semester").selectOption("2");
   await expectClean(page, "a course that isn't listed");
   await page.getByRole("button", { name: "that's me" }).click();
-  await expect(page).toHaveURL(/\/upload$/);
+  await expect(page).toHaveURL((url) => url.pathname === "/upload");
 
   await page.goto("/account");
   await expect(page.getByLabel("Your course", { exact: true })).toHaveValue("B.Voc");

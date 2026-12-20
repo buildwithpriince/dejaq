@@ -116,7 +116,9 @@ export default function Start() {
         {accounts && current === null && (
           <>
             {" "}
-            Been here before? <Link to="/account">log in</Link>
+            <Link to="/account" className={you.inText}>
+              Been here before? Log in.
+            </Link>
           </>
         )}
       </p>

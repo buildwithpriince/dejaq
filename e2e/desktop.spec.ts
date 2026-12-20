@@ -179,7 +179,7 @@ test("radar: actions sit beside the heatmap and stay in view", async ({ page }) 
 
 // Every page but home, at every PC width: fills the window, headline in view, nothing
 // tappable under the badge or smaller than 44px, no sideways scroll, no axe violations.
-const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/unlock", "/privacy", "/upload", "/upload?for=unlock", "/admin", "/i/nope", "/nope"];
+const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/upload", "/upload?for=unlock", "/admin", "/i/nope", "/nope"];
 for (const path of PAGES) {
   test(`${path}: has a PC layout at every width`, async ({ page }) => {
     await page.goto(path);
@@ -206,7 +206,7 @@ for (const path of PAGES) {
       expect(found.small, at).toEqual([]);
       expect(found.badge, at).toEqual([]);
       expect(found.cut, at).toEqual([]);
-      if (!["/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/unlock", "/privacy", "/admin", "/i/nope", "/nope", "/s/ds/receipt"].includes(path)) expect(found.width, `${at}: uses the width`).toBeGreaterThan(size.width * 0.8);
+      if (!["/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/account", "/unlock", "/privacy", "/admin", "/i/nope", "/nope", "/s/ds/receipt"].includes(path)) expect(found.width, `${at}: uses the width`).toBeGreaterThan(size.width * 0.8);
       if (size.width === 1024 || size.width === 1440) {
         await expectLayout(page, at);
         const axe = await new AxeBuilder({ page }).analyze();

@@ -94,7 +94,9 @@ function Login({ next, problem: first = "" }: { next: string; problem?: string }
       </button>
       <p className={styles.small}>
         Google tells us your name, email and picture. Other students never see them, only your alias.{" "}
-        <Link to="/privacy">what we keep</Link>
+        <Link to="/privacy" className={you.inText}>
+          what we keep
+        </Link>
       </p>
     </section>
   );
