@@ -77,12 +77,13 @@ export function deleteUpload(db: DB, id: string): void {
 
 /** Contributed papers waiting for a decision. */
 export function contributionTotals(db: DB, deviceId: string): { pending: number; approved: number } {
-  const count = (statuses: string) =>
-    db
-      .prepare(`SELECT COUNT(*) FROM uploads WHERE device_id = ? AND purpose = 'contribution' AND status IN (${statuses})`)
-      .pluck()
-      .get(deviceId) as number;
-  return { pending: count("'processing', 'pending_review'"), approved: count("'approved'") };
+  return db
+    .prepare(
+      `SELECT COUNT(CASE WHEN status IN ('processing', 'pending_review') THEN 1 END) AS pending,
+              COUNT(CASE WHEN status = 'approved' THEN 1 END) AS approved
+         FROM uploads WHERE device_id = ? AND purpose = 'contribution'`,
+    )
+    .get(deviceId) as { pending: number; approved: number };
 }
 
 /** True when the very same file was already contributed and not turned down. */
