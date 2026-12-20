@@ -16,8 +16,19 @@ who sits the same exam, so the app gets more useful with every upload.
 - A student adds a subject with its topics or its syllabus, then uploads past papers.
 - A student at the same university with the same year, semester and subject sees the papers
   others already added.
+- Uploads are shared with the same course by default (Prince, 20 Dec, passed on by the Phase 8
+  session). The upload screen has a "keep it private" switch, and papers already uploaded stay private.
 - Phone home: option 1, "Drop your papers" (https://claude.ai/artifact/KjRJNzPP8gF54KRog8od47).
   It doesn't lead with any one college's subject. Data Structures becomes the example.
+
+## Still open: Prince hasn't answered
+
+Marked **(proposed)** below. Don't build these until Prince says yes.
+
+- [ ] Ask for course and branch as well as semester
+- [ ] Match on the university (or autonomous college), not on the college alone
+- [ ] A shared paper is "not checked yet" until a second student confirms it, and can be reported
+- [ ] Only the questions are shared, never the file or who sent it
 
 ## Sign-up: one short page after Google
 
@@ -54,13 +65,19 @@ Match key: `exam_body + course + branch + semester + subject`.
    a syllabus on commas (CLAUDE.md, correctness rules).
 4. Upload papers. Each question is matched to those topics, as today.
 
-## Sharing papers (proposed)
+## Sharing papers
 
-Today the app promises "only you see them, and the file is deleted once it's read".
+Decided: shared with the same course by default.
 
-- Share the questions, marks, topics and year. Never the file, and never who sent it.
 - The upload page says it before sending: "students on your course will see these questions", with
   a "keep it private" switch. Papers uploaded before this change stay private.
+- **Same release, not later:** today the app promises "only you see them". That wording in the app, the
+  privacy page and the privacy rules in CLAUDE.md must change in the release that turns sharing on.
+  Sharing never goes live while any of them still says uploads are private.
+
+How it works **(proposed)**:
+
+- Share the questions, marks, topics and year. Never the file, and never who sent it.
 - A wrong or fake paper would mislead a whole class: show "added by 1 student, not checked yet"
   until a second student uploads the same paper or confirms it, and give everyone "report this paper".
   Enough reports hide it until we review it.
@@ -89,7 +106,8 @@ Each part is its own session and branch.
    anonymous device's data into the account, log out, delete my data. Update CLAUDE.md (privacy rule 2, stack,
    identity) and the privacy page.
 2. **Subjects and sharing** (Opus 5.5, high): add a subject, topics from a syllabus, uploads for any subject,
-   matching, sharing, confirm and report.
+   matching, sharing, confirm and report. Changes the "only you see them" wording in the app, the privacy page
+   and CLAUDE.md in the same release.
 3. **Screens** (Sonnet 5.5, medium): option 1 home with the full-width bar, subject cards, then the PC
    home without Data Structures questions. Replaces the phone home and dock on branch `nav-and-home`;
    the PC top links and the subject tabs there can stay.
