@@ -8,7 +8,7 @@ const main = (page: Page) => page.getByRole("navigation", { name: "Main" });
 const PLACES = ["subjects", "focus", "squad", "passport"];
 
 test("every page leads to the four places, and shows which one you are in", async ({ page }) => {
-  for (const [path, place] of [["/s/ds", "subjects"], ["/s/ds/mock", "subjects"], ["/upload", "subjects"], ["/unlock", "subjects"], ["/focus", "focus"], ["/break", "focus"], ["/squad", "squad"], ["/passport", "passport"], ["/passport/stamps", "passport"]] as const) {
+  for (const [path, place] of [["/s/ds", "subjects"], ["/s/ds/mock", "subjects"], ["/upload", "subjects"], ["/unlock", "subjects"], ["/focus", "focus"], ["/break", "focus"], ["/squad", "squad"], ["/passport", "passport"], ["/passport/stamps", "passport"], ["/account", "passport"]] as const) {
     await page.goto(path);
     await expect(main(page).getByRole("link"), path).toHaveText(PLACES);
     await expect(main(page).locator("[aria-current]"), path).toHaveText([place]);

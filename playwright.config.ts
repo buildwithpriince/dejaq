@@ -10,8 +10,13 @@ const part = () => 1 + Math.floor(Math.random() * 250);
 const live = /^https:/.test(process.env.E2E_BASE_URL ?? "");
 
 export default defineConfig({
-  // The stand-in for the AI that reads uploads (see e2e/server.env). Never against the live site.
-  ...(live ? {} : { webServer: { command: "node e2e/fake-gemini.mjs", url: "http://127.0.0.1:3101", reuseExistingServer: true } }),
+  // The stand-ins for the AI that reads uploads, and for Supabase and Google (see e2e/server.env). Never against the live site.
+  ...(live ? {} : {
+        webServer: [
+          { command: "node e2e/fake-gemini.mjs", url: "http://127.0.0.1:3101", reuseExistingServer: true },
+          { command: "node e2e/fake-supabase.mjs", url: "http://127.0.0.1:3102", reuseExistingServer: true },
+        ],
+      }),
   testDir: "e2e",
   timeout: 30_000,
   retries: 0,
