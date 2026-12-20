@@ -65,6 +65,17 @@ describe("GET /api/me", () => {
       unlocksAvailable: 0,
       unlocked: [],
       invited: null,
+      aura: { total: 0, week: 0 },
+      streak: 0,
+      passport: { number: expect.stringMatching(/^DJQ-\d{4}$/), issuedAt: expect.any(Number) },
+      stamps: [],
+      progress: {
+        LOCKED_IN: { done: 0, of: 7 },
+        TOUCH_GRASS: { done: 0, of: 5 },
+        LORE_KEEPER: { done: 0, of: expect.any(Number) },
+        SIDE_QUEST_HERO: { done: 0, of: expect.any(Number) },
+      },
+      focus: { today: 0, sinceBreak: 0 },
     });
   });
 });
@@ -294,22 +305,23 @@ describe("DELETE /api/me", () => {
     await call("post", "/practice/rate", { cookie: mine }, { questionId: QUESTIONS[0], rating: "kinda" }).expect(200);
     const { id } = t.db.prepare("SELECT id FROM devices WHERE alias = 'gone_soon'").get() as { id: string };
 
-    // Tables later phases write to: one row each, straight into the database.
+    // Every other table that can name this device: a row straight into the database.
     const run = (sql: string, ...args: unknown[]) => t.db.prepare(sql).run(...args);
     run("INSERT INTO squads (id, name, join_code, created_by, created_at) VALUES ('solo', 's', 'c1', ?, 0), ('shared', 's', 'c2', ?, 0)", id, id);
     const other = t.db.prepare("SELECT id FROM devices WHERE id <> ?").pluck().get(id) as string;
     run("INSERT INTO squad_members VALUES ('solo', ?, 0), ('shared', ?, 0), ('shared', ?, 0)", id, id, other);
-    run("INSERT INTO sessions_focus VALUES ('f', ?, 'ds', 'focus', 0, 0, NULL)", id);
+    run("INSERT INTO sessions_focus (id, device_id, kind, started_at, last_beat_at) VALUES ('f', ?, 'focus', 0, 0)", id);
+    run("INSERT INTO mock_runs (id, device_id, subject, started_at) VALUES ('m', ?, 'ds', 0)", id);
     run("INSERT INTO events (device_id, type, created_at) VALUES (?, 'practice', 0)", id);
     run("INSERT INTO stamps VALUES (?, 'LEGEND', 0)", id);
     run("INSERT INTO uploads (id, device_id, subject, file_path, mime, purpose, status, created_at) VALUES ('u', ?, 'ds', 'x', 'x', 'personal', 'ready', 0)", id);
-    run("INSERT INTO reports (id, device_id, target_type, target_id, reason, created_at) VALUES ('r', ?, 'question', 'q', 'x', 0)", id);
+    run("INSERT INTO reports (id, device_id, target_type, target_id, reason, created_at) VALUES ('r', ?, 'question', 'q', 'x', 0), ('about', ?, 'alias', ?, 'x', 0)", id, other, id);
 
     const tables = t.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").pluck().all() as string[];
     const mentions = () =>
       tables.filter((name) => t.db.prepare(`SELECT * FROM "${name}"`).all().some((row) => JSON.stringify(row).includes(id)));
     expect(mentions().sort()).toEqual(
-      ["devices", "events", "invite_credits", "practice_state", "reports", "sessions_focus", "squad_members", "squads", "stamps", "unlocks", "uploads"],
+      ["devices", "events", "invite_credits", "mock_runs", "practice_state", "reports", "sessions_focus", "squad_members", "squads", "stamps", "unlocks", "uploads"],
     );
 
     const res = await call("delete", "/me", { cookie: mine });

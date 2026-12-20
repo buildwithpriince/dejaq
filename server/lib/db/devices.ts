@@ -1,4 +1,5 @@
 import type { DB } from "./index.js";
+import { leaveAllSquads } from "./squads.js";
 
 export type SessionDevice = {
   id: string;
@@ -32,12 +33,12 @@ export function createDevice(db: DB, d: NewDevice): void {
   })();
 }
 
-export type Profile = { alias: string | null; usesRealName: boolean; inviteCode: string };
+export type Profile = { alias: string | null; usesRealName: boolean; inviteCode: string; createdAt: number };
 
 export function getProfile(db: DB, deviceId: string): Profile {
   const row = db
-    .prepare("SELECT alias, uses_real_name AS usesRealName, invite_code AS inviteCode FROM devices WHERE id = ?")
-    .get(deviceId) as { alias: string | null; usesRealName: number; inviteCode: string };
+    .prepare("SELECT alias, uses_real_name AS usesRealName, invite_code AS inviteCode, created_at AS createdAt FROM devices WHERE id = ?")
+    .get(deviceId) as { alias: string | null; usesRealName: number; inviteCode: string; createdAt: number };
   return { ...row, usesRealName: row.usesRealName === 1 };
 }
 
@@ -59,17 +60,19 @@ export function setAlias(db: DB, deviceId: string, alias: string, usesRealName: 
 /**
  * Deletes a device and everything that belongs to it. Most tables follow through
  * ON DELETE CASCADE. Uploads and reports would only lose their owner, so they are
- * deleted by hand, and a squad nobody is left in goes too.
+ * deleted by hand. It leaves its squad first, so the squad gets a new creator or goes too.
  * Returns the names of its uploaded files: the caller deletes those from disk.
  */
-export function deleteDevice(db: DB, deviceId: string): string[] {
+export function deleteDevice(db: DB, deviceId: string, now: number): string[] {
   return db.transaction((): string[] => {
+    leaveAllSquads(db, deviceId, now);
     const files = db
       .prepare("SELECT file_path FROM uploads WHERE device_id = ? AND file_path <> ''")
       .pluck()
       .all(deviceId) as string[];
     db.prepare("DELETE FROM uploads WHERE device_id = ?").run(deviceId);
-    db.prepare("DELETE FROM reports WHERE device_id = ?").run(deviceId);
+    // Reports it made, and reports about its alias.
+    db.prepare("DELETE FROM reports WHERE device_id = ? OR (target_type = 'alias' AND target_id = ?)").run(deviceId, deviceId);
     db.prepare("DELETE FROM devices WHERE id = ?").run(deviceId);
     db.prepare(
       `DELETE FROM squads WHERE created_by IS NULL

@@ -12,9 +12,11 @@ import { istDay } from "../../shared/time.js";
 import type { AdminQueueResponse } from "../../shared/types.js";
 import { UPLOAD_ID } from "../../shared/upload.js";
 import { backupDb, type DB } from "../lib/db/index.js";
+import { closeReport, openReports } from "../lib/db/reports.js";
 import { decideUpload, getUpload, markFileGone, reviewQueue } from "../lib/db/uploads.js";
 import type { Env } from "../lib/env.js";
 import type { UploadFiles } from "../lib/uploadFiles.js";
+import type { SubjectStore } from "../lib/subjects.js";
 import { storedHeading, type UploadReader } from "../lib/uploadReader.js";
 
 /** Wrong tokens per IP per 15 minutes. */
@@ -22,11 +24,14 @@ export const ADMIN_TRIES = 10;
 
 const Params = z.strictObject({ id: z.string().regex(UPLOAD_ID) });
 const DecisionBody = z.strictObject({ decision: z.enum(["approve", "reject"]) });
+const ReportBody = z.strictObject({ decision: z.enum(["dismiss", "reset-alias"]) });
 const EXTENSION: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
-export function adminRouter({ db, env, files, reader }: { db: DB; env: Env; files: UploadFiles; reader: UploadReader }): Router {
+type Deps = { db: DB; env: Env; files: UploadFiles; reader: UploadReader; subjects: SubjectStore };
+
+export function adminRouter({ db, env, files, reader, subjects }: Deps): Router {
   const router = Router();
 
   const tries = rateLimit({
@@ -52,6 +57,9 @@ export function adminRouter({ db, env, files, reader }: { db: DB; env: Env; file
   };
   router.use("/admin", tries, adminOnly);
 
+  const textOf = (id: string) =>
+    [...subjects.files.values()].flatMap((s) => [...s.questions, ...s.aiPool]).find((q) => q.id === id)?.text;
+
   router.get("/admin/queue", (_req, res) => {
     const body: AdminQueueResponse = {
       papers: reviewQueue(db).map((row) => ({
@@ -61,6 +69,10 @@ export function adminRouter({ db, env, files, reader }: { db: DB; env: Env; file
         mime: row.mime,
         createdAt: row.createdAt,
         heading: storedHeading(row),
+      })),
+      reports: openReports(db).map(({ alias, targetId, ...r }) => ({
+        ...r,
+        target: r.targetType === "alias" ? (alias ?? "(no alias anymore)") : `${targetId}: ${textOf(targetId) ?? "(no longer in the data)"}`,
       })),
       ai: reader.usage(),
     };
@@ -98,6 +110,20 @@ export function adminRouter({ db, env, files, reader }: { db: DB; env: Env; file
     if (body.data.decision === "reject") {
       files.remove(row.file);
       markFileGone(db, row.id);
+    }
+    res.status(204).end();
+  });
+
+  router.post("/admin/reports/:id", (req, res) => {
+    const params = Params.safeParse(req.params);
+    const body = ReportBody.safeParse(req.body);
+    if (!params.success || !body.success) {
+      res.status(400).json({ error: "bad request" });
+      return;
+    }
+    if (!closeReport(db, params.data.id, body.data.decision === "reset-alias")) {
+      res.status(404).json({ error: "not found" });
+      return;
     }
     res.status(204).end();
   });

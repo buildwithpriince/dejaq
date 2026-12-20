@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { extname, join } from "node:path";
 import cookieParser from "cookie-parser";
-import express, { type ErrorRequestHandler } from "express";
+import express, { type ErrorRequestHandler, type Request, type RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { makeAi, type Ai } from "./lib/ai.js";
@@ -15,11 +15,14 @@ import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
 import { uploadReader } from "./lib/uploadReader.js";
 import { adminRouter } from "./routes/admin.js";
+import { focusRouter } from "./routes/focus.js";
 import { healthRouter } from "./routes/health.js";
 import { invitesRouter } from "./routes/invites.js";
 import { meRouter } from "./routes/me.js";
 import { practiceRouter } from "./routes/practice.js";
+import { reportsRouter } from "./routes/reports.js";
 import { sessionRouter } from "./routes/session.js";
+import { squadsRouter } from "./routes/squads.js";
 import { subjectsRouter } from "./routes/subjects.js";
 import { uploadsRouter } from "./routes/uploads.js";
 
@@ -41,6 +44,11 @@ export type AppDeps = {
  * (1 would give the edge's IP, so every user would share one rate limit.)
  */
 export const TRUST_PROXY_HOPS = 2;
+
+/** The focus heartbeat (every 30 s) and the squad board (every 15 s). */
+const POLLING = /^(POST \/focus\/beat|GET \/squads\/[0-9a-f]{32}\/live)$/;
+/** Per 15 min. Enough for about 30 phones on one address that all study with the board open. */
+export const POLLS_PER_IP = 3000;
 
 export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects(), ai = makeAi(env) }: AppDeps) {
   const app = express();
@@ -71,15 +79,28 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   );
 
   // Global limit: 300 requests / 15 min per IP, on the API only (static files
-  // are cheap and one page load fetches several of them).
+  // are cheap and one page load fetches several of them). The two calls an open app
+  // repeats by itself are counted apart: a squad on one hostel wifi would use up 300 in
+  // minutes and lock out the whole network. They are limited per device as well.
+  const isPoll = (req: Request) => POLLING.test(`${req.method} ${req.path}`);
+  const tooMany: RequestHandler = (_req, res) => {
+    res.status(429).json({ error: "too many requests, slow down" });
+  };
+  const pollLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: POLLS_PER_IP,
+    standardHeaders: false,
+    legacyHeaders: false,
+    skip: (req) => !isPoll(req),
+    handler: tooMany,
+  });
   const globalLimit = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 300,
+    skip: isPoll,
     standardHeaders: "draft-8",
     legacyHeaders: false,
-    handler: (_req, res) => {
-      res.status(429).json({ error: "too many requests, slow down" });
-    },
+    handler: tooMany,
   });
 
   const networkHash = networkHasher(loadNetworkSalt(env.DATA_DIR));
@@ -89,18 +110,21 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   const reader = uploadReader({ db, env, files, subjects, ai });
 
   const api = express.Router();
-  api.use(globalLimit);
+  api.use(pollLimit, globalLimit);
   api.use(express.json({ limit: "100kb" }));
   api.use(cookieParser());
   api.use(sessionMiddleware(db));
   api.use(healthRouter(db));
   api.use(sessionRouter(db, env, newDeviceLimit));
-  api.use(meRouter(db, env, networkHash, files));
+  api.use(meRouter(db, env, networkHash, files, subjects));
   api.use(invitesRouter(db, env, subjects, newDeviceLimit));
   api.use(subjectsRouter(db, subjects, networkHash));
   api.use(practiceRouter(db, subjects, networkHash));
+  api.use(focusRouter(db, subjects));
+  api.use(squadsRouter(db));
+  api.use(reportsRouter(db, subjects));
   api.use(uploadsRouter({ db, files, subjects, reader }));
-  api.use(adminRouter({ db, env, files, reader }));
+  api.use(adminRouter({ db, env, files, reader, subjects }));
   api.use((_req, res) => {
     res.status(404).json({ error: "not found" });
   });

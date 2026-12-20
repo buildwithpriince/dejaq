@@ -1,6 +1,7 @@
 // Uploaded papers: one row per upload. The file itself is on disk (lib/uploadFiles.ts).
 
 import type { UploadProblem, UploadPurpose, UploadStatus } from "../../../shared/upload.js";
+import { awardStamp } from "./events.js";
 import type { DB } from "./index.js";
 
 export type UploadRow = {
@@ -108,12 +109,7 @@ export function decideUpload(db: DB, id: string, decision: "approve" | "reject",
       now,
       id,
     );
-    if (decision === "approve" && row.deviceId) {
-      db.prepare("INSERT INTO stamps (device_id, stamp, earned_at) VALUES (?, 'LEGEND', ?) ON CONFLICT DO NOTHING").run(
-        row.deviceId,
-        now,
-      );
-    }
+    if (decision === "approve" && row.deviceId) awardStamp(db, row.deviceId, "LEGEND", now);
     return true;
   })();
 }
