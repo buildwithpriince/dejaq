@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { expectLayout } from "./layout";
 
 // Paper Toss. A real break takes 45 focus minutes to earn, so the focus answers are
 // made up here (the rules are tested in tests/focus.test.ts).
@@ -22,6 +23,7 @@ async function expectClean(page: Page, where: string) {
   const size = await page.evaluate(() => ({ x: document.documentElement.scrollWidth - window.innerWidth, y: document.documentElement.scrollHeight - window.innerHeight }));
   expect(size.x, `${where} sideways`).toBeLessThanOrEqual(0);
   expect(size.y, `${where} fits one screen`).toBeLessThanOrEqual(0);
+  await expectLayout(page, where);
 }
 
 /** The end button is tall enough and clear of Embarko's badge (98×36, bottom-left). */

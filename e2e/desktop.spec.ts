@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expectLayout } from "./layout";
 
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
 
@@ -207,6 +208,7 @@ for (const path of PAGES) {
       expect(found.cut, at).toEqual([]);
       if (!["/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/unlock", "/privacy", "/admin", "/i/nope", "/nope", "/s/ds/receipt"].includes(path)) expect(found.width, `${at}: uses the width`).toBeGreaterThan(size.width * 0.8);
       if (size.width === 1024 || size.width === 1440) {
+        await expectLayout(page, at);
         const axe = await new AxeBuilder({ page }).analyze();
         expect(axe.violations.map((v) => `${at} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
       }

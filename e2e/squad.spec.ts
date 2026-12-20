@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { expectLayout } from "./layout";
 
 // Focus, squad, aura and passport (Phase 6). Makes squads, so it never runs on the live site.
 test.skip(!/localhost|127\.0\.0\.1/.test(process.env.E2E_BASE_URL ?? "localhost"), "writes squads: local only");
@@ -12,6 +13,7 @@ async function expectClean(page: Page, where: string) {
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.map((v) => `${where} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), where).toBeLessThanOrEqual(0);
+  await expectLayout(page, where);
 }
 
 async function phone(browser: Browser, options: BrowserContextOptions) {
