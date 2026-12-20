@@ -18,7 +18,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json --noEmit",
     "e2e": "playwright test",
     "smoke": "playwright test e2e/smoke.spec.ts --project=390",
-    "eval": "tsx scripts/eval-topics.ts"
+    "eval": "tsx scripts/eval-topics.ts",
+    "colleges:load": "tsx scripts/load-colleges.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
