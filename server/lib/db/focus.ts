@@ -15,7 +15,7 @@ type Raw = Omit<FocusRow, "phoneDown"> & { phoneDown: number };
 const row = (r: unknown): FocusRow | null => (r ? { ...(r as Raw), phoneDown: (r as Raw).phoneDown === 1 } : null);
 
 /** One focus minute per 60 s; beats arrive a little early or late. */
-const MINUTE_GUARD_MS = 55_000;
+export const MINUTE_GUARD_MS = 55_000;
 
 export const latestSession = (db: DB, deviceId: string): FocusRow | null =>
   row(db.prepare(`SELECT ${COLUMNS} FROM sessions_focus WHERE device_id = ? ORDER BY started_at DESC, CASE WHEN ended_at IS NULL THEN 0 ELSE 1 END, id LIMIT 1`).get(deviceId));

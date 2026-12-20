@@ -4,13 +4,19 @@ import { leaveAllSquads } from "./squads.js";
 export type SessionDevice = {
   id: string;
   alias: string | null;
+  /** Set when the device belongs to an account (accounts.ts). */
+  accountId: string | null;
 };
 
-/** Looks up a device by the SHA-256 hash of its session token. */
+/** Looks up a device by the SHA-256 hash of its session token: an anonymous one, or a logged-in browser of an account. */
 export function findDeviceBySessionHash(db: DB, sessionHash: string): SessionDevice | undefined {
   return db
-    .prepare("SELECT id, alias FROM devices WHERE session_hash = ?")
-    .get(sessionHash) as SessionDevice | undefined;
+    .prepare(
+      `SELECT id, alias, account_id AS accountId FROM devices WHERE session_hash = ? AND account_id IS NULL
+       UNION ALL
+       SELECT d.id, d.alias, d.account_id FROM account_sessions s JOIN devices d ON d.id = s.device_id WHERE s.session_hash = ?`,
+    )
+    .get(sessionHash, sessionHash) as SessionDevice | undefined;
 }
 
 export function replaceSessionHash(db: DB, deviceId: string, sessionHash: string): void {
