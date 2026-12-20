@@ -422,6 +422,21 @@ that need an id (`/upload/:id`, a real squad or invite link).
 - For a few minutes during the switch the old and new versions both answered, some script and style
   requests got 404 and the first smoke run failed. Don't deploy while judges may be visiting
 
+## Phase 8.5 — Getting around (20 Dec)
+
+Why: Prince found the phone home cluttered, and from most pages the only way on was back to home.
+
+- Every page leads to the same four places: subjects, focus, squad, passport
+  (`src/components/nav/Nav.tsx`). Phones and tablets: a dock right of the Embarko badge, inside the
+  strip `--badge-clear` keeps free. PC: links in the top row. Not on pages that are one task: alias,
+  invites, Wrapped, admin; the dock also hides during a running mock and the break game
+- Phone home: wordmark, "pick your subject", one card per open subject with its three ways in
+  (what repeats, mock paper, practice), then one line each for soon, locked and own papers
+- Phone subject pages: the subject's name as headline, four tabs that fit and stay at the top, the
+  radar's next step after the content instead of on top of it. PC: tabs moved under the headline
+- Checked by `e2e/nav.spec.ts`
+- [ ] Prince has looked at home and `/s/ds` on a phone and on a PC
+
 ## Phase 9 — Ship + submit (27–31 Dec)
 
 - Deploy the final build to the same Embarko app and test the live link on 2 phones.
