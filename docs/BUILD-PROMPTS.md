@@ -408,9 +408,19 @@ five pages scored 79 to 82. The server now compresses them once at start
 | `/` | 89 → 91 |
 | `/unlock` | 87 → 88 |
 
-The other nine scored 99 or 100 before the change and were not measured again. Not measured: the
-live site after a deploy, and pages that need an id (`/upload/:id`, a real squad or invite link).
+The other nine scored 99 or 100 before the change and were not measured again. Not measured: pages
+that need an id (`/upload/:id`, a real squad or invite link).
 `/` and `/unlock` still shift while loading (CLS 0.18 and 0.24), within the performance target.
+
+**Deploy (20 Dec, v12, commit `0fd07c9`, the same files as `main` after PR 10).** 1 of 5 deploys used.
+
+- [x] Health `{"ok":true,"db":"ok"}`, script and styles served with brotli or gzip, `npm run check:ip`
+      passes (a) and (b)
+- [x] Smoke walk against the live site: 3 of 3 passed
+- [x] Lighthouse mobile on the live site, performance: `/` 100, `/s/ds` 100, `/s/ds/wrapped` 95;
+      accessibility 100 on all three. The other routes were not measured live
+- For a few minutes during the switch the old and new versions both answered, some script and style
+  requests got 404 and the first smoke run failed. Don't deploy while judges may be visiting
 
 ## Phase 9 — Ship + submit (27–31 Dec)
 
