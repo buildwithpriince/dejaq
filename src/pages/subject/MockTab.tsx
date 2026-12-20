@@ -139,7 +139,7 @@ export default function MockTab() {
       )}
 
       {phase === "running" && (
-        <div className={styles.layout}>
+        <div className={styles.layout} data-one-task="">
           <div className={styles.desk}>
             <Timer deadline={deadline} onEnd={() => finish(deadline)} />
             <div className={`${shared.actions} ${styles.noPrint}`}>

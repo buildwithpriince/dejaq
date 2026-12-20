@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router";
 import { CATALOG } from "@shared/catalog";
 import { ChevronLeft } from "../../components/Icons";
+import { TopLinks } from "../../components/nav/Nav";
 import { Sticker } from "../../components/stamp";
 import { clock, useFocus } from "../../lib/focus";
 import { useSubject } from "../../lib/subjects";
@@ -13,8 +14,8 @@ import styles from "./Subject.module.css";
 
 const TABS = [
   { to: "", label: "radar", end: true, title: "what keeps coming back" },
-  { to: "repeats", label: "repeat offenders", end: false, title: "seen these q’s before" },
-  { to: "mock", label: "mock paper", end: false, title: "your practice paper" },
+  { to: "repeats", label: "repeat offenders", short: "repeats", end: false, title: "seen these q’s before" },
+  { to: "mock", label: "mock paper", short: "mock", end: false, title: "your practice paper" },
   { to: "practice", label: "practice", end: false, title: "lock in" },
 ];
 
@@ -27,7 +28,7 @@ export default function SubjectLayout() {
   const pc = useMedia(PC);
   const { run } = useFocus();
 
-  // The tab row scrolls sideways on phones: bring the open tab into view.
+  // The tab row can scroll sideways on a very narrow phone: bring the open tab into view.
   useEffect(() => {
     const row = tabs.current;
     const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -36,7 +37,7 @@ export default function SubjectLayout() {
 
   if (!entry) return <NotFound />;
 
-  // On a PC every tab has its own headline; phones keep one for the whole subject.
+  // On a PC every tab has its own headline; phones keep the subject's name.
   const tab = TABS.find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
 
   return (
@@ -53,21 +54,16 @@ export default function SubjectLayout() {
               <ChevronLeft />
             )}
           </Link>
-          <Sticker tone="ink" shape="tag" rotate={2} className={styles.badge}>
-            {pc ? entry.name : `${entry.shortName} · radar`}
-          </Sticker>
+          <TopLinks className={styles.places} />
+          {pc && (
+            <Sticker tone="ink" shape="tag" rotate={2} className={styles.badge}>
+              {entry.name}
+            </Sticker>
+          )}
         </div>
 
         <h1 className={styles.title}>
-          {pc ? (
-            tab.title
-          ) : (
-            <>
-              the lore,{" "}
-              <br />
-              stamped
-            </>
-          )}
+          {pc ? tab.title : entry.name}
           <span className={styles.dot}>.</span>
         </h1>
 
@@ -108,7 +104,7 @@ export default function SubjectLayout() {
                   end={t.end}
                   className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}
                 >
-                  {t.label}
+                  {pc ? t.label : (t.short ?? t.label)}
                 </NavLink>
               ))}
             </nav>

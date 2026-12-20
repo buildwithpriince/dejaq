@@ -54,7 +54,7 @@ export default function RadarTab() {
           got a paper of your own? add it
         </Link>
 
-        <div className={styles.actions}>
+        <div className={cx(styles.actions, styles.next)}>
           <Link to={`/s/${entry.code}/mock`} className={styles.primary}>
             print a mock paper
           </Link>
