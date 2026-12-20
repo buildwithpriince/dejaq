@@ -1,0 +1,208 @@
+/* Mockup B2-Break. The board takes whatever height is left, so the game and the
+   end button fit on one screen without scrolling. */
+
+.playing {
+  height: 100dvh;
+  min-height: 560px;
+}
+
+.pill {
+  padding: 6px 12px;
+  border: 3px solid var(--white);
+  border-radius: 999px;
+  background: var(--lime);
+  box-shadow: var(--sticker-shadow);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.kicker {
+  margin: 14px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.score .kicker {
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(36px, 11.8vw, 46px);
+  line-height: 0.96;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.052em;
+}
+
+.streak {
+  margin: 0;
+  text-align: right;
+}
+
+.streak b {
+  display: block;
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: -1.5px;
+}
+
+.streak span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.wind {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.wind svg {
+  color: var(--stamp-red);
+}
+
+.left {
+  transform: scaleX(-1);
+}
+
+.board {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin-top: 4px;
+  object-fit: contain;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.said {
+  margin: 4px 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.over {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: var(--stamp-red-ink);
+}
+
+.rule {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* ---------- PC: the game gets its own tall panel, the score stands beside it */
+@media screen and (min-width: 1024px) {
+  .page {
+    background: var(--sky);
+  }
+
+  .page .title {
+    font-size: min(7vw, 14vh, 124px);
+  }
+
+  .playing.page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    column-gap: 40px;
+    min-height: 600px;
+  }
+
+  .playing > header {
+    grid-column: 1 / -1;
+  }
+
+  .score {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3vh;
+    grid-column: 1;
+    margin-top: 4vh;
+  }
+
+  .streak {
+    text-align: left;
+  }
+
+  .streak b {
+    font-size: min(10vw, 18vh);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .streak span {
+    font-size: 15px;
+  }
+
+  .wind {
+    grid-column: 1;
+    justify-content: flex-start;
+    font-size: 15px;
+  }
+
+  .said {
+    grid-column: 1;
+    margin-top: 2vh;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .board {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    height: 100%;
+    margin: 0;
+    padding: 14px 0;
+    border-radius: var(--panel);
+    background: var(--paper);
+  }
+
+  .foot {
+    grid-column: 1;
+    grid-row: 5;
+    max-width: 440px;
+  }
+
+  .over {
+    text-align: left;
+  }
+
+  .rule {
+    color: var(--ink);
+    text-align: left;
+  }
+}

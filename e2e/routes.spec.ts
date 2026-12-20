@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/unlock", "/privacy", "/upload", "/upload/nope", "/admin", "/i/nope", "/nope"];
+const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/break", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/unlock", "/privacy", "/upload", "/upload/nope", "/admin", "/i/nope", "/nope"];
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
 
 /** Records every CSP violation, including ones that fire before app code runs. */
