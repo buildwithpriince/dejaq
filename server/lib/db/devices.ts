@@ -13,6 +13,10 @@ export function findDeviceBySessionHash(db: DB, sessionHash: string): SessionDev
     .get(sessionHash) as SessionDevice | undefined;
 }
 
+export function replaceSessionHash(db: DB, deviceId: string, sessionHash: string): void {
+  db.prepare("UPDATE devices SET session_hash = ? WHERE id = ?").run(sessionHash, deviceId);
+}
+
 export type NewDevice = {
   id: string;
   sessionHash: string;
