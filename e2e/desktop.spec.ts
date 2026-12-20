@@ -76,15 +76,15 @@ test("home: the q lands on the same question in every paper, then in your practi
   await expect(stickers.last()).toHaveCSS("opacity", "1", { timeout: 10_000 });
   for (const size of PC) {
     await page.setViewportSize(size);
-    await page.waitForTimeout(150);
-    const off = await page.evaluate(() => {
+    // The stickers move when the page sees its new size, which a slow machine takes a while to do.
+    const off = () => page.evaluate(() => {
       const hits = [...document.querySelectorAll("[data-hit]")].map((h) => h.getBoundingClientRect());
-      return [...document.querySelectorAll("[data-sticker]")].map((s, i) => {
+      return Math.max(...[...document.querySelectorAll("[data-sticker]")].map((s, i) => {
         const r = s.getBoundingClientRect();
         return Math.abs(r.left - hits[i]!.left) + Math.abs(r.top + r.height / 2 - hits[i]!.top - hits[i]!.height / 2);
-      });
+      }));
     });
-    expect(Math.max(...off), `${size.width}px: stickers sit on their question`).toBeLessThan(20);
+    await expect.poll(off, { message: `${size.width}px: stickers sit on their question` }).toBeLessThan(20);
   }
   await page.getByRole("button", { name: "bounce it again" }).click();
   await expect(stickers.last()).toHaveCSS("opacity", "0");
