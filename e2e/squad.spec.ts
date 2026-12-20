@@ -26,6 +26,8 @@ async function pickAlias(page: Page) {
   const alias = unique();
   await page.getByLabel("Alias").fill(alias);
   await page.getByRole("button", { name: "that's me" }).click();
+  // Leaving before the save is back would cancel it.
+  await expect(page).not.toHaveURL(/\/start/);
   return alias;
 }
 
