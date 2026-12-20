@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cx } from "../../components/stamp/style";
-import { BALL, BIN, BOARD, fly, position, throwFrom, windFor, type Flight, type Outcome, type Throw } from "../../lib/toss";
+import { BALL, BIN, BOARD, fly, position, throwFrom, throwFromDrag, windFor, type Flight, type Outcome, type Throw } from "../../lib/toss";
 import styles from "./Break.module.css";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -141,12 +141,13 @@ export function Toss({ over }: { over: boolean }) {
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(readBest);
   const [wind, setWind] = useState(() => windFor(Math.random()));
-  const [said, setSaid] = useState("flick up to throw");
+  const [said, setSaid] = useState("drag up to throw");
   const view = useRef({ shot: null as Shot | null, aim: 0, fan: 0 });
   const flying = useRef(false);
   const frame = useRef(0);
   const timer = useRef(0);
   const samples = useRef<{ x: number; y: number; t: number }[]>([]);
+  const start = useRef<{ x: number; y: number } | null>(null);
 
   const paint = useCallback(() => {
     const el = canvas.current;
@@ -238,6 +239,15 @@ export function Toss({ over }: { over: boolean }) {
     frame.current = requestAnimationFrame(step);
   }
 
+  /** Screen pixels for one board unit. */
+  const scaleOf = (el: HTMLElement) => Math.min(el.clientWidth / BOARD.w, el.clientHeight / BOARD.h);
+  const rest = () => {
+    start.current = null;
+    samples.current = [];
+    view.current.shot = null;
+    paint();
+  };
+
   const sample = (e: React.PointerEvent) => {
     const now = e.timeStamp;
     samples.current = [...samples.current.filter((s) => now - s.t < 120), { x: e.clientX, y: e.clientY, t: now }];
@@ -271,30 +281,39 @@ export function Toss({ over }: { over: boolean }) {
         className={styles.board}
         role="application"
         tabIndex={0}
-        aria-label="Paper toss. Flick upwards to throw. On a keyboard: left and right arrows aim, space throws."
+        aria-label="Paper toss. Drag or flick upwards to throw. On a keyboard: left and right arrows aim, space throws."
         onPointerDown={(e) => {
           if (over || flying.current) return;
           e.currentTarget.setPointerCapture(e.pointerId);
+          start.current = { x: e.clientX, y: e.clientY };
           samples.current = [];
           sample(e);
         }}
         onPointerMove={(e) => {
-          if (samples.current.length) sample(e);
+          const from = start.current;
+          if (!from || over) return;
+          sample(e);
+          // The ball leans after the finger, so it is clear the drag is being felt.
+          const k = scaleOf(e.currentTarget);
+          const lean = (px: number, min: number, max: number) => Math.max(min, Math.min(max, (px / k) * 0.35));
+          view.current.shot = { x: BALL.x + lean(e.clientX - from.x, -90, 90), y: BALL.y + lean(e.clientY - from.y, -110, 24), inside: false };
+          paint();
         }}
         onPointerUp={(e) => {
-          if (!samples.current.length) return;
+          const from = start.current;
+          if (!from) return;
           sample(e);
           const [first] = samples.current;
           const last = samples.current.at(-1)!;
-          samples.current = [];
+          rest();
           if (over || flying.current) return;
-          const el = e.currentTarget;
-          const scale = Math.min(el.clientWidth / BOARD.w, el.clientHeight / BOARD.h);
+          const k = scaleOf(e.currentTarget);
           const seconds = Math.max(16, last.t - first!.t) / 1000;
-          const v = throwFrom((last.x - first!.x) / scale / seconds, (last.y - first!.y) / scale / seconds);
+          const v = throwFromDrag((e.clientX - from.x) / k, (e.clientY - from.y) / k, (first!.y - last.y) / k / seconds);
           if (v) send(v);
+          else setSaid("drag up to throw");
         }}
-        onPointerCancel={() => (samples.current = [])}
+        onPointerCancel={rest}
         onKeyDown={(e) => {
           const turn = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
           const go = e.key === " " || e.key === "Enter";

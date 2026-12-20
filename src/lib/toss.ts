@@ -29,6 +29,19 @@ export function throwFrom(flickX: number, flickY: number): Throw | null {
   return { vx: vy * aim * 0.5, vy: -vy };
 }
 
+const DRAG_MIN = 30; // board units upwards before it counts as a throw
+const DRAG_POWER = 4.5; // flick speed a slow drag is worth, per unit dragged
+
+/**
+ * What a whole gesture throws: it went (dx, dy), and left the finger going up at `flickUp`.
+ * A quick flick counts by its speed, a slow drag (a trackpad, a mouse) by how far it went.
+ */
+export function throwFromDrag(dx: number, dy: number, flickUp: number): Throw | null {
+  if (dy > -DRAG_MIN) return null;
+  const up = Math.max(MIN_FLICK, flickUp, -dy * DRAG_POWER);
+  return throwFrom((up * dx) / -dy, -up);
+}
+
 /** A new fan speed for each throw: -4 to 4 in halves. Negative blows left. */
 export const windFor = (random: number) => Math.round((random * 2 - 1) * WIND_MAX * 2) / 2 || 0;
 

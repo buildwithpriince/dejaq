@@ -59,7 +59,7 @@ test("break: flick and keyboard both throw, and 15 minutes is a hard stop", asyn
   await expectTappable(page);
 
   const said = page.getByRole("status");
-  await expect(said).toHaveText("flick up to throw");
+  await expect(said).toHaveText("drag up to throw");
   await flick(page);
   await page.clock.runFor(2500);
   await expect(said).toHaveText(/it's in|short|fan|wide/);
@@ -67,6 +67,19 @@ test("break: flick and keyboard both throw, and 15 minutes is a hard stop", asyn
   await page.getByRole("application").press("Space");
   await page.clock.runFor(2500);
   await expect(said).toHaveText(/it's in|short|fan|wide/);
+
+  // a trackpad: a slow drag that stops before letting go
+  await page.clock.runFor(1000);
+  const board = (await page.getByRole("application").boundingBox())!;
+  const x = board.x + board.width / 2;
+  await page.mouse.move(x, board.y + board.height * 0.86);
+  await page.mouse.down();
+  await page.mouse.move(x, board.y + board.height * 0.4, { steps: 10 });
+  await page.clock.runFor(600);
+  await page.mouse.up();
+  await page.clock.runFor(300);
+  await expect(said).not.toHaveText("drag up to throw");
+  await page.clock.runFor(2500);
 
   await page.clock.fastForward(15 * 60_000);
   await page.clock.runFor(2000);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALL, BIN, fly, position, throwFrom, WIND_MAX, windFor } from "../src/lib/toss.js";
+import { BALL, BIN, fly, position, throwFrom, throwFromDrag, WIND_MAX, windFor } from "../src/lib/toss.js";
 
 const flick = (speed: number, sideways = 0, wind = 0) => fly(throwFrom(sideways, -speed)!, wind).outcome;
 
@@ -15,6 +15,18 @@ describe("paper toss", () => {
     for (const speed of [600, 800, 1000, 1200]) expect(flick(speed), `${speed}`).toBe("in");
     expect(flick(300)).toBe("short");
     expect(flick(2500)).toBe("over");
+  });
+
+  it("a slow drag counts by how far it went", () => {
+    const drag = (up: number, flickUp = 0) => {
+      const v = throwFromDrag(0, -up, flickUp);
+      return v && fly(v, 0).outcome;
+    };
+    expect(drag(10, 2000)).toBeNull();
+    expect(drag(-100)).toBeNull();
+    expect([drag(60), drag(150), drag(256), drag(320)]).toEqual(["short", "in", "in", "in"]);
+    expect(drag(460)).toBe("over");
+    expect(drag(60, 900)).toBe("in"); // a short quick flick
   });
 
   it("aim and the fan move the ball", () => {
