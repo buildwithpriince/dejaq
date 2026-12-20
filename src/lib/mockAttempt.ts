@@ -15,6 +15,10 @@ const AttemptSchema = z.strictObject({
   scores: z.record(z.string(), z.number()),
   /** Your uploaded papers this mock was started with. */
   papers: z.array(UploadedPaperSchema).default([]),
+  /** The server's id for this attempt, until its score is in. */
+  runId: z.string().nullable().default(null),
+  /** What the score brought: 0 when the paper was done too fast to count. */
+  aura: z.number().nullable().default(null),
 });
 export type MockAttempt = z.infer<typeof AttemptSchema>;
 
@@ -30,6 +34,8 @@ export const freshAttempt = (marks: MockAttempt["marks"] = 60): MockAttempt => (
   scored: false,
   scores: {},
   papers: [],
+  runId: null,
+  aura: null,
 });
 
 export function loadAttempt(code: string): MockAttempt {

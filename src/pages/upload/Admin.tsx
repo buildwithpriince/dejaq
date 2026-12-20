@@ -52,6 +52,11 @@ export default function Admin() {
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     return "downloaded.";
   };
+  const settle = async (id: string, decision: "dismiss" | "reset-alias") => {
+    await call(token, `reports/${id}`, { decision });
+    await load();
+    return decision === "dismiss" ? "closed." : "alias gone. they'll be asked for a new one.";
+  };
   const decide = async (id: string, decision: "approve" | "reject") => {
     await call(token, `uploads/${id}`, { decision });
     await load();
@@ -108,6 +113,29 @@ export default function Admin() {
                   <button type="button" onClick={() => window.confirm("Reject? The file is deleted.") && void run(() => decide(p.id, "reject"))}>
                     reject
                   </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <h2 className={styles.part}>{plural(queue.reports.length, "report")}</h2>
+          <ul className={styles.queue}>
+            {queue.reports.map((r) => (
+              <li key={r.id}>
+                <h3>{r.reason.replaceAll("-", " ")}</h3>
+                <p>
+                  {r.targetType === "alias" ? "Alias" : "Question"} <b className={styles.target}>{r.target}</b>
+                  <br />
+                  Sent {istDay(r.createdAt)}. {r.note && `They wrote: “${r.note}”`}
+                </p>
+                <div>
+                  <button type="button" onClick={() => void run(() => settle(r.id, "dismiss"))}>
+                    {r.targetType === "alias" ? "it's fine" : "done"}
+                  </button>
+                  {r.targetType === "alias" && (
+                    <button type="button" onClick={() => window.confirm("Take this alias away?") && void run(() => settle(r.id, "reset-alias"))}>
+                      reset alias
+                    </button>
+                  )}
                 </div>
               </li>
             ))}

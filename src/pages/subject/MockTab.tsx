@@ -3,10 +3,15 @@ import { Link } from "react-router";
 import { APP_HOST, APP_NAME } from "@shared/brand";
 import { buildMock, MOCK_MARKS, mockSlots, scoreMock, type Mock, type MockSlot } from "@shared/mock";
 import { computeRadar } from "@shared/radar";
+import type { MockFinishResponse, MockStartResponse } from "@shared/types";
 import { withUploads } from "@shared/upload";
 import { Disclaimer } from "../../components/Disclaimer";
 import { FlapDigit, InkStamp } from "../../components/stamp";
+import { showAura } from "../../lib/aura";
+import { startFocus, stopFocus } from "../../lib/focus";
 import { freshAttempt, loadAttempt, newSeed, saveAttempt, type MockAttempt } from "../../lib/mockAttempt";
+import { postMine } from "../../lib/session";
+import { HttpError } from "../../lib/subjects";
 import { papersOf } from "../../lib/uploads";
 import { useSubjectContext } from "./context";
 import { Figure, KeyPoints, SourceTag } from "./QuestionBits";
@@ -43,9 +48,45 @@ export default function MockTab() {
     });
   };
 
-  const quit = () => {
-    if (window.confirm("Quit this paper? The clock resets.")) go({ startedAt: null });
+  /** The clock, the focus timer and the server's own start time, all from the same tap. */
+  const begin = () => {
+    const startedAt = Date.now();
+    go({ startedAt, papers, runId: null, aura: null });
+    void startFocus({ kind: "focus", subject: entry.code });
+    postMine<MockStartResponse>("/api/mock/start", { subject: entry.code }).then(
+      // Only for this paper: you may have quit and started another meanwhile.
+      ({ id }) => setAttempt((a) => (a.startedAt === startedAt ? { ...a, runId: id } : a)),
+      () => undefined, // the paper works without it, it just brings no aura
+    );
   };
+  const finish = (at: number) => {
+    go({ endedAt: at });
+    void stopFocus();
+  };
+  const quit = () => {
+    if (!window.confirm("Quit this paper? The clock resets.")) return;
+    go({ startedAt: null, runId: null });
+    void stopFocus();
+  };
+
+  // Your first score of a paper goes in once. If that fails, it goes the next time you are here.
+  const score = scoreMock(mock, scores);
+  const sending = useRef<string | null>(null);
+  const { runId } = attempt;
+  useEffect(() => {
+    if (phase !== "result" || !runId || sending.current === runId) return;
+    sending.current = runId;
+    postMine<MockFinishResponse>("/api/mock/finish", { mockId: runId, marksObtained: score.obtained, marksTotal: score.total }).then(
+      (res) => {
+        showAura(res.aura);
+        setAttempt((a) => (a.runId === runId ? { ...a, runId: null, aura: res.aura.gained } : a));
+      },
+      (err: unknown) => {
+        sending.current = null;
+        if (err instanceof HttpError && err.status === 404) setAttempt((a) => (a.runId === runId ? { ...a, runId: null } : a));
+      },
+    );
+  }, [phase, runId, score.obtained, score.total]);
 
   const setScore = (id: string, value: number | null) =>
     setAttempt((a) => {
@@ -85,7 +126,7 @@ export default function MockTab() {
               </button>
             </div>
             <div className={`${shared.actions} ${styles.noPrint}`}>
-              <button type="button" className={shared.primary} onClick={() => go({ startedAt: Date.now(), papers })}>
+              <button type="button" className={shared.primary} onClick={begin}>
                 lock in · {hours(mock.minutes)}
               </button>
               <button type="button" className={shared.secondary} onClick={() => window.print()}>
@@ -100,9 +141,9 @@ export default function MockTab() {
       {phase === "running" && (
         <div className={styles.layout}>
           <div className={styles.desk}>
-            <Timer deadline={deadline} onEnd={() => go({ endedAt: deadline })} />
+            <Timer deadline={deadline} onEnd={() => finish(deadline)} />
             <div className={`${shared.actions} ${styles.noPrint}`}>
-              <button type="button" className={shared.primary} onClick={() => go({ endedAt: Date.now() })}>
+              <button type="button" className={shared.primary} onClick={() => finish(Date.now())}>
                 done, mark it
               </button>
               <button type="button" className={shared.secondary} onClick={quit}>
@@ -121,7 +162,10 @@ export default function MockTab() {
           keyPoints={subject.keyPoints}
           scores={scores}
           onScore={setScore}
-          onBack={() => go({ endedAt: null })}
+          onBack={() => {
+            go({ endedAt: null });
+            void startFocus({ kind: "focus", subject: entry.code });
+          }}
           onDone={() => go({ scored: true })}
         />
       )}
@@ -130,6 +174,7 @@ export default function MockTab() {
         <Result
           mock={mock}
           scores={scores}
+          aura={attempt.aura}
           practiceTo={`/s/${entry.code}/practice`}
           onEdit={() => go({ scored: false })}
           onNew={() => go(freshAttempt(marks))}
@@ -357,12 +402,13 @@ function verdict(percent: number): { stamp: string; tone: "green" | "violet" | "
 type ResultProps = {
   mock: Mock;
   scores: Record<string, number>;
+  aura: number | null;
   practiceTo: string;
   onEdit: () => void;
   onNew: () => void;
 };
 
-function Result({ mock, scores, practiceTo, onEdit, onNew }: ResultProps) {
+function Result({ mock, scores, aura, practiceTo, onEdit, onNew }: ResultProps) {
   const score = scoreMock(mock, scores);
   const v = verdict(score.percent);
   return (
@@ -377,6 +423,9 @@ function Result({ mock, scores, practiceTo, onEdit, onNew }: ResultProps) {
           {v.stamp}
         </InkStamp>
         <p className={styles.line}>{v.line}</p>
+        {aura !== null && (
+          <p className={styles.percent}>{aura > 0 ? `+${aura} aura` : "done in under 10 minutes, so no aura for this one"}</p>
+        )}
         <button type="button" className={shared.more} onClick={onEdit}>
           change my marks
         </button>

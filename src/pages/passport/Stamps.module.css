@@ -1,0 +1,485 @@
+/* docs/design/B2-Passport-Stamps */
+.page {
+  position: relative;
+  isolation: isolate;
+  color: var(--paper);
+}
+
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 80% at 50% 30%, #2a2a2e 0%, #111113 70%);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin-left: -12px;
+  color: var(--paper);
+}
+
+.back:hover {
+  color: var(--white);
+}
+
+.top h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.045em;
+}
+
+.top p {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--on-night-muted);
+}
+
+.visa {
+  flex: 1;
+  margin-top: 8px;
+  padding: 16px 14px 22px;
+  border-radius: 4px 10px 10px 4px;
+  background-color: #f4efdf;
+  background-image:
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 13px, rgba(29, 43, 79, 0.05) 13px 14px),
+    repeating-linear-gradient(60deg, transparent 0 15px, rgba(216, 184, 106, 0.12) 15px 16px);
+  box-shadow:
+    0 30px 60px rgba(0, 0, 0, 0.5),
+    inset 14px 0 18px -14px rgba(0, 0, 0, 0.35);
+  color: var(--passport-navy);
+}
+
+.visaTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 6px;
+}
+
+.visaTop span:first-child {
+  font-family: var(--font-passport);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.visaTop span + span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.wait {
+  margin: 40px 6px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 134px;
+  text-align: center;
+}
+
+.grid li:last-child {
+  grid-column: 1 / -1;
+  min-height: 96px;
+}
+
+.grid b {
+  font-family: var(--font-display);
+  font-weight: var(--weight-black);
+}
+
+.stamp b {
+  max-width: 6.6em;
+  margin: 3px 0;
+  font-size: 19px;
+  line-height: 0.95;
+  white-space: normal;
+}
+
+.grid li .stamp {
+  padding: 10px 14px;
+}
+
+.stamp small {
+  font-size: 9.5px;
+}
+
+.pending {
+  width: 100%;
+  padding: 12px 8px;
+  border: 2px dashed rgba(29, 43, 79, 0.4);
+  border-radius: 18px;
+}
+
+.grid li:nth-child(odd) .pending {
+  border-radius: 40px;
+}
+
+.pending small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.pending b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.pending p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 16px;
+}
+
+.pending p + p {
+  font-weight: 800;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.gold,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 22px;
+  border: 2px solid var(--passport-gold);
+  border-radius: 999px;
+  background: none;
+  color: var(--passport-gold);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.gold {
+  flex: 1;
+  background: var(--passport-gold);
+  color: var(--passport-navy);
+}
+
+.line:hover {
+  color: var(--white);
+}
+
+:is(.gold, .line, .back):focus-visible {
+  outline-color: var(--white);
+}
+
+/* ---- 360×640 share card */
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.card p {
+  margin: 0;
+}
+
+.card .cardName {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -1.6px;
+  overflow-wrap: anywhere;
+}
+
+.card .cardFacts {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 10px 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.cardFacts b {
+  color: var(--lime);
+  font-size: 30px;
+  letter-spacing: -1.2px;
+}
+
+.cardFacts span {
+  margin-left: auto;
+  color: var(--passport-gold);
+}
+
+.cardPage {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 14px;
+  margin-bottom: 18px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: #f4efdf;
+  color: var(--passport-navy);
+}
+
+.card .cardPage p {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.8px;
+  text-align: center;
+}
+
+.cardPage span {
+  padding: 6px 10px 7px;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.4px;
+  transform: rotate(var(--rot, 0deg));
+}
+
+.cardPage span[data-tone="red"] {
+  color: var(--stamp-red-ink);
+}
+
+.cardPage span[data-tone="violet"] {
+  color: var(--violet);
+}
+
+.cardPage span[data-tone="green"] {
+  color: var(--green-stamp);
+}
+
+/* ---------- PC: every stamp is a colour tile */
+@media screen and (min-width: 1024px) {
+  .page::before {
+    background: var(--passport-navy);
+  }
+
+  .page {
+    color: var(--white);
+  }
+
+  .top {
+    gap: 12px;
+    margin-bottom: clamp(8px, 1.6vh, 20px);
+  }
+
+  .back {
+    margin-left: -10px;
+    color: var(--white);
+  }
+
+  .back svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .top h1 {
+    font-size: min(6vw, 12vh, 112px);
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .top p {
+    align-self: flex-end;
+    margin-bottom: 0.5em;
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.2vw, 40px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.045em;
+  }
+
+  .visa {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--white);
+  }
+
+  .visaTop {
+    display: none;
+  }
+
+  .wait {
+    margin: 20px 0;
+    font-size: 22px;
+  }
+
+  .grid {
+    flex: 1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: clamp(10px, 0.9vw, 16px);
+    margin: 0;
+  }
+
+  .grid li,
+  .grid li:last-child {
+    grid-column: auto;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 180px;
+    padding: clamp(18px, 1.6vw, 30px);
+    border-radius: var(--panel);
+    background: rgba(255, 255, 255, 0.1);
+    text-align: left;
+  }
+
+  .grid li:last-child {
+    grid-column: span 2;
+  }
+
+  .grid li[data-earned="true"] {
+    background: var(--lime);
+    color: var(--ink);
+    animation: arrive 560ms calc(var(--i) * 70ms) var(--spring) backwards;
+  }
+
+  .grid li[data-earned="true"]:nth-child(3n + 2) {
+    background: var(--pink);
+  }
+
+  .grid li[data-earned="true"]:nth-child(3n) {
+    background: var(--sky);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(50px) scale(0.9);
+    }
+  }
+
+  .grid li .stamp {
+    flex: 1;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    animation: none;
+    color: inherit;
+    filter: none;
+    mix-blend-mode: normal;
+    font-family: var(--font-display);
+    text-align: left;
+    text-transform: lowercase;
+    transform: none;
+  }
+
+  .stamp b,
+  .pending b {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(28px, 2.7vw, 52px);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
+    text-transform: lowercase;
+  }
+
+  .stamp small:first-child,
+  .pending small {
+    display: none;
+  }
+
+  .stamp small {
+    margin-top: auto;
+    font-size: clamp(16px, 1.1vw, 20px);
+    letter-spacing: -0.02em;
+  }
+
+  .grid li .pending {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .pending p {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: clamp(16px, 1.1vw, 20px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .pending p + p {
+    margin: 0;
+    padding-top: 6px;
+    color: var(--lime);
+  }
+
+  .buttons {
+    justify-content: flex-end;
+    margin-top: clamp(14px, 2.2vh, 24px);
+  }
+
+  .gold,
+  .line {
+    flex: none;
+    min-height: clamp(58px, 7.6vh, 74px);
+    padding: 0 32px 2px;
+    border: 0;
+    font-size: clamp(19px, 1.4vw, 25px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+    transition: scale 300ms var(--spring);
+  }
+
+  .line {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .gold:hover,
+  .line:hover {
+    color: var(--ink);
+    scale: 1.05;
+  }
+}

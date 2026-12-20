@@ -92,6 +92,20 @@
   color: var(--ink-muted);
 }
 
+.flag {
+  min-height: var(--touch-min);
+  margin: -14px 0 -14px 4px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .reveal {
   margin-top: 14px;
   padding-top: 14px;

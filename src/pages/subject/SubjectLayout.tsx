@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useParams } from "react-router";
 import { CATALOG } from "@shared/catalog";
 import { ChevronLeft } from "../../components/Icons";
 import { Sticker } from "../../components/stamp";
+import { clock, useFocus } from "../../lib/focus";
 import { useSubject } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
@@ -24,6 +25,7 @@ export default function SubjectLayout() {
   const tabs = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const pc = useMedia(PC);
+  const { run } = useFocus();
 
   // The tab row scrolls sideways on phones: bring the open tab into view.
   useEffect(() => {
@@ -92,6 +94,9 @@ export default function SubjectLayout() {
               </Sticker>
               <Sticker tone="white" mono rotate={1.5} to={`/s/${entry.code}/receipt`}>
                 PRINT RECEIPT
+              </Sticker>
+              <Sticker tone="ink" mono rotate={-1} to="/focus" state={{ subject: entry.code }}>
+                {run?.kind === "focus" ? clock(run.shownMs) : run ? "ON BREAK" : "FOCUS"}
               </Sticker>
             </div>
 

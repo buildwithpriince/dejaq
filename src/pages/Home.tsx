@@ -5,7 +5,7 @@ import { Disclaimer } from "../components/Disclaimer";
 import { ArrowRight } from "../components/Icons";
 import { InkStamp, Sticker, TornSlip } from "../components/stamp";
 import { deg, vars } from "../components/stamp/style";
-import { useAlias, useSubjects } from "../lib/subjects";
+import { useAlias, useAuraTotal, useSubjects } from "../lib/subjects";
 import { PC, useMedia } from "../lib/useMedia";
 import DesktopHome from "./home/DesktopHome";
 import styles from "./Home.module.css";
@@ -13,6 +13,7 @@ import styles from "./Home.module.css";
 export default function Home() {
   const subjects = useSubjects();
   const alias = useAlias();
+  const aura = useAuraTotal();
   const desktop = useMedia(PC);
   const list = subjects.state === "ready" ? subjects.data : [];
   const open = list.filter((s) => s.status === "open");
@@ -20,7 +21,7 @@ export default function Home() {
   const locked = list.filter((s) => s.status === "locked");
   const first = open[0];
 
-  if (desktop) return <DesktopHome subjects={subjects} alias={alias} />;
+  if (desktop) return <DesktopHome subjects={subjects} alias={alias} aura={aura} />;
 
   return (
     <main className={styles.page}>
@@ -31,8 +32,9 @@ export default function Home() {
           </span>
         </h1>
         {alias !== undefined && (
-          <Sticker tone="lime" mono rotate={4} to="/start" className={styles.who}>
-            {alias ?? "pick your alias"}
+          <Sticker tone="lime" mono rotate={4} to={alias ? "/passport" : "/start"} className={styles.who}>
+            {alias ? `${alias} · ${aura.toLocaleString("en-IN")}` : "pick your alias"}
+            {alias && <span className="dq-sr"> aura, open your passport</span>}
           </Sticker>
         )}
         <p className={styles.tagline}>{TAGLINE.toUpperCase()}</p>
@@ -57,6 +59,12 @@ export default function Home() {
           <ArrowRight />
         </span>
       </Link>
+
+      <nav className={styles.doors} aria-label="You and your squad">
+        <Link to="/focus">focus</Link>
+        <Link to="/squad">squad</Link>
+        <Link to="/passport">passport</Link>
+      </nav>
 
       <section className={styles.subjects} aria-label="Subjects">
         {subjects.state === "loading" && <TornSlip className={styles.slip}>loading the lore…</TornSlip>}

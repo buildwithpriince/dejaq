@@ -1,0 +1,206 @@
+/* above everything, and never in the way of a tap */
+.pops {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.pop {
+  padding: 8px 16px;
+  border-radius: 999px;
+  outline: var(--sticker-outline);
+  background: var(--lime);
+  box-shadow: var(--sticker-shadow);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  rotate: -2deg;
+  animation: pop 2600ms both;
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  16%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}
+
+.tier {
+  width: min(100vw - 32px, 420px);
+  padding: 26px 22px 22px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+
+.tier::backdrop {
+  background: rgba(18, 18, 18, 0.72);
+}
+
+.tier h2 {
+  margin: 6px 0 0;
+  font-size: 34px;
+  font-weight: var(--weight-black);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.tier p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.tier .kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tier .stamp {
+  margin: 28px 0 24px;
+  padding: 8px 16px;
+  font-size: clamp(24px, 8vw, 34px);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.buttons button {
+  flex: 1;
+  min-height: 54px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buttons button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* 360×640 share card */
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.card p {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.card strong {
+  color: var(--lime);
+  font-size: 74px;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -4.5px;
+}
+
+.card span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media screen and (min-width: 1024px) {
+  .pops {
+    top: 22px;
+  }
+
+  .pop {
+    padding: 10px 24px 13px;
+    outline: 0;
+    box-shadow: none;
+    background: var(--ink);
+    color: var(--lime);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.04em;
+    rotate: 0deg;
+  }
+
+  .tier {
+    width: min(720px, 90vw);
+    padding: 44px;
+    border-radius: var(--panel);
+    background: var(--lime);
+    text-align: left;
+  }
+
+  .tier h2 {
+    font-size: 34px;
+  }
+
+  .tier .kicker {
+    font-family: inherit;
+    font-size: 20px;
+  }
+
+  .tier p {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .tier .stamp {
+    margin: 18px 0 22px;
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    filter: none;
+    mix-blend-mode: normal;
+    font-family: var(--font-display);
+    font-size: 96px;
+    font-weight: var(--weight-black);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    text-transform: lowercase;
+    rotate: 0deg;
+    --rot: 0deg !important;
+  }
+}

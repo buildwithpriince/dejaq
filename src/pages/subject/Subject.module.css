@@ -515,6 +515,12 @@
     background: var(--sky);
   }
 
+  .extras a + a + a {
+    background: var(--ink);
+    color: var(--lime);
+    font-variant-numeric: tabular-nums;
+  }
+
   .extras a:hover {
     filter: none;
     scale: 1.06;
