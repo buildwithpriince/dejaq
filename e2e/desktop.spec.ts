@@ -133,7 +133,7 @@ test("home: the repeats line up on their shared words, which become squares of t
 
 test("home: one click jumps to the subjects", async ({ page }) => {
   await openHome(page);
-  await page.getByRole("button", { name: "pick a subject" }).click();
+  await page.getByRole("link", { name: "subjects" }).click();
   const ds = page.getByRole("link", { name: /Data Structures/ });
   await expect(ds).toBeInViewport();
   await expect(page.getByRole("link", { name: "declassify" })).toBeVisible();
@@ -286,6 +286,7 @@ test("tablet: one wider column, the action bar clear of the badge", async ({ pag
     await page.waitForLoadState("networkidle");
     expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const bar = await box(page.getByRole("link", { name: "print a mock paper" }));
   expect(bar.x > BADGE.right || bar.y + bar.height <= 1024 - BADGE.height).toBe(true);
 });
