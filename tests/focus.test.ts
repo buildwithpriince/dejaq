@@ -221,6 +221,16 @@ describe("breaks and TOUCH GRASS", () => {
     }
   });
 
+  it("a break started again elsewhere keeps its clock", async () => {
+    const cookie = await newDevice();
+    focus(idOf(), 45);
+    const first = await start(cookie, { kind: "break" });
+    expect(first.elapsedMs).toBe(0);
+    wait(6 * MIN);
+    const again = await start(cookie, { kind: "break" });
+    expect([again.id, again.elapsedMs]).toEqual([first.id, 6 * MIN]);
+  });
+
   it("locking back in ends a break too", async () => {
     const cookie = await newDevice();
     focus(idOf(), 45);

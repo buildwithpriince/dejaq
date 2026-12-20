@@ -117,7 +117,7 @@ async function report(end: boolean): Promise<void> {
 }
 
 /** Starts a timer, or changes the one that runs (another subject, phone face-down). False when it didn't start. */
-export function startFocus(want: { kind: "focus" | "break"; subject?: string | null; phoneDown?: boolean; startedAt?: number }): Promise<boolean> {
+export function startFocus(want: { kind: "focus" | "break"; subject?: string | null; phoneDown?: boolean }): Promise<boolean> {
   const kind = want.kind;
   const subject = kind === "focus" ? (want.subject ?? null) : null;
   const phoneDown = want.phoneDown ?? false;
@@ -134,8 +134,9 @@ export function startFocus(want: { kind: "focus" | "break"; subject?: string | n
       showAura(res.aura);
       if (state.run && same && state.run.id === res.id) set({ run: { ...state.run, phoneDown } });
       else {
-        const startedAt = want.startedAt ?? Date.now();
-        begin({ id: res.id, kind, subject, phoneDown, startedAt, shownMs: kind === "break" ? Date.now() - startedAt : res.countedMs });
+        // A break may already be running (another tab): its clock carries on, by the server's count.
+        const startedAt = kind === "break" ? Date.now() - res.elapsedMs : Date.now();
+        begin({ id: res.id, kind, subject, phoneDown, startedAt, shownMs: kind === "break" ? res.elapsedMs : res.countedMs });
       }
       return true;
     } catch (err) {
@@ -177,7 +178,7 @@ function resume(): void {
       | null;
     if (!was) return;
     const alive = was.kind === "break" ? Date.now() - was.startedAt < BREAK_MS : Date.now() - was.at < LANDED_AFTER_MS;
-    if (alive) void startFocus({ kind: was.kind, subject: was.subject, startedAt: was.startedAt });
+    if (alive) void startFocus({ kind: was.kind, subject: was.subject });
     else sessionStorage.removeItem(KEY);
   } catch {
     // nothing usable was kept
