@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 import { expectLayout } from "./layout";
 
 // Where can I go from here? The same four places on every page: a dock on phones,

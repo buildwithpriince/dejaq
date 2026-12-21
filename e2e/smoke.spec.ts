@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./test";
 
 // The one walk a judge takes, at 390px: home → DS radar → Wrapped → share card → mock paper.
 // It reads only, so it is safe to run against the live site:

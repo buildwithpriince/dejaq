@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 import { expectLayout } from "./layout";
 
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";

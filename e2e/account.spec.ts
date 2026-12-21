@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 import { expectLayout } from "./layout";
 
 // Google and Supabase are played by e2e/fake-supabase.mjs, so this is for a local server only.

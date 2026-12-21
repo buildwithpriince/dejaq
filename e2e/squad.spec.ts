@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { expect, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { test } from "./test";
 import { expectLayout } from "./layout";
 
 // Focus, squad, aura and passport (Phase 6). Makes squads, so it never runs on the live site.
