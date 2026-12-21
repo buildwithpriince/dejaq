@@ -1,5 +1,5 @@
 // Google login, log out, the sign-up page and the college search (docs/PLAN-ACCOUNTS.md).
-// Without the Supabase variables every route here answers 503 and the rest of the app carries on.
+// Without the Supabase and Google variables every route here answers 503 and the rest of the app carries on.
 
 import { Router, type CookieOptions, type ErrorRequestHandler, type RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -14,14 +14,14 @@ import { addCollege, getStudyProfile, saveStudyProfile, searchColleges } from ".
 import { SupabaseError, type Supabase } from "../lib/db/supabase.js";
 import type { Env } from "../lib/env.js";
 import { HOUR, MINUTE, perDevice } from "../lib/limits.js";
-import { CALLBACK_PATH, finishLogin, LOGIN_MAX_MS, packFlow, readFlow, sameState, startLogin } from "../lib/login.js";
+import { CALLBACK_PATH, finishLogin, GoogleError, googleKeys, LOGIN_MAX_MS, packFlow, readFlow, sameState, startLogin } from "../lib/login.js";
 import { plainText } from "../lib/plainText.js";
 import { keepOldSession, newSession, requireSession, sessionCookieName, sessionCookieOptions, sessionOf } from "../lib/session.js";
 
 const id = z.string().regex(COLLEGE_ID);
 const NoBody = z.strictObject({}).optional();
 const LoginBody = z.strictObject({ next: z.string().regex(NEXT_PATH) });
-const Callback = z.object({ s: z.string().max(64), code: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/) });
+const Callback = z.object({ state: z.string().max(64), code: z.string().regex(/^[\w\-./~+=]{8,512}$/) });
 const ProfileBody = z.strictObject({
   collegeId: id,
   examBodyId: id,
@@ -38,6 +38,7 @@ export const LOGINS_PER_IP = 60;
 
 export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
   const router = Router();
+  const google = googleKeys(env);
   const session = sessionCookieName(env);
   const live = env.NODE_ENV === "production";
   const flowName = live ? "__Host-dq_login" : "dq_login";
@@ -45,7 +46,7 @@ export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
   const flowCookie: CookieOptions = { httpOnly: true, secure: live, sameSite: "lax", path: "/" };
 
   const needsSupabase: RequestHandler = (_req, res, next) => {
-    if (sb) return next();
+    if (sb && google) return next();
     res.status(503).json({ error: "accounts are off" });
   };
   const needsAccount: RequestHandler = (req, res, next) => {
@@ -57,7 +58,7 @@ export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
   const startLimit = loginLimit((_req, res) => {
     res.status(429).json({ error: "too many requests, slow down" });
   });
-  // Supabase counts every code we ask about against our server's one address. Without a limit
+  // Google counts every code we ask about against our one key. Without a limit
   // here, somebody sending made-up codes could stop the login for everyone.
   const finishLimit = loginLimit((_req, res) => res.redirect(303, "/account?login=failed"));
 
@@ -73,7 +74,7 @@ export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
       res.status(400).json({ error: "bad request" });
       return;
     }
-    const { url, flow } = startLogin(sb!, env, parsed.data.next);
+    const { url, flow } = startLogin(google!, env, parsed.data.next);
     res.cookie(flowName, packFlow(flow), { ...flowCookie, maxAge: LOGIN_MAX_MS });
     const body: LoginResponse = { url };
     res.json(body);
@@ -86,15 +87,15 @@ export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
     res.clearCookie(flowName, flowCookie);
     const sorry = (why: LoginProblem) => res.redirect(303, `/account?login=${why}`);
     const back = Callback.safeParse(req.query);
-    if (!sb || !flow) return sorry("expired");
+    if (!sb || !google || !flow) return sorry("expired");
     if (typeof req.query.error === "string") return sorry(req.query.error === "access_denied" ? "cancelled" : "failed");
-    if (!back.success || !sameState(back.data.s, flow.state)) return sorry("expired");
+    if (!back.success || !sameState(back.data.state, flow.state)) return sorry("expired");
 
     let accountId: string;
     try {
-      accountId = await finishLogin(sb, back.data.code, flow.verifier);
+      accountId = await finishLogin(sb, google, env, back.data.code, flow.verifier);
     } catch (err) {
-      console.error("[login]", err instanceof SupabaseError ? err.message : err);
+      console.error("[login]", err instanceof GoogleError || err instanceof SupabaseError ? `${err.name}: ${err.message}` : err);
       return sorry("failed");
     }
     // Looked up again: the device can have been deleted while we waited.

@@ -4,7 +4,7 @@
 import request from "supertest";
 import { expect } from "vitest";
 // @ts-expect-error plain JavaScript, shared with the browser tests
-import { KEY, startFakeSupabase } from "../../e2e/fake-supabase.mjs";
+import { loginEnv, startFakeSupabase } from "../../e2e/fake-supabase.mjs";
 import type { Ai } from "../../server/lib/ai.js";
 import type { College } from "../../shared/account.js";
 import type { OwnPaper, OwnSubjectsResponse } from "../../shared/own.js";
@@ -43,7 +43,7 @@ export function campus() {
       test++;
       if (c.t?.db.open) c.t.cleanup();
       c.fake.down = false;
-      c.t = makeTestApp({ ...(opts.ai ? { ai: opts.ai } : {}), env: { SUPABASE_URL: c.fake.url, SUPABASE_SECRET_KEY: KEY, ADMIN_TOKEN: ADMIN, ...opts.env } });
+      c.t = makeTestApp({ ...(opts.ai ? { ai: opts.ai } : {}), env: { ...loginEnv(c.fake.url), ADMIN_TOKEN: ADMIN, ...opts.env } });
     },
     sql: async (query: string, ...args: unknown[]) => (await c.fake.pg.query(query, args)).rows as Record<string, unknown>[],
 
@@ -56,9 +56,9 @@ export function campus() {
       const email = `own${++n}@example.test`;
       const start = await c.call("post", "/auth/google", "", { next: "/" });
       const url = new URL(start.body.url);
-      const state = new URL(url.searchParams.get("redirect_to")!).searchParams.get("s")!;
-      const code = await c.fake.codeFor(email, url.searchParams.get("code_challenge"));
-      return { email, sid: cookie(await c.call("get", `/auth/callback?s=${state}&code=${code}`, cookie(start, "dq_login")), "dq_sid") };
+      const state = url.searchParams.get("state")!;
+      const code = await c.fake.codeFor(email, url.searchParams);
+      return { email, sid: cookie(await c.call("get", `/auth/callback?state=${state}&code=${code}`, cookie(start, "dq_login")), "dq_sid") };
     },
     enrol: (sid: string, { examBody = "msu", college = examBody, course = `course ${test}`, branch = "CSE", semester = 3 }: Course = {}) =>
       c

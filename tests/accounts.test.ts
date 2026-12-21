@@ -1,7 +1,7 @@
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 // @ts-expect-error plain JavaScript, shared with the browser tests
-import { KEY, startFakeSupabase } from "../e2e/fake-supabase.mjs";
+import { CLIENT, loginEnv, startFakeSupabase } from "../e2e/fake-supabase.mjs";
 import { MERGED_TABLES, mergeDevice, SESSIONS_PER_ACCOUNT } from "../server/lib/db/accounts.js";
 import { addEvent, auraTotal } from "../server/lib/db/events.js";
 import { searchText } from "../server/lib/db/profiles.js";
@@ -22,7 +22,7 @@ afterAll(() => fake?.close());
 let t: ReturnType<typeof makeTestApp>;
 beforeEach(() => {
   fake.down = false;
-  t = makeTestApp({ env: { SUPABASE_URL: fake.url, SUPABASE_SECRET_KEY: KEY, ADMIN_TOKEN: ADMIN } });
+  t = makeTestApp({ env: { ...loginEnv(fake.url), ADMIN_TOKEN: ADMIN } });
 });
 afterEach(() => t.cleanup());
 
@@ -42,13 +42,13 @@ const someone = () => `student${++n}@example.test`;
 async function atGoogle(email: string, next = "/passport") {
   const start = await call("post", "/auth/google", "", { next }).expect(200);
   const url = new URL(start.body.url);
-  const state = new URL(url.searchParams.get("redirect_to")!).searchParams.get("s")!;
-  return { url, state, flow: cookie(start, "dq_login"), code: await fake.codeFor(email, url.searchParams.get("code_challenge")) };
+  const state = url.searchParams.get("state")!;
+  return { url, state, flow: cookie(start, "dq_login"), code: await fake.codeFor(email, url.searchParams) };
 }
 /** Logs in and gives back the new session cookie. */
 async function login(email: string, sid = "", next = "/passport") {
   const { state, flow, code } = await atGoogle(email, next);
-  const res = await call("get", `/auth/callback?s=${state}&code=${code}`, [flow, sid].filter(Boolean).join("; ")).expect(303);
+  const res = await call("get", `/auth/callback?state=${state}&code=${code}`, [flow, sid].filter(Boolean).join("; ")).expect(303);
   return { sid: cookie(res, "dq_sid"), to: res.headers.location, res };
 }
 const search = async (sid: string, q: string) => (await call("get", `/colleges?q=${encodeURIComponent(q)}`, sid).expect(200)).body.colleges as College[];
@@ -64,8 +64,9 @@ describe("logging in", () => {
   it("sends the student to Google with a hashed secret, and keeps the secret in an httpOnly cookie", async () => {
     const res = await call("post", "/auth/google", "", { next: "/upload" }).expect(200);
     const url = new URL(res.body.url);
-    expect(url.origin + url.pathname).toBe(`${fake.url}/auth/v1/authorize`);
-    expect(url.searchParams.get("redirect_to")).toMatch(/^http:\/\/localhost:3000\/api\/auth\/callback\?s=[\w-]{43}$/);
+    expect(url.origin + url.pathname).toBe(`${fake.url}/o/oauth2/v2/auth`);
+    expect(url.searchParams.get("redirect_uri")).toBe("http://localhost:3000/api/auth/callback");
+    expect(url.searchParams.get("state")).toMatch(/^[\w-]{43}$/);
     const set = setCookies(res)[0]!;
     expect(set).toMatch(/^dq_login=.*HttpOnly.*SameSite=Lax/);
     expect(res.body.url).not.toContain(set.split(".")[1]); // the secret itself stays in the cookie
@@ -126,7 +127,7 @@ describe("logging in", () => {
     const mine = await atGoogle(someone());
     const theirs = await atGoogle(someone());
     const back = async (state: string, code: string, jar: string) => {
-      const res = await call("get", `/auth/callback?s=${state}&code=${code}`, jar).expect(303);
+      const res = await call("get", `/auth/callback?state=${state}&code=${code}`, jar).expect(303);
       return [res.headers.location, cookie(res, "dq_sid")];
     };
     expect(await back(mine.state, mine.code, "")).toEqual(["/account?login=expired", ""]);
@@ -141,16 +142,16 @@ describe("logging in", () => {
 
   it("a state with letters outside ASCII is just a wrong one", async () => {
     const { flow, code } = await atGoogle(someone());
-    const res = await call("get", `/auth/callback?s=${encodeURIComponent("é".repeat(43))}&code=${code}`, flow).expect(303);
+    const res = await call("get", `/auth/callback?state=${encodeURIComponent("é".repeat(43))}&code=${code}`, flow).expect(303);
     expect(res.headers.location).toBe("/account?login=expired");
   });
 
-  it("stops asking Supabase about made-up codes after a while", async () => {
+  it("stops asking Google about made-up codes after a while", async () => {
     const { state, flow } = await atGoogle(someone());
-    const asked = () => fake.calls.filter((c: string) => c === "POST /auth/v1/token").length;
+    const asked = () => fake.calls.filter((c: string) => c === "POST /token").length;
     const before = asked();
     for (let i = 0; i < LOGINS_PER_IP + 5; i++) {
-      const res = await call("get", `/auth/callback?s=${state}&code=made-up-code`, flow).expect(303);
+      const res = await call("get", `/auth/callback?state=${state}&code=made-up-code`, flow).expect(303);
       expect(res.headers.location).toBe("/account?login=failed");
     }
     expect(asked() - before).toBe(LOGINS_PER_IP);
@@ -158,17 +159,42 @@ describe("logging in", () => {
 
   it("says so when the student cancels at Google, or Supabase is down", async () => {
     const { state, flow, code } = await atGoogle(someone());
-    const no = await call("get", `/auth/callback?s=${state}&error=access_denied`, flow).expect(303);
+    const no = await call("get", `/auth/callback?state=${state}&error=access_denied`, flow).expect(303);
     expect(no.headers.location).toBe("/account?login=cancelled");
     fake.down = true;
-    const down = await call("get", `/auth/callback?s=${state}&code=${code}`, flow).expect(303);
+    const down = await call("get", `/auth/callback?state=${state}&code=${code}`, flow).expect(303);
     expect(down.headers.location).toBe("/account?login=failed");
+  });
+
+  it("goes to the real Google, and stays off without its keys", async () => {
+    const { GOOGLE_URL: _url, ...real } = loginEnv(fake.url);
+    const live = makeTestApp({ env: real });
+    const { body } = await request(live.app).post("/api/auth/google").send({ next: "/" }).expect(200);
+    expect(body.url).toMatch(/^https:\/\/accounts\.google\.com\/o\/oauth2\/v2\/auth\?client_id=/);
+    expect(body.url).not.toContain(CLIENT.secret);
+    expect(body.url).not.toContain("supabase");
+    live.cleanup();
+
+    const off = makeTestApp({ env: { ...real, GOOGLE_CLIENT_SECRET: "" } });
+    await request(off.app).post("/api/auth/google").send({ next: "/" }).expect(503);
+    expect((await request(off.app).get("/api/subjects").expect(200)).body.accounts).toBe(false);
+    off.cleanup();
+  });
+
+  it("Supabase refuses a note from Google that belongs to another login", async () => {
+    // The code is good for Google, but the note was made for a login with another nonce.
+    const { url, state, flow } = await atGoogle(someone());
+    url.searchParams.set("nonce", "0".repeat(64));
+    const code = await fake.codeFor(someone(), url.searchParams);
+    const res = await call("get", `/auth/callback?state=${state}&code=${code}`, flow).expect(303);
+    expect(res.headers.location).toBe("/account?login=failed");
+    expect(cookie(res, "dq_sid")).toBe("");
   });
 
   it("uses __Host- cookies and our own address when live, whatever the Host header says", async () => {
     const env = { NODE_ENV: "production" as const, PORT: 3000, APP_URL: undefined };
     expect(appUrl(env)).toBe("https://dejaq.embarko.app");
-    const prod = makeTestApp({ env: { NODE_ENV: "production", SUPABASE_URL: fake.url, SUPABASE_SECRET_KEY: KEY } });
+    const prod = makeTestApp({ env: { NODE_ENV: "production", ...loginEnv(fake.url) } });
     const res = await request(prod.app).post("/api/auth/google").set("Host", "evil.test").send({ next: "/" });
     expect(setCookies(res)[0]).toMatch(/^__Host-dq_login=.*Path=\/;.*HttpOnly; Secure; SameSite=Lax$/);
     expect(res.body.url).toContain(encodeURIComponent("https://dejaq.embarko.app/api/auth/callback"));

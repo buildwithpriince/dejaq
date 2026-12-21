@@ -9,6 +9,10 @@ import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 
 export const KEY = "sb_secret_only-for-tests-000000";
+/** Our key at Google. */
+export const CLIENT = { id: "only-for-tests.apps.googleusercontent.com", secret: "secret-only-for-tests" };
+/** The variables a server needs to talk to this stand-in. */
+export const loginEnv = (url) => ({ SUPABASE_URL: url, SUPABASE_SECRET_KEY: KEY, GOOGLE_CLIENT_ID: CLIENT.id, GOOGLE_CLIENT_SECRET: CLIENT.secret, GOOGLE_URL: url });
 const SQL = new URL("../supabase/migrations/", import.meta.url);
 
 // What every Supabase project has before our own SQL runs.
@@ -51,11 +55,13 @@ export async function startFakeSupabase(port = 0) {
     const { rows } = await pg.query("insert into auth.users values ($1, $2) on conflict (email) do update set email = excluded.email returning id", [randomUUID(), email]);
     return rows[0].id;
   };
-  const codeFor = async (email, challenge) => {
-    const code = randomUUID();
-    codes.set(code, { user: await userOf(email), challenge });
+  /** What Google gives back for one person, after our server sent them there with these parameters. */
+  const codeFor = async (email, params) => {
+    const code = `4/0A${randomUUID()}`; // with a slash, like the real ones
+    codes.set(code, { user: await userOf(email), challenge: params.get("code_challenge"), nonce: params.get("nonce"), back: params.get("redirect_uri") });
     return code;
   };
+  const notes = new Map(); // Google's signed notes of who somebody is
 
   const fake = { pg, rpc, codeFor, down: false, calls: [], url: "", close: () => new Promise((done) => server.close(() => done(pg.close()))) };
 
@@ -66,31 +72,48 @@ export async function startFakeSupabase(port = 0) {
     try {
       if (at === "GET /") return send(200, { ok: true }); // "are you up?"
       fake.calls.push(at);
-      if (fake.down) return send(503, { message: "paused" });
+      if (fake.down && /^\/(auth|rest)\//.test(url.pathname)) return send(503, { message: "paused" });
       let raw = "";
       for await (const part of req) raw += part;
 
-      // The browser comes by here without a key, like at the real one.
-      if (at === "GET /auth/v1/authorize") {
+      // Google: the page the browser goes to, the button on it, and the code our server trades in.
+      if (at === "GET /o/oauth2/v2/auth") {
         const q = url.searchParams;
-        if (q.get("provider") !== "google" || q.get("code_challenge_method") !== "s256") return send(400, {});
-        const hidden = ["redirect_to", "code_challenge"].map((n) => `<input type="hidden" name="${n}" value="${encodeURI(q.get(n))}">`).join("");
+        const right = { client_id: CLIENT.id, response_type: "code", scope: "openid email profile", code_challenge_method: "S256" };
+        if (Object.entries(right).some(([k, v]) => q.get(k) !== v)) return send(400, {});
+        const hidden = ["redirect_uri", "state", "nonce", "code_challenge"].map((n) => `<input type="hidden" name="${n}" value="${encodeURI(q.get(n))}">`).join("");
         res.writeHead(200, { "Content-Type": "text/html" });
         return res.end(`<form action="/google">${hidden}<label>Email <input name="who"></label><button name="ok" value="1">continue</button><button name="ok" value="0">cancel</button></form>`);
       }
       if (at === "GET /google") {
-        const back = new URL(url.searchParams.get("redirect_to"));
-        if (url.searchParams.get("ok") === "1") back.searchParams.set("code", await codeFor(url.searchParams.get("who"), url.searchParams.get("code_challenge")));
+        const back = new URL(url.searchParams.get("redirect_uri"));
+        back.searchParams.set("state", url.searchParams.get("state"));
+        if (url.searchParams.get("ok") === "1") back.searchParams.set("code", await codeFor(url.searchParams.get("who"), url.searchParams));
         else back.searchParams.set("error", "access_denied");
         return res.writeHead(302, { Location: back.toString() }).end();
+      }
+      if (at === "POST /token") {
+        const q = new URLSearchParams(raw);
+        const flow = codes.get(q.get("code"));
+        codes.delete(q.get("code"));
+        const good =
+          flow && q.get("grant_type") === "authorization_code" && q.get("client_id") === CLIENT.id && q.get("client_secret") === CLIENT.secret &&
+          q.get("redirect_uri") === flow.back && createHash("sha256").update(q.get("code_verifier")).digest("base64url") === flow.challenge;
+        if (!good) return send(400, { error: "invalid_grant" });
+        const note = randomUUID();
+        notes.set(note, flow);
+        return send(200, { id_token: note, access_token: `google-${note}`, scope: "openid", token_type: "Bearer", expires_in: 3599 });
       }
 
       if (req.headers.apikey !== KEY) return send(401, {});
       if (at === "POST /auth/v1/token") {
-        const { auth_code, code_verifier } = JSON.parse(raw);
-        const flow = codes.get(auth_code);
-        codes.delete(auth_code);
-        if (!flow || createHash("sha256").update(code_verifier).digest("base64url") !== flow.challenge) return send(400, { error_code: "bad_code_verifier" });
+        // The same checks as github.com/supabase/auth, internal/api/token_oidc.go.
+        const { provider, id_token, access_token, nonce } = JSON.parse(raw);
+        const flow = notes.get(id_token);
+        const good =
+          url.searchParams.get("grant_type") === "id_token" && provider === "google" && flow && access_token === `google-${id_token}` &&
+          createHash("sha256").update(nonce).digest("hex") === flow.nonce;
+        if (!good) return send(400, { error: "invalid nonce" });
         return send(200, { access_token: "user-token", refresh_token: "r", user: { id: flow.user, email: "kept@there" } });
       }
       if (at === "POST /auth/v1/logout") return send(req.headers.authorization === "Bearer user-token" ? 204 : 401);

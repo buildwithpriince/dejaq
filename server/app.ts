@@ -19,6 +19,7 @@ import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
 import { uploadReader } from "./lib/uploadReader.js";
 import { makeSupabase } from "./lib/db/supabase.js";
+import { googleKeys } from "./lib/login.js";
 import { accountRouter, supabaseDown } from "./routes/account.js";
 import { adminRouter } from "./routes/admin.js";
 import { focusRouter } from "./routes/focus.js";
@@ -115,7 +116,10 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
 
   const networkHash = networkHasher(loadNetworkSalt(env.DATA_DIR));
   purgeNetworkCounts(db, Date.now());
-  const supabase = makeSupabase(env);
+  const supabase = googleKeys(env) ? makeSupabase(env) : null;
+  if (!supabase && (env.SUPABASE_URL || env.GOOGLE_CLIENT_ID)) {
+    console.warn("[env] accounts are off: they need SUPABASE_URL, SUPABASE_SECRET_KEY, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET");
+  }
   const newDeviceLimit = newDeviceLimiter();
   const files = uploadFiles(env.DATA_DIR);
   const reader = uploadReader({ db, env, files, subjects, ai, supabase });
