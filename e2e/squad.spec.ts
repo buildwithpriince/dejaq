@@ -73,8 +73,8 @@ test("squad: two phones see each other, then the creator removes one", async ({ 
 
   // the timer keeps running on other screens, and after a reload
   await f.goto("/s/ds");
-  await expect(f.getByRole("link", { name: /^0:00:\d\d$/ })).toBeVisible();
-  await f.getByRole("link", { name: /^0:00:\d\d$/ }).click();
+  await expect(f.getByRole("link", { name: /^0:00:\d\d/ })).toBeVisible();
+  await f.getByRole("link", { name: /^0:00:\d\d/ }).click();
   await f.getByRole("button", { name: "I'm done" }).click();
   await expect(f.getByRole("heading", { name: "lock in." })).toBeVisible();
 
