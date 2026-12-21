@@ -99,6 +99,9 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
 - **The app sleeps when idle.** The first visit after a quiet spell starts the
   container again: the page took 39 s on 15 Dec, then 0.3 s. Open the live link
   yourself before a demo or before anyone judges it.
+- **For a minute or so after a deploy the old and the new version answer side by side** (22 Dec): a page
+  from one asks the other for its files, gets a 404 and stays blank. `public/recover.js` loads it again (at
+  most six times), and `e2e/recover.spec.ts` proves it. Still wait two minutes before testing a deploy.
 - **Embarko's proxy replaces our CSP header** with its own permissive one
   (`https: *`, `'unsafe-inline'`) and **injects its badge**: one inline
   `<script>` before `</body>` that builds a shadow-DOM pill (inline `<style>`
