@@ -146,7 +146,8 @@ No serious finding. Fixed, each with a test:
 
 Known and accepted: logging in on a shared PC also moves what the last anonymous person did there into the
 account (the login page says so), and a login lasts as long as its cookie (up to 400 days) or until the student logs out: the server sets no end of its own.
-Tests after the fixes: 323 unit tests and the whole browser run (3 screen sizes) pass, against the stand-in for Supabase.
+Tests after the fixes, against the stand-in for Supabase: 323 unit tests pass, and the whole browser run (3 screen sizes) has 291 passed,
+72 skipped by design, 0 failed. The run before it had one failure, the PC offline test: two runs side by side used the same port. It now picks a free one.
 Not checked: the real Supabase and Google. Do step 5 of `docs/SETUP-ACCOUNTS.md` before merging.
 
 Done when: every route has its tests (happy path, bad input, no session, wrong user), a student never sees a
