@@ -22,7 +22,8 @@ Data Structures is open today (papers from 2023 to 2026). Other subjects are not
 
 ## Privacy
 
-You start with a random alias. No phone number, email or real name is asked for.
+You start with a random alias and need no login. If you want your data on all your devices, you can log
+in with Google; other students still only see your alias, and a phone number is optional.
 The app's privacy page (`/privacy`) lists what is stored and how to delete it.
 
 ## Run it locally
@@ -42,7 +43,8 @@ npm start
 ```
 
 Settings are env vars, listed in [.env.example](.env.example). Uploading papers needs the
-three `AI_*` variables; everything else works without them.
+three `AI_*` variables, and logging in needs the two `SUPABASE_*` ones
+([docs/SETUP-ACCOUNTS.md](docs/SETUP-ACCOUNTS.md)). Everything else works without them.
 
 ## Check it
 
@@ -55,5 +57,5 @@ npm run e2e
 ## How it is built
 
 One Node process: Express serves `/api/*` and the built React (Vite) app, with SQLite for
-data. The radar for preloaded subjects is computed from committed JSON, so it needs no AI
+data, and Supabase for logins and study profiles only. The radar for preloaded subjects is computed from committed JSON, so it needs no AI
 call. See [docs/SPEC.md](docs/SPEC.md).
