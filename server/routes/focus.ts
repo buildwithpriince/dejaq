@@ -19,13 +19,14 @@ import { requireSession } from "../lib/session.js";
 import type { SubjectStore } from "../lib/subjects.js";
 
 const Subject = z.string().regex(SUBJECT_CODE);
+const AnySubject = z.union([Subject, z.string().regex(OWN_CODE)]);
 const StartBody = z.strictObject({
-  subject: Subject.nullish(),
+  subject: AnySubject.nullish(),
   kind: z.enum(["focus", "break"]),
   phoneDown: z.boolean().optional(),
 });
 const BeatBody = z.strictObject({ sessionId: z.string().regex(FOCUS_ID), activeMs: z.number().int().min(0).max(24 * HOUR) });
-const MockStartBody = z.strictObject({ subject: z.union([Subject, z.string().regex(OWN_CODE)]) });
+const MockStartBody = z.strictObject({ subject: AnySubject });
 const MockFinishBody = z
   .strictObject({
     mockId: z.string().regex(FOCUS_ID),
@@ -58,15 +59,23 @@ export function focusRouter(db: DB, store: SubjectStore, own: OwnSubjects): Rout
     res.set("Cache-Control", "no-store").json(body);
   };
 
-  router.post("/focus/start", requireSession, perDevice(120, HOUR), (req, res) => {
+  router.post("/focus/start", requireSession, perDevice(120, HOUR), async (req, res) => {
     const parsed = StartBody.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "bad request" });
       return;
     }
     const { kind, phoneDown = false } = parsed.data;
-    const subject = kind === "focus" ? (parsed.data.subject ?? null) : null;
-    if (subject && !allowed(res, req.device, subject)) return;
+    let subject = kind === "focus" ? (parsed.data.subject ?? null) : null;
+    if (subject && OWN_CODE.test(subject)) {
+      // The timer runs without Supabase too: then these minutes just don't say which subject.
+      const mine = await own.isMine(req.device!.accountId, subject).catch(() => null);
+      if (mine === false) {
+        res.status(404).json({ error: "not found" });
+        return;
+      }
+      if (mine === null) subject = null;
+    } else if (subject && !allowed(res, req.device, subject)) return;
     const deviceId = req.device!.id;
     // Starting to focus can end a break on time, and that can earn a stamp.
     const { value: session, aura } = earning(db, deviceId, () =>

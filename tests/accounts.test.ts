@@ -509,6 +509,16 @@ describe("adding an anonymous device to an account", () => {
     expect(t.db.prepare("SELECT id FROM mock_runs").pluck().all()).toEqual(["done"]);
   });
 
+  it("joins two subject lists, and the last tap counts", () => {
+    sql("INSERT INTO my_subjects VALUES ('anon', 'ds', 0, 20), ('acct', 'ds', 1, 10), ('anon', 'cm', 1, 10), ('acct', 'cm', 0, 20), ('anon', 'os', 1, 5)");
+    mergeDevice(t.db, "anon", "acct", now);
+    expect(t.db.prepare("SELECT device_id, subject, mine FROM my_subjects ORDER BY subject").all()).toEqual([
+      { device_id: "acct", subject: "cm", mine: 0 },
+      { device_id: "acct", subject: "ds", mine: 0 },
+      { device_id: "acct", subject: "os", mine: 1 },
+    ]);
+  });
+
   it("keeps friends, and drops an invite between the two", () => {
     device("friend", null, "anon");
     sql("INSERT INTO invite_credits (inviter_id, invitee_id, counted_at) VALUES ('anon', 'friend', 50), ('acct', 'anon', 60)");

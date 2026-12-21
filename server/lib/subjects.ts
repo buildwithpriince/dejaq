@@ -15,7 +15,7 @@ export const SUBJECTS_DIR = join(ROOT_DIR, "data", "subjects");
 
 export type SubjectStore = {
   /** The subject list as a device sees it, given the locked subjects it has declassified and the ones it has practised. */
-  summaries: (unlocked: ReadonlySet<string>, started?: ReadonlySet<string>) => SubjectSummary[];
+  summaries: (unlocked: ReadonlySet<string>, mine?: ReadonlySet<string>) => SubjectSummary[];
   /** Serialised JSON of each ready subject, so every request sends the same bytes. */
   json: Map<string, string>;
   /** The parsed files, for matching uploaded papers against the syllabus. */
@@ -80,7 +80,7 @@ export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
       ] as const;
     }),
   );
-  const summaries = (unlocked: ReadonlySet<string>, started: ReadonlySet<string> = new Set()) =>
+  const summaries = (unlocked: ReadonlySet<string>, mine: ReadonlySet<string> = new Set()) =>
     CATALOG.map((entry): SubjectSummary => {
       const base = { code: entry.code, name: entry.name, shortName: entry.shortName };
       const ready = details.get(entry.code);
@@ -88,7 +88,7 @@ export function loadSubjects(dir: string = SUBJECTS_DIR): SubjectStore {
         // Only the paper count shows through: no count means there is nothing to unlock yet.
         return { ...base, status: "locked", ...(ready ? { papers: ready.papers } : {}) };
       }
-      return ready ? { ...base, status: "open", ...ready, started: started.has(entry.code) } : { ...base, status: "soon" };
+      return ready ? { ...base, status: "open", ...ready, mine: mine.has(entry.code) } : { ...base, status: "soon" };
     });
 
   const questionIds = new Map(

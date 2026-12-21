@@ -40,7 +40,7 @@ describe("GET /api/subjects", () => {
       questions: 62,
       clockIt: "AVL trees",
       repeats: 10,
-      started: false,
+      mine: false,
     });
     expect(subjects[3]).toEqual({ code: "cm", name: "Combinatorial Methods", shortName: "CM", status: "locked" });
   });
@@ -116,20 +116,53 @@ describe("loadSubjects", () => {
   });
 });
 
-describe("started", () => {
-  it("is true for a subject this device has practised, and for nobody else", async () => {
-    const t = makeTestApp();
-    try {
-      const device = async () => (await request(t.app).post("/api/session")).headers["set-cookie"]![0]!.split(";")[0]!;
-      const [mine, other] = [await device(), await device()];
-      const ds = async (cookie: string) =>
-        ((await request(t.app).get("/api/subjects").set("Cookie", cookie)).body as SubjectsResponse).subjects.find((s) => s.code === "ds");
-      expect((await ds(mine))?.started).toBe(false);
-      await request(t.app).post("/api/practice/rate").set("Cookie", mine).send({ questionId: "ds-ai-q01", rating: "kinda" });
-      expect((await ds(mine))?.started).toBe(true);
-      expect((await ds(other))?.started).toBe(false);
-    } finally {
-      t.cleanup();
-    }
+describe("the student's own list", () => {
+  let t: ReturnType<typeof makeTestApp>;
+  beforeAll(() => {
+    t = makeTestApp();
+  });
+  afterAll(() => t.cleanup());
+  const device = async () => (await request(t.app).post("/api/session")).headers["set-cookie"]![0]!.split(";")[0]!;
+  const mine = async (cookie: string) =>
+    ((await request(t.app).get("/api/subjects").set("Cookie", cookie)).body as SubjectsResponse).subjects.filter((s) => s.mine).map((s) => s.code);
+  const put = (cookie: string | null, body: object, code = "ds") => {
+    const r = request(t.app).put(`/api/subjects/${code}/mine`);
+    return (cookie ? r.set("Cookie", cookie) : r).send(body);
+  };
+
+  it("takes a subject with a tap and lets go of it again, for this student only", async () => {
+    const [me, other] = [await device(), await device()];
+    expect(await mine(me)).toEqual([]);
+    await put(me, { mine: true }).expect(204);
+    await put(me, { mine: true }).expect(204); // twice is once
+    expect(await mine(me)).toEqual(["ds"]);
+    expect(await mine(other)).toEqual([]);
+    await put(other, { mine: false }).expect(204);
+    expect(await mine(me)).toEqual(["ds"]);
+    await put(me, { mine: false }).expect(204);
+    expect(await mine(me)).toEqual([]);
+  });
+
+  it("practising puts it there too, also after it was taken off", async () => {
+    const me = await device();
+    const rate = (questionId: string) => request(t.app).post("/api/practice/rate").set("Cookie", me).send({ questionId, rating: "kinda" }).expect(200);
+    await rate("ds-ai-q01");
+    expect(await mine(me)).toEqual(["ds"]);
+    await put(me, { mine: false }).expect(204);
+    expect(await mine(me)).toEqual([]);
+    await new Promise((r) => setTimeout(r, 5)); // the next card is later than the tap
+    await rate("ds-ai-q02");
+    expect(await mine(me)).toEqual(["ds"]);
+  });
+
+  it("needs a session, a clean body and a subject this student can open", async () => {
+    const me = await device();
+    await put(null, { mine: true }).expect(401);
+    for (const bad of [{}, { mine: 1 }, { mine: true, extra: 1 }]) await put(me, bad).expect(400);
+    await put(me, { mine: true }, "DS").expect(400);
+    await put(me, { mine: true }, "cm").expect(403); // locked
+    await put(me, { mine: true }, "oopj").expect(404); // no papers yet
+    await put(me, { mine: true }, "zz").expect(404);
+    expect(await mine(me)).toEqual([]);
   });
 });

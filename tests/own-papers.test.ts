@@ -356,6 +356,28 @@ describe("practice and mocks", () => {
     expect((await call("get", "/practice/ds", a)).body.states).toEqual([]);
   });
 
+  it("so does the focus timer, and a squad never sees which subject it is", async () => {
+    const [a, stranger] = [await student(), await student()];
+    const code = await add(a);
+    const focus = (sid: string | null, subject: string) => call("post", "/focus/start", sid, { kind: "focus", subject });
+    await focus(a, code).expect(200);
+    const running = () => c.t.db.prepare("SELECT subject FROM sessions_focus WHERE ended_at IS NULL ORDER BY rowid DESC").pluck().get();
+    expect(running()).toBe(code);
+    await call("put", "/me/alias", a, { alias: "quiet_owl_1", usesRealName: false }).expect(200);
+    const { id } = (await call("post", "/squads", a, { name: "night shift" }).expect(201)).body;
+    expect((await call("get", `/squads/${id}/live`, a).expect(200)).body.members).toMatchObject([{ status: "boarding", subject: null }]);
+    for (const sid of [stranger, await anonymous()]) await focus(sid, code).expect(404);
+    await focus(null, code).expect(401);
+    await focus(a, "my-nope").expect(400);
+
+    // Supabase down: the timer still starts, it just doesn't know the subject.
+    const late = await student();
+    const theirs = await add(late);
+    c.fake.down = true;
+    await focus(late, theirs).expect(200);
+    expect(running()).toBeNull();
+  });
+
   it("stop earning aura after a day's worth of cards", async () => {
     const sid = await student();
     const code = await add(sid);
