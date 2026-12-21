@@ -22,11 +22,11 @@ import { ArrowRight } from "../../components/Icons";
 import { TopLinks } from "../../components/nav/Nav";
 import { cx, vars } from "../../components/stamp/style";
 import { marks, plural, yy } from "../../lib/format";
+import type { MySubject } from "../../lib/mine";
 import { useMedia } from "../../lib/useMedia";
 import { EXAMPLE, WALL } from "./example";
 import { HOLE, headlineAt, LETTERS, Q } from "./headline";
 import { Opening } from "./Opening";
-import type { MySubject } from "./PhoneHome";
 import styles from "./DesktopHome.module.css";
 
 const SCENES = 3; // scroll distance after the hero, in scenes

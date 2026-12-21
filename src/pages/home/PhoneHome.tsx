@@ -1,7 +1,7 @@
 // Home on phones and tablets ("Drop your papers", docs/PLAN-ACCOUNTS.md). A first visit has one
 // thing to do: add your papers. After that your subjects are a stack of cards.
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { APP_NAME } from "@shared/brand";
 import { EXAMPLE_CODE } from "@shared/catalog";
@@ -10,6 +10,8 @@ import { cx, vars } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
 import type { MySubject } from "../../lib/mine";
 import { useSubjectPage } from "../../lib/subjects";
+import { PhoneOpening } from "./PhoneOpening";
+import { QuestionBack } from "./QuestionBack";
 import styles from "./PhoneHome.module.css";
 
 const Logo = () => (
@@ -44,39 +46,23 @@ export const Waiting = () => (
 
 // ---------------------------------------------------------------- first visit
 
-/** A drawing of past papers, no real ones: it fits every subject. */
-const SHEETS = [
-  { year: 2023, tilt: -24 },
-  { year: 2026, tilt: 24 },
-  { year: 2024, tilt: -8 },
-  { year: 2025, tilt: 9 },
-];
-
 /** start = where adding papers begins for this student. */
 export function FirstVisit({ start }: { start: string }) {
+  const q = useRef<HTMLElement>(null);
+  const go = useRef<HTMLAnchorElement>(null);
   return (
     <main className={cx(styles.page, styles.first)}>
       <div className={styles.screen}>
         <header className={styles.head}>
           <Logo />
         </header>
-        <h2 className={styles.title}>seen this q before?</h2>
-        <div className={styles.fan} aria-hidden="true">
-          {SHEETS.map(({ year, tilt }, i) => (
-            <div key={year} style={vars({ i, tilt: `${tilt}deg` })}>
-              <strong>{year}</strong>
-              <i />
-              <i />
-              <em>q</em>
-              <i />
-              <i />
-              <i />
-            </div>
-          ))}
-        </div>
+        <h2 className={styles.title}>
+          seen this <span ref={q}>q</span> before?
+        </h2>
+        <PhoneOpening q={q} go={go} />
         <div className={styles.drop}>
           <p>Add your past papers. See which questions keep coming back.</p>
-          <Link to={start} className={styles.go}>
+          <Link ref={go} to={start} className={styles.go}>
             add my papers
           </Link>
           <Link to={`/s/${EXAMPLE_CODE}`} className={styles.example}>
@@ -186,7 +172,11 @@ function Repeats({ n, papers }: { n: number; papers: number }) {
   if (n > 0)
     return (
       <Line>
-        <b>{n}</b> {n === 1 ? "question keeps coming back" : "questions keep coming back"}
+        <b>
+          {n}
+          <QuestionBack />
+        </b>{" "}
+        {n === 1 ? "question keeps coming back" : "questions keep coming back"}
       </Line>
     );
   return <Line>{papers === 1 ? "One paper in. Add another one to see what comes back." : `Nothing repeats in these ${papers} papers so far.`}</Line>;

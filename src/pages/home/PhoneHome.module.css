@@ -94,48 +94,73 @@
   letter-spacing: -0.06em;
 }
 
-.fan {
+.title span {
+  display: inline-block; /* it squashes before the jump */
+  transform-origin: 50% 80%;
+}
+
+/* The papers stand behind the lime panel, and the q flies over them. */
+.stage {
+  --chip: 38px;
   position: relative;
+  display: grid;
   flex: 1;
-  min-height: 140px;
-  overflow: hidden;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 150px;
+  margin-top: 14px;
+  padding: 0 var(--side);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.fan > div {
-  position: absolute;
-  top: 34px;
-  bottom: -70px;
-  left: 50%;
-  width: 178px;
-  margin-left: -89px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--sky);
-  color: var(--ink);
-  transform: rotate(var(--tilt));
-  transform-origin: 50% 340px;
-  animation: deal 700ms calc(var(--i) * 90ms) cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+.sheet {
+  position: relative;
+  margin-top: 26px;
+  animation: deal 600ms calc(var(--i) * 90ms) cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
 }
 
-.fan > div:nth-child(2) {
-  background: var(--lime);
+.sheet:nth-child(2) {
+  margin-top: 46px;
 }
 
-.fan > div:nth-child(3) {
-  background: var(--pink);
+.sheet:nth-child(3) {
+  margin-top: 16px;
 }
 
-.fan > div:nth-child(4) {
-  background: var(--white);
+.sheet:nth-child(4) {
+  margin-top: 36px;
 }
 
 @keyframes deal {
   from {
-    transform: translateY(320px);
+    transform: translateY(105%);
   }
 }
 
-.fan strong {
+.sheet > div {
+  position: absolute;
+  inset: 0 0 -40px;
+  padding: 11px 10px 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--sky);
+  color: var(--ink);
+}
+
+.sheet:nth-child(2) > div {
+  background: var(--lime);
+}
+
+.sheet:nth-child(3) > div {
+  background: var(--pink);
+}
+
+.sheet:nth-child(4) > div {
+  background: var(--white);
+}
+
+.sheet strong {
   display: block;
   font-size: 24px;
   line-height: 1;
@@ -143,34 +168,86 @@
   letter-spacing: -0.05em;
 }
 
-.fan i {
+.sheet i {
   display: block;
-  width: 90%;
+  width: 100%;
   height: 7px;
-  margin-top: 12px;
+  margin-top: 15px;
   border-radius: 9px;
   background: rgba(18, 18, 18, 0.2);
 }
 
-.fan i:nth-of-type(2n) {
+.sheet i:nth-of-type(2n) {
   width: 68%;
 }
 
-.fan em {
-  display: block;
-  width: max-content;
-  margin: 12px 0 0 -4px;
-  padding: 1px 12px 3px;
+.sheet em,
+.ball {
+  position: absolute;
+  width: var(--chip);
+  height: var(--chip);
   border-radius: 99px;
   background: var(--stamp-red-fill);
   color: var(--white);
-  font-size: 16px;
+  font-size: calc(var(--chip) * 0.62);
   font-style: normal;
   font-weight: var(--weight-black);
+  line-height: calc(var(--chip) * 0.84);
+  text-align: center;
+}
+
+.sheet em {
+  top: calc(40px + (100% - 40px - var(--chip) - 8px) * var(--down));
+  left: calc(50% - var(--chip) / 2);
+  z-index: 2;
+}
+
+.ball {
+  top: 0;
+  left: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the line it draws, shown from the left up to the ball */
+.cover {
+  position: absolute;
+  inset: -20px 0 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cover svg {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 20px);
+  overflow: visible;
+}
+
+.cover path {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 9px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cover path + path {
+  stroke: var(--stamp-red);
+  stroke-width: 4px;
+}
+
+.stage[data-phase="wait"] :is(em, .cover) {
+  opacity: 0;
 }
 
 .drop {
-  position: relative; /* over the fan */
+  position: relative; /* over the papers */
+  z-index: 4;
   display: flex;
   flex-direction: column;
   padding: 18px var(--side) 6px;
@@ -353,7 +430,9 @@
 }
 
 .card p b {
-  margin-right: 4px;
+  position: relative;
+  display: inline-block;
+  margin-right: 14px;
   font-size: 68px;
   line-height: 0.8;
   letter-spacing: -0.07em;
@@ -388,6 +467,68 @@
   font-size: 19px;
 }
 
+/* the q on top of the number: it falls in, bounces off the button and stays */
+.back {
+  position: absolute;
+  top: -9px;
+  right: -20px;
+  width: 30px;
+  height: 30px;
+  border-radius: 99px;
+  background: var(--stamp-red-fill);
+  color: var(--white);
+  font-size: 19px;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 25px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.back::before {
+  content: "q";
+}
+
+/* ---------- motion: transform and opacity only, once, then it rests */
+.card {
+  animation: rise 560ms calc(var(--place) * 70ms) cubic-bezier(0.2, 0.9, 0.3, 1.08) backwards;
+}
+
+@keyframes rise {
+  from {
+    translate: 0 110%;
+  }
+}
+
+.ways a {
+  animation: up 360ms 140ms var(--out) backwards;
+}
+
+.ways a:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.ways a:nth-child(3) {
+  animation-delay: 260ms;
+}
+
+@keyframes up {
+  from {
+    scale: 0.92;
+    translate: 0 26px;
+  }
+}
+
+.go,
+.add,
+.ways a {
+  transition: scale 140ms;
+}
+
+:is(.go, .add, .ways a):active {
+  scale: 0.95;
+}
+
 /* ---------- tablet: the same page, larger */
 @media screen and (min-width: 700px) {
   .page {
@@ -406,10 +547,34 @@
     font-size: 78px;
   }
 
-  .fan > div {
-    width: 260px;
-    margin-left: -130px;
-    padding: 22px;
-    transform-origin: 50% 560px;
+  .stage {
+    --chip: 58px;
+    gap: 16px;
+  }
+
+  .sheet > div {
+    padding: 20px 18px 0;
+    border-radius: 20px;
+  }
+
+  .sheet strong {
+    font-size: 42px;
+  }
+
+  .sheet i {
+    height: 11px;
+    margin-top: 22px;
+  }
+
+  .sheet em {
+    top: calc(70px + (100% - 70px - var(--chip) - 8px) * var(--down));
+  }
+
+  .cover path {
+    stroke-width: 13px;
+  }
+
+  .cover path + path {
+    stroke-width: 6px;
   }
 }

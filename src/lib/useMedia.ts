@@ -14,3 +14,6 @@ export function useMedia(query: string): boolean {
     () => window.matchMedia(query).matches,
   );
 }
+
+/** The student asked their device for less motion. */
+export const STILL = "(prefers-reduced-motion: reduce)";

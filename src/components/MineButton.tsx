@@ -18,7 +18,7 @@ export function MineButton({ code, name, mine, className }: { code: string; name
   return (
     <button type="button" className={className} data-on={mine ? "" : undefined} aria-disabled={state === "busy"} onClick={() => void tap()}>
       {state === "failed" ? "try again" : mine ? "take off list" : "add to mine"}
-      <span className="dq-sr">: {name}</span>
+      <span className="dq-sr"> {name}</span>
     </button>
   );
 }

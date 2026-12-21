@@ -41,7 +41,7 @@
 
 .extras {
   display: flex;
-  gap: 12px;
+  gap: 16px 12px;
   flex-wrap: wrap;
   margin-top: 14px;
 }
