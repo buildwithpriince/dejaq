@@ -41,7 +41,7 @@
 
 .extras {
   display: flex;
-  gap: 12px;
+  gap: 16px 12px;
   flex-wrap: wrap;
   margin-top: 14px;
 }
@@ -55,6 +55,26 @@
   content: "";
   position: absolute;
   inset: -6px 0; /* 44px to tap */
+}
+
+.mine {
+  position: relative;
+  min-height: 32px;
+  padding: 0 12px 1px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mine::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0; /* 44px to tap */
 }
 
 /* ---- tabs: stay at the top, so the mock and practice are always one tap away */
@@ -554,6 +574,13 @@
     text-transform: lowercase;
     transform: none;
     transition: scale 300ms var(--spring);
+  }
+
+  .extras .mine {
+    min-height: var(--touch-min);
+    padding: 0 18px 2px;
+    font-size: 16px;
+    white-space: nowrap;
   }
 
   .extras a + a {

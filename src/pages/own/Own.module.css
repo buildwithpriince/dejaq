@@ -124,6 +124,34 @@
   font-weight: 700;
 }
 
+/* a subject of ours: the row opens it, the button puts it on the list */
+.rows .pair {
+  position: relative;
+}
+
+.rows .pair > a {
+  padding-right: 142px;
+}
+
+.rows .pair > button {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: auto;
+  min-height: var(--touch-min);
+  padding: 0 14px 2px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  translate: 0 -50%;
+}
+
+.rows .pair > button[data-on] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
 /* ---- the papers of a subject */
 .big {
   margin: 8px 0 18px;

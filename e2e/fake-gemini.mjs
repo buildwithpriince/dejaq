@@ -58,4 +58,4 @@ createServer((req, res) => {
     const answer = task.startsWith("Turn the syllabus") ? syllabus : own ? { ...paper, subject: "match" } : !file ? matches : task.startsWith("Look only at the heading") ? heading : paper;
     setTimeout(() => send(200, { status: "completed", steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify(answer) }] }] }), DELAY_MS);
   });
-}).listen(3101, "127.0.0.1");
+}).listen(Number(process.env.FAKE_AI_PORT ?? 3101), "127.0.0.1");

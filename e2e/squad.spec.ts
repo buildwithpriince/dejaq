@@ -60,8 +60,12 @@ test("squad: two phones see each other, then the creator removes one", async ({ 
   await expect(f.getByRole("row", { name: new RegExp(boss) })).toContainText("LANDED");
 
   // the friend locks in: the other phone shows it within one poll
+  await f.goto("/s/ds");
+  await f.getByRole("button", { name: /add to mine/ }).click();
+  await expect(f.getByRole("button", { name: /take off list/ })).toBeVisible(); // saved: leaving before that cancels it
+  await f.goto("/squad");
   await f.getByRole("link", { name: "board the session" }).click();
-  await f.getByText("DS", { exact: true }).first().click();
+  await f.getByRole("radio", { name: "DS" }).check();
   await f.getByRole("button", { name: "lock in" }).click();
   await expect(f.getByRole("heading", { name: "locked in." })).toBeVisible();
   await expect(page.getByRole("row", { name: new RegExp(mate) })).toContainText(/DS.*BOARDING/, { timeout: 17_000 });

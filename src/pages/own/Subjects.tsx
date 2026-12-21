@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import type { OwnSubjectRow } from "@shared/own";
 import type { SubjectSummary } from "@shared/types";
+import { MineButton } from "../../components/MineButton";
 import { ChevronRight } from "../../components/Icons";
 import { cx } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
@@ -16,6 +17,7 @@ import styles from "./Own.module.css";
 export default function Subjects() {
   const subjects = useSubjects();
   const accountsOn = useAccountsOn();
+  const added = subjects.state === "ready" ? subjects.data.filter((s) => s.status === "open" && s.mine) : [];
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop back={{ to: "/", label: "home" }} />
@@ -26,26 +28,56 @@ export default function Subjects() {
       {accountsOn && (
         <>
           <p className={you.lead}>Any subject, any university. Add it once, and students in the same course and semester can use it too.</p>
-          <Own />
+          <Own added={added} />
         </>
       )}
+      {subjects.state === "ready" && !accountsOn && <OnList added={added} />}
       {subjects.state === "error" && <p role="status">That didn't load. Check your connection and refresh.</p>}
       {subjects.state === "ready" && <Ours list={subjects.data} />}
     </main>
   );
 }
 
-function Own() {
+function Own({ added }: { added: SubjectSummary[] }) {
   const [list, reload] = useOwnList();
   return (
     <>
+      {!(list.state === "ready" && list.data.ready) && <OnList added={added} />}
       {list.state === "loading" && <p role="status">finding your subjects…</p>}
       {list.state === "error" && <NotNow status={list.status} next="/subjects" onRetry={reload} />}
       {list.state === "ready" && !list.data.ready && <TellUsFirst next="/subjects" />}
-      {list.state === "ready" && list.data.ready && <Lists mine={list.data.mine} course={list.data.course} onChange={reload} />}
+      {list.state === "ready" && list.data.ready && <Lists added={added} mine={list.data.mine} course={list.data.course} onChange={reload} />}
     </>
   );
 }
+
+/** Ours that are on the student's list, while there is nothing of their own to show with them. */
+function OnList({ added }: { added: SubjectSummary[] }) {
+  if (added.length === 0) return null;
+  return (
+    <section aria-labelledby="mine" className={styles.ours}>
+      <h2 id="mine">on your list</h2>
+      <ul className={styles.rows}>
+        <Added list={added} />
+      </ul>
+    </section>
+  );
+}
+
+const Added = ({ list }: { list: SubjectSummary[] }) =>
+  list.map((s) => (
+    <li key={s.code}>
+      <Link to={`/s/${s.code}`}>
+        <span>
+          <b>{s.name}</b>
+          <small>{counts(s)}</small>
+        </span>
+        <ChevronRight />
+      </Link>
+    </li>
+  ));
+
+const counts = (s: SubjectSummary) => `${plural(s.papers ?? 0, "paper")} · ${plural(s.questions ?? 0, "question")}`;
 
 /** The subjects we made ourselves. They work without a login. */
 function Ours({ list }: { list: SubjectSummary[] }) {
@@ -58,16 +90,14 @@ function Ours({ list }: { list: SubjectSummary[] }) {
         {list
           .filter((s) => s.status === "open")
           .map((s) => (
-            <li key={s.code}>
+            <li key={s.code} className={styles.pair}>
               <Link to={`/s/${s.code}`}>
                 <span>
                   <b>{s.name}</b>
-                  <small>
-                    {plural(s.papers ?? 0, "paper")} · {plural(s.questions ?? 0, "question")}
-                  </small>
+                  <small>{counts(s)}</small>
                 </span>
-                <ChevronRight />
               </Link>
+              <MineButton code={s.code} name={s.name} mine={s.mine === true} className={styles.go} />
             </li>
           ))}
         {locked > 0 && (
@@ -105,7 +135,7 @@ function Ours({ list }: { list: SubjectSummary[] }) {
   );
 }
 
-function Lists({ mine, course, onChange }: { mine: OwnSubjectRow[]; course: OwnSubjectRow[]; onChange: () => void }) {
+function Lists({ added, mine, course, onChange }: { added: SubjectSummary[]; mine: OwnSubjectRow[]; course: OwnSubjectRow[]; onChange: () => void }) {
   const navigate = useNavigate();
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState("");
@@ -127,7 +157,7 @@ function Lists({ mine, course, onChange }: { mine: OwnSubjectRow[]; course: OwnS
     <div className={styles.lists}>
       <section aria-labelledby="mine">
         <h2 id="mine">on your list</h2>
-        {mine.length === 0 && <p className={styles.none}>nothing here yet.</p>}
+        {mine.length + added.length === 0 && <p className={styles.none}>nothing here yet.</p>}
         <ul className={styles.rows}>
           {mine.map((s) => (
             <li key={s.code}>
@@ -140,6 +170,7 @@ function Lists({ mine, course, onChange }: { mine: OwnSubjectRow[]; course: OwnS
               </Link>
             </li>
           ))}
+          <Added list={added} />
         </ul>
         <Link to="/subjects/new" className={you.primary}>
           add a new subject

@@ -1,18 +1,18 @@
 // Home on phones and tablets ("Drop your papers", docs/PLAN-ACCOUNTS.md). A first visit has one
-// thing to do: add your papers. After that your subjects are a stack of cards.
+// thing to do: add your papers. After that your subjects are a stack of cards. Below both, the story.
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { APP_NAME } from "@shared/brand";
 import { EXAMPLE_CODE } from "@shared/catalog";
-import { Disclaimer } from "../../components/Disclaimer";
 import { cx, vars } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
+import type { MySubject } from "../../lib/mine";
 import { useSubjectPage } from "../../lib/subjects";
+import { PhoneOpening } from "./PhoneOpening";
+import { PhoneStory } from "./PhoneStory";
+import { QuestionBack } from "./QuestionBack";
 import styles from "./PhoneHome.module.css";
-
-/** One subject on the stack. No repeats = count them from its papers. */
-export type SubjectCard = { code: string; name: string; papers: number; repeats?: number };
 
 const Logo = () => (
   <h1 className={styles.mark} aria-label={APP_NAME}>
@@ -20,14 +20,6 @@ const Logo = () => (
       déjà<span> q</span>
     </span>
   </h1>
-);
-
-const Foot = () => (
-  <footer className={styles.foot}>
-    <Disclaimer />
-    <Link to="/subjects">all subjects</Link>
-    <Link to="/privacy">privacy</Link>
-  </footer>
 );
 
 /** Until we know which of the two it is. */
@@ -46,47 +38,31 @@ export const Waiting = () => (
 
 // ---------------------------------------------------------------- first visit
 
-/** A drawing of past papers, no real ones: it fits every subject. */
-const SHEETS = [
-  { year: 2023, tilt: -24 },
-  { year: 2026, tilt: 24 },
-  { year: 2024, tilt: -8 },
-  { year: 2025, tilt: 9 },
-];
-
-/** start = where adding papers begins for this student. */
+/** One screen with one thing to do; scroll for how it works. start = where adding papers begins for this student. */
 export function FirstVisit({ start }: { start: string }) {
+  const q = useRef<HTMLElement>(null);
+  const how = useRef<HTMLButtonElement>(null);
   return (
     <main className={cx(styles.page, styles.first)}>
       <div className={styles.screen}>
         <header className={styles.head}>
           <Logo />
         </header>
-        <h2 className={styles.title}>seen this q before?</h2>
-        <div className={styles.fan} aria-hidden="true">
-          {SHEETS.map(({ year, tilt }, i) => (
-            <div key={year} style={vars({ i, tilt: `${tilt}deg` })}>
-              <strong>{year}</strong>
-              <i />
-              <i />
-              <em>q</em>
-              <i />
-              <i />
-              <i />
-            </div>
-          ))}
-        </div>
+        <h2 className={styles.title}>
+          seen this <span ref={q}>q</span> before?
+        </h2>
+        <p className={styles.what}>déjà q finds exam questions that repeat.</p>
         <div className={styles.drop}>
-          <p>Add your past papers. See which questions keep coming back.</p>
           <Link to={start} className={styles.go}>
             add my papers
           </Link>
           <Link to={`/s/${EXAMPLE_CODE}`} className={styles.example}>
-            no papers on you? try an example
+            try an example
           </Link>
         </div>
+        <PhoneOpening q={q} tab={how} />
       </div>
-      <Foot />
+      <PhoneStory start={start} how={how} />
     </main>
   );
 }
@@ -99,7 +75,7 @@ const NAME_MAX = 40;
 let lastOut = ""; // the card that was out when you left the page
 
 /** onRetry = set when the student's own subjects didn't load. */
-export function Wallet({ cards, onRetry }: { cards: SubjectCard[]; onRetry: (() => void) | null }) {
+export function Wallet({ cards, onRetry }: { cards: MySubject[]; onRetry: (() => void) | null }) {
   const [out, setOut] = useState(lastOut);
   const picked = Math.max(0, cards.findIndex((c) => c.code === out));
   return (
@@ -148,13 +124,13 @@ export function Wallet({ cards, onRetry }: { cards: SubjectCard[]; onRetry: (() 
           })}
         </div>
       </div>
-      <Foot />
+      <PhoneStory start={null} />
     </main>
   );
 }
 
 /** What is on the card that is out. */
-function Out({ card }: { card: SubjectCard }) {
+function Out({ card }: { card: MySubject }) {
   const to = `/s/${card.code}`;
   if (card.papers === 0)
     return (
@@ -177,7 +153,7 @@ function Out({ card }: { card: SubjectCard }) {
   );
 }
 
-function CountedRepeats({ card }: { card: SubjectCard }) {
+function CountedRepeats({ card }: { card: MySubject }) {
   const { view } = useSubjectPage(card.code);
   if (view.state === "loading") return <Line>counting what repeats…</Line>;
   if (view.state === "error") return <Line>Open it to see what repeats.</Line>;
@@ -188,7 +164,11 @@ function Repeats({ n, papers }: { n: number; papers: number }) {
   if (n > 0)
     return (
       <Line>
-        <b>{n}</b> {n === 1 ? "question keeps coming back" : "questions keep coming back"}
+        <b>
+          {n}
+          <QuestionBack />
+        </b>{" "}
+        {n === 1 ? "question keeps coming back" : "questions keep coming back"}
       </Line>
     );
   return <Line>{papers === 1 ? "One paper in. Add another one to see what comes back." : `Nothing repeats in these ${papers} papers so far.`}</Line>;

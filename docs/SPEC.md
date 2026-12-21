@@ -513,9 +513,10 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | POST | /colleges | { name, city, universityId }: add a missing one, checked on /admin (logged in only) |
 | GET | /subjects | list + locked state, alias and lifetime aura for this device, and whether accounts are on |
 | GET | /subjects/:code | subject JSON (403 if locked) |
+| PUT | /subjects/:code/mine | { mine }: put one of our subjects on your list, or take it off |
 | POST | /invites/claim | { code }, called when `/i/:code` opens; creates the session of a new device |
 | POST | /unlocks | { subject }: spend an earned unlock on a locked subject that has papers |
-| POST | /focus/start | { subject?, kind, phoneDown? } |
+| POST | /focus/start | { subject?, kind, phoneDown? }. A subject the student added works too; their squad never sees which one |
 | POST | /focus/beat | { sessionId, activeMs }, max once per 25 s |
 | POST | /focus/end | { sessionId } |
 | GET | /practice/:code | this device's ratings and due times for a subject |

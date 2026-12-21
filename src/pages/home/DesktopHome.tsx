@@ -1,6 +1,6 @@
 // The landing page on a PC (Phase 3.5). Phones and tablets get Home.tsx instead.
 //
-//   0 opening   "seen this q before?": the q bounces through the past papers (Opening.tsx)
+//   0 opening   "seen this q before?": what déjà q does in three panels (Opening.tsx)
 //   1 wall      you zoom through the hole of that q into a wall of questions
 //   2 repeat    the wall clears and the repeated question stays: its askings slide
 //               until the words they share line up
@@ -21,12 +21,12 @@ import { Disclaimer } from "../../components/Disclaimer";
 import { ArrowRight } from "../../components/Icons";
 import { TopLinks } from "../../components/nav/Nav";
 import { cx, vars } from "../../components/stamp/style";
-import { marks, plural, yy } from "../../lib/format";
+import { marks, plural } from "../../lib/format";
+import type { MySubject } from "../../lib/mine";
 import { useMedia } from "../../lib/useMedia";
-import { EXAMPLE, WALL } from "./example";
+import { EXAMPLE, nr, WALL } from "./example";
 import { HOLE, headlineAt, LETTERS, Q } from "./headline";
 import { Opening } from "./Opening";
-import type { SubjectCard } from "./PhoneHome";
 import styles from "./DesktopHome.module.css";
 
 const SCENES = 3; // scroll distance after the hero, in scenes
@@ -38,7 +38,7 @@ const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
 type ListProps = {
-  cards: SubjectCard[];
+  cards: MySubject[];
   /** Where adding papers begins for this student. */
   start: string;
   /** Set when the student's own subjects didn't load. */
@@ -286,7 +286,7 @@ class Chips {
 // ---------------------------------------------------------------- scenes 1 to 3
 
 function Story({ scene }: { scene: number }) {
-  const { years, topics, topic, askings } = EXAMPLE;
+  const { papers, topics, topic, askings } = EXAMPLE;
   const most = Math.max(...topics.flatMap((t) => t.marks));
   const copy = (n: number, extra?: string) => cx(styles.copy, extra, scene === n && styles.on);
 
@@ -305,20 +305,20 @@ function Story({ scene }: { scene: number }) {
 
       <div className={copy(2)}>
         <h2 className={styles.title}>
-          <Words>same question. three different years.</Words>
+          <Words>same question. three different papers.</Words>
         </h2>
         <p className={styles.sub}>The wording changes, the question doesn't. We call these repeat offenders.</p>
       </div>
       {askings.map((a) => (
-        <span key={a.year} className={styles.chip} data-chip aria-hidden="true" />
+        <span key={a.paper} className={styles.chip} data-chip aria-hidden="true" />
       ))}
       <ol className={styles.twins} aria-hidden={scene !== 2}>
-        {askings.map(({ year, text: [before, shared, after] }, i) => (
-          <li key={year} style={vars({ i, side: i % 2 ? 1 : -1 })}>
-            <b>{year}</b>
+        {askings.map(({ paper, q, text: [before, shared, after] }, i) => (
+          <li key={paper} style={vars({ i, side: i % 2 ? 1 : -1 })}>
+            <b>Q{q}</b>
             <p>
               <span>{before}</span>
-              <span data-words={`${topic}|${year}`}>{shared}</span>
+              <span data-words={`${topic}|${paper}`}>{shared}</span>
               <span>{after}</span>
             </p>
           </li>
@@ -329,7 +329,7 @@ function Story({ scene }: { scene: number }) {
         <h2 className={styles.title}>
           <Words>now zoom out. that's the pattern.</Words>
         </h2>
-        <p className={styles.sub}>Every topic, every year, with its marks. The greener the square, the more marks it got.</p>
+        <p className={styles.sub}>Every topic, every paper, with its marks. The greener the square, the more marks it got.</p>
         <Link to={`/s/${EXAMPLE_CODE}`} className={cx(styles.lockIn, styles.light)} viewTransition>
           try a real one
           <Arrow />
@@ -338,17 +338,17 @@ function Story({ scene }: { scene: number }) {
       </div>
       <div className={styles.pattern} aria-hidden="true">
         <span />
-        {years.map((y) => (
-          <b key={y}>{yy(y)}</b>
+        {papers.map((p) => (
+          <b key={p}>{p}</b>
         ))}
         {topics.map((t, r) => (
           <div key={t.topic} className={styles.row} style={vars({ r })}>
             <span>{t.topic}</span>
-            {years.map((y, i) => {
+            {papers.map((p, i) => {
               const m = t.marks[i]!;
               const light = `${Math.round((m / most) * 100)}%`;
               return (
-                <i key={y} data-cell={`${t.topic}|${y}`} className={m > 0 ? undefined : styles.empty} style={vars({ i, light })}>
+                <i key={p} data-cell={`${t.topic}|${p}`} className={m > 0 ? undefined : styles.empty} style={vars({ i, light })}>
                   {m > 0 && marks(m)}
                 </i>
               );
@@ -377,9 +377,9 @@ const Wall = () => (
   <div className={styles.wall} aria-hidden="true">
     {WALL.map((row, r) => (
       <p key={r} style={vars({ r, way: r % 2 ? 1 : -1 })}>
-        {row.map(([year, text]) => (
+        {row.map((text, i) => (
           <span key={text}>
-            <b>{yy(year)}</b>
+            <b>Q{nr(r, i)}</b>
             {text}
           </span>
         ))}

@@ -28,8 +28,8 @@ export type SubjectSummary = {
   clockIt?: string;
   /** Questions that were asked in more than one year. */
   repeats?: number;
-  /** This device has practised it or written a mock paper in it. */
-  started?: boolean;
+  /** On this student's list: added with a tap, practised, or a mock paper written. */
+  mine?: boolean;
 };
 
 /** alias and aura = this device's: null when it has no alias (or no session yet). accounts = students can log in, signedIn = this one is. */

@@ -188,7 +188,7 @@ Rules for this phase:
 Screens (each checked at 1024, 1280, 1440 and 1920 px, plus 768 px):
 - [x] Home (`/`): its own PC landing (`src/pages/home/DesktopHome.tsx`), flat and driven by
       transitions. The opening is "seen this q before?" (`Opening.tsx`): the red q jumps out of
-      the headline and bounces through the past papers into your practice paper. Then: zoom
+      the headline and lands on three panels that say what déjà q does (since 21 Dec, see Phase 8.6). Then: zoom
       through the hole of that q into a wall of real questions, the repeats line up on the words
       they share, and those words become squares of the pattern. New colours: `--pink`, `--sky`.
       Rejected before it: phone content in two columns (too basic), colour echoes on the
@@ -437,6 +437,42 @@ Why: Prince found the phone home cluttered, and from most pages the only way on 
   radar's next step after the content instead of on top of it. PC: tabs moved under the headline
 - Checked by `e2e/nav.spec.ts`
 - [ ] Prince has looked at home and `/s/ds` on a phone and on a PC
+
+## Phase 8.6 — The phone redesign (from 21 Dec)
+
+Why: the app is judged on phones, where only home had the new look and stood still, and "my subjects" differed per page.
+
+Part 1, sync and home:
+- [x] One list of my subjects (`src/lib/mine.ts`) for home, `/subjects` and the focus timer: the student's own, then ours.
+      One of ours gets on it with a tap ("add to mine"), by practising or by finishing a mock, and can be taken off again
+- [x] The focus timer takes the student's own subjects. Their squad sees no subject for those
+- [x] Phone home moves (`PhoneOpening.tsx`, `QuestionBack.tsx`, `hops.ts`): the q jumps from the headline over the papers,
+      the cards rise, and a q lands on the number of repeats. Once, then it rests; transform and opacity style moves only,
+      no code per frame. Measured with the CPU slowed 6x at 360x640 and 390x844: 60 frames a second, worst frame 18 ms
+- [x] Prince looked (21 Dec): wanted a new front page, scrolling like on a PC, and a much smaller "add your papers" box.
+      Now: big headline on paper, two buttons in one row, the papers behind a panel that peeks over the bar, and
+      below it the story (`PhoneStory.tsx`): same question in three years, every question read, the pattern, your turn.
+      It is also under the subject cards. The browser scrolls it, no scroll code of ours: 60 frames a second at 6x slower
+- [x] Prince looked again (21 Dec): the four thin papers with the red line were unattractive, he wanted a hook. Now four big
+      tilted year cards, the same q turning up on each ("new here" to "main character"), and a tab that asks "okay, who is
+      this q?". The first panel below answers it, and the cards slide apart as you scroll
+- [x] Prince has looked at the year cards ("so cool")
+- [x] No years on the landing pages (Prince, 21 Dec: they pile up as time passes). The story on phone and PC says "three different papers" with question numbers
+- [x] New PC opening, picked by Prince from three: one sentence over three panels, "drop your papers in. we catch the repeats.
+      you practise those first." The q lands on each panel, which then does what it says (`Opening.tsx`). The headline and
+      the scroll story after it stay
+- [x] The phone's first screen explains déjà q too (Prince, 21 Dec: "user wont understand our product"): one line under the
+      headline, and the PC's sentence on three big cards that act it out as the q lands. Its story has the PC's order
+- [ ] Prince has looked at the finished PC opening and the phone's first screen
+
+Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
+- [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
+- [ ] "Data Structures … still work" on the pages for own subjects (`NotNow`) names a subject most students don't have
+- [ ] A subject opened with an unlock should go on the student's list by itself
+- [ ] Walk every phone page as a logged-in student with one own subject plus DS, and add what doesn't match
+
+Part 3: squad, focus, break, passport frame, login, alias, unlock and privacy, then every page at 360 and 390 px.
+Not old on purpose, ask Prince first: passport, printed mock paper, receipt, share cards.
 
 ## Phase 9 — Ship + submit (27–31 Dec)
 

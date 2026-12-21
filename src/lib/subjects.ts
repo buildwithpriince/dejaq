@@ -1,7 +1,7 @@
 // Subject data on the client: fetched once per page load, cached in memory,
 // radar stats computed locally with the same shared code the server uses.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CATALOG, type CatalogEntry } from "@shared/catalog";
 import { asSubjectFile, OWN_CODE, type OwnSubject } from "@shared/own";
 import { computeRadar, type Radar } from "@shared/radar";
@@ -9,6 +9,7 @@ import type { SubjectFile } from "@shared/subject";
 import type { SubjectsResponse, SubjectSummary } from "@shared/types";
 import { noteTotal, useAura } from "./aura";
 import { forgetOwn, useOwn } from "./own";
+import { putMine } from "./session";
 
 export type Loadable<T> =
   | { state: "loading" }
@@ -39,7 +40,24 @@ export function forgetLoaded(): void {
   forgetOwn();
 }
 
-/** After practising: home asks again which subjects you have started. */
+// Every screen that shows the list follows a change to it.
+let listVersion = 0;
+const listeners = new Set<() => void>();
+const onList = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+
+/** Puts one of our subjects on this student's list, or takes it off. */
+export async function setMine(code: string, mine: boolean): Promise<void> {
+  await putMine<void>(`/api/subjects/${code}/mine`, { mine });
+  const now = await getJson<SubjectsResponse>(LIST);
+  cache.set(LIST, Promise.resolve({ ...now, subjects: now.subjects.map((s) => (s.code === code ? { ...s, mine } : s)) }));
+  listVersion += 1;
+  for (const l of listeners) l();
+}
+
+/** After practising: home asks again which subjects are on your list. */
 export const forgetList = (): void => void cache.delete(LIST);
 
 export class HttpError extends Error {
@@ -50,10 +68,13 @@ export class HttpError extends Error {
 
 function useJson<T>(url: string | null): Loadable<T> {
   const [value, setValue] = useState<Loadable<T>>({ state: "loading" });
+  const version = useSyncExternalStore(onList, () => (url === LIST ? listVersion : 0));
+  const shown = useRef<string | null>(null);
   useEffect(() => {
     if (!url) return;
     let live = true;
-    setValue({ state: "loading" });
+    if (shown.current !== url) setValue({ state: "loading" }); // a newer list replaces the old one in place
+    shown.current = url;
     getJson<T>(url).then(
       (data) => live && setValue({ state: "ready", data }),
       (err: unknown) => live && setValue({ state: "error", status: err instanceof HttpError ? err.status : 0 }),
@@ -61,7 +82,7 @@ function useJson<T>(url: string | null): Loadable<T> {
     return () => {
       live = false;
     };
-  }, [url]);
+  }, [url, version]);
   return value;
 }
 

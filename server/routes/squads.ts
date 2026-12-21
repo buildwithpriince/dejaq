@@ -4,6 +4,7 @@
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { boardStatus, LANDED_AFTER_MS } from "../../shared/focus.js";
+import { OWN_CODE } from "../../shared/own.js";
 import { MEMBER_REF, SQUAD_CODE, SQUAD_ID, SQUAD_NAME } from "../../shared/squad.js";
 import { DAY_MS, istDayStart, istWeekStart } from "../../shared/time.js";
 import type { MySquadResponse, SquadLiveResponse, SquadMember, SquadResponse, Title } from "../../shared/types.js";
@@ -175,7 +176,8 @@ function live(db: DB, squad: SquadRow, deviceId: string, now: number): SquadLive
       you: m.deviceId === deviceId,
       creator: m.deviceId === squad.createdBy,
       status,
-      subject: focusing ? session.subject : null,
+      // A subject a student added is between them and their course, not their squad.
+      subject: focusing && !OWN_CODE.test(session.subject ?? "") ? session.subject : null,
       elapsedMs: status === "landed" || !session ? 0 : now - session.startedAt,
       aura: auraTotal(db, m.deviceId),
       weekAura,

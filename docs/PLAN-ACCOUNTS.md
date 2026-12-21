@@ -129,11 +129,12 @@ Each part is its own session and branch.
 
 ### Home, as built in part 3
 
+- **The phone front page was redone on 21 Dec** (Phase 8.6 in `BUILD-PROMPTS.md`): it scrolls now.
 - **Phone, first visit** (`src/pages/home/PhoneHome.tsx`): "seen this q before?", drawn papers, "add my papers", and "try an
   example" for the Data Structures radar. "add my papers" goes to the login, to `/subjects` when logged in, or to
   `/upload` while logins are off.
-- **Phone, after that:** a stack of cards, yours first, then any of our subjects you have practised or written a mock in
-  (`started` in `GET /api/subjects`). A tap brings a card out: how many questions repeat, and the three ways in. The count
+- **Phone, after that:** a stack of cards, yours first, then any of our subjects on your list
+  (`mine` in `GET /api/subjects`: added with a tap, practised, or a mock written; see Phase 8.6 in `BUILD-PROMPTS.md`). A tap brings a card out: how many questions repeat, and the three ways in. The count
   comes from the papers of the card that is out, so the others cost nothing.
 - **The bar** is full width. The Embarko badge sits in its foot, and `--badge-clear` grows to the bar's height, so every
   page and every fixed button keeps clear of both.

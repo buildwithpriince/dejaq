@@ -313,6 +313,7 @@ describe("DELETE /api/me", () => {
     run("INSERT INTO squad_members VALUES ('solo', ?, 0), ('shared', ?, 0), ('shared', ?, 0)", id, id, other);
     run("INSERT INTO sessions_focus (id, device_id, kind, started_at, last_beat_at) VALUES ('f', ?, 'focus', 0, 0)", id);
     run("INSERT INTO mock_runs (id, device_id, subject, started_at) VALUES ('m', ?, 'ds', 0)", id);
+    run("INSERT INTO my_subjects VALUES (?, 'ds', 1, 0)", id);
     run("INSERT INTO events (device_id, type, created_at) VALUES (?, 'practice', 0)", id);
     run("INSERT INTO stamps VALUES (?, 'LEGEND', 0)", id);
     run("INSERT INTO uploads (id, device_id, subject, file_path, mime, purpose, status, created_at) VALUES ('u', ?, 'ds', 'x', 'x', 'personal', 'ready', 0)", id);
@@ -322,7 +323,7 @@ describe("DELETE /api/me", () => {
     const mentions = () =>
       tables.filter((name) => t.db.prepare(`SELECT * FROM "${name}"`).all().some((row) => JSON.stringify(row).includes(id)));
     expect(mentions().sort()).toEqual(
-      ["devices", "events", "invite_credits", "mock_runs", "practice_state", "reports", "sessions_focus", "squad_members", "squads", "stamps", "unlocks", "uploads"],
+      ["devices", "events", "invite_credits", "mock_runs", "my_subjects", "practice_state", "reports", "sessions_focus", "squad_members", "squads", "stamps", "unlocks", "uploads"],
     );
 
     const res = await call("delete", "/me", { cookie: mine });

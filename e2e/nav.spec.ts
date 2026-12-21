@@ -52,9 +52,10 @@ test("phone home: a first visit has one thing to do, and all of it fits the firs
   test.skip(!isMobile, "phone layout");
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "seen this q before?" })).toBeInViewport({ ratio: 1 });
+  for (const says of ["déjà q finds exam questions that repeat.", "drop your papers in.", "we catch the repeats.", "you practise those first."]) await expect(page.getByText(says)).toBeInViewport({ ratio: 1 }); // what we do, without scrolling
   expect(await page.locator("main").textContent()).not.toMatch(/data structures|msu|baroda/i); // it is for students anywhere
   const bar = (await main(page).boundingBox())!;
-  for (const [name, url] of [["add my papers", /\/(account\?next=\/subjects|upload)$/], ["no papers on you? try an example", /\/s\/ds$/]] as const) {
+  for (const [name, url] of [["add my papers", /\/(account\?next=\/subjects|upload)$/], ["try an example", /\/s\/ds$/]] as const) {
     const link = page.getByRole("link", { name });
     await expect(link).toBeInViewport({ ratio: 1 });
     const l = (await link.boundingBox())!;
@@ -65,12 +66,97 @@ test("phone home: a first visit has one thing to do, and all of it fits the firs
   }
 });
 
+test("a subject of ours goes on your list with a tap, and is then there on every page", async ({ page, isMobile }) => {
+  await page.goto("/s/ds");
+  await page.getByRole("button", { name: "add to mine Data Structures" }).click();
+  await expect(page.getByRole("button", { name: "take off list Data Structures" })).toBeVisible();
+  await expectLayout(page, "subject page, on the list");
+  await main(page).getByRole("link", { name: "focus" }).click();
+  await expect(page.getByRole("radio")).toHaveCount(2); // DS and something else
+  await expect(page.getByRole("radio", { name: "DS" })).toBeAttached();
+  await expectLayout(page, "focus with a subject");
+  if (isMobile) {
+    await main(page).getByRole("link", { name: "home" }).click();
+    await expect(page.getByRole("button", { name: "Data Structures, 4 papers" })).toBeVisible();
+  }
+  await page.goto("/subjects");
+  const list = page.getByRole("region", { name: "on your list" });
+  await expect(list.getByRole("link", { name: /Data Structures/ })).toBeVisible();
+  await expectLayout(page, "subjects, one on the list");
+  await page.getByRole("button", { name: "take off list Data Structures" }).click();
+  await expect(list).toHaveCount(0);
+  await page.goto("/focus");
+  await expect(page.getByRole("link", { name: "add a subject" })).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(1);
+});
+
+test("phone home: the q plays once, cheaply, and then everything rests", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/");
+  const stage = page.locator("[data-phase]");
+  await expect(stage).toHaveAttribute("data-phase", "done", { timeout: 5000 }); // the flight has begun
+  const moving = () =>
+    page.evaluate(() =>
+      // not the rows that follow your finger: those move only while you scroll
+      document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline).map((a) => ({
+        props: (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)),
+        endless: a.effect!.getComputedTiming().iterations === Infinity,
+      })),
+    );
+  const now = await moving();
+  expect(now.length).toBeGreaterThan(3);
+  expect(now.filter((a) => a.endless || a.props.some((p) => !/^(transform|opacity|translate|scale)$/.test(p)))).toEqual([]);
+  await expect.poll(async () => (await moving()).length, { timeout: 6000 }).toBe(0);
+  // What every card says and draws can be seen: on the screen, above the tab, and not under the next card.
+  const cards = await stage.evaluate((el) => {
+    const tab = document.querySelector("section[aria-label='How it works']")!.getBoundingClientRect().top;
+    return [...el.querySelectorAll("strong, [data-drawing]")].filter((t) => {
+      const r = t.getBoundingClientRect();
+      const on = [0.06, 0.94].every((x) => t.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * 0.75)));
+      return !on || r.left < 8 || r.right > innerWidth - 8 || r.bottom > tab;
+    }).map((t) => t.textContent);
+  });
+  expect(cards).toEqual([]);
+});
+
+test("phone home: scrolling tells how it works, panel by panel", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/");
+  const how = page.getByRole("button", { name: "see how it works" });
+  await expect(how).toBeInViewport({ ratio: 1 }); // it peeks over the bar, so you see there is more
+  await how.click();
+  await expect(page.getByRole("heading", { name: "every question, read." })).toBeInViewport({ ratio: 1 });
+  for (const name of ["same question. three different papers.", "now zoom out. that's the pattern.", "your turn."]) {
+    const heading = page.getByRole("heading", { name });
+    for (let i = 0; i < 12 && !(await heading.evaluate((h) => h.getBoundingClientRect().top < innerHeight * 0.35)); i++) {
+      await page.evaluate(() => scrollBy({ top: innerHeight / 4, behavior: "instant" }));
+      await page.waitForTimeout(60);
+    }
+    await expect(heading).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.locator("[data-seen=false]")).toHaveCount(0);
+  await expectLayout(page, "the story");
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  await page.getByRole("link", { name: "start with one paper" }).click();
+  await expect(page).toHaveURL(/\/(account\?next=\/subjects|upload)$/);
+});
+
+test("phone home: with less motion asked for, the end is there at once", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "done");
+  await expect(page.locator("[data-ball]")).toHaveCSS("opacity", "0");
+  await expect(page.locator("[data-landed]")).toHaveAttribute("data-landed", "3");
+});
+
 const STUDENTS = { topics: 5, students: 1 };
 /** Someone who is logged in, with these subjects. The real thing is in own.spec.ts. */
 async function withSubjects(page: Page, mine: { code: string; name: string; papers: number }[] | null) {
   await page.route("**/api/subjects", async (r) => {
     const json = await (await r.fetch()).json();
-    json.subjects[0].started = true; // Data Structures
+    json.subjects[0].mine = true; // Data Structures
     await r.fulfill({ json: { ...json, accounts: true, signedIn: true } });
   });
   await page.route("**/api/my/subjects", (r) =>

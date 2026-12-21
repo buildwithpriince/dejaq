@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from "react-router";
+import { MineButton } from "../../components/MineButton";
 import { TopLinks } from "../../components/nav/Nav";
 import { Sticker } from "../../components/stamp";
 import { cx } from "../../components/stamp/style";
@@ -7,7 +8,7 @@ import { Back, Steps } from "../../components/steps/Steps";
 import { Campus } from "../../components/stamp/PassportStamp";
 import { clock, useFocus } from "../../lib/focus";
 import { useOwn } from "../../lib/own";
-import { useSubjectPage } from "../../lib/subjects";
+import { useSubjectPage, useSubjects } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
 import { NotNow } from "../own/Subjects";
@@ -33,6 +34,7 @@ export default function SubjectLayout() {
   const { pathname } = useLocation();
   const pc = useMedia(PC);
   const { run } = useFocus();
+  const subjects = useSubjects();
 
   // The tab row can scroll sideways on a very narrow phone: bring the open tab into view.
   useEffect(() => {
@@ -46,6 +48,8 @@ export default function SubjectLayout() {
   // Nothing to count yet: its papers page is the only page it has.
   const empty = isOwn && own.state === "ready" && view.state === "error";
   if (empty && !onPapers) return <Navigate to={`/s/${entry.code}/papers`} replace />;
+
+  const listed = !isOwn && subjects.state === "ready" ? subjects.data.find((s) => s.code === entry.code) : undefined;
 
   // On a PC every tab has its own headline; phones keep the subject's name.
   const tabList = isOwn ? [...TABS, PAPERS] : TABS;
@@ -108,9 +112,10 @@ export default function SubjectLayout() {
               <Sticker tone="white" mono rotate={1.5} to={`/s/${entry.code}/receipt`}>
                 PRINT RECEIPT
               </Sticker>
-              <Sticker tone="ink" mono rotate={-1} to="/focus" state={isOwn ? null : { subject: entry.code }}>
+              <Sticker tone="ink" mono rotate={-1} to="/focus" state={{ subject: entry.code }}>
                 {run?.kind === "focus" ? clock(run.shownMs) : run ? "ON BREAK" : "FOCUS"}
               </Sticker>
+              {listed && <MineButton code={entry.code} name={entry.name} mine={listed.mine === true} className={styles.mine} />}
             </div>
 
             <nav ref={tabs} aria-label={`${entry.shortName} sections`} className={styles.tabs}>

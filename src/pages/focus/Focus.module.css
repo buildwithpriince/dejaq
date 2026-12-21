@@ -88,6 +88,24 @@
   outline-offset: 2px;
 }
 
+.subjects label span {
+  max-width: min(260px, 66vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 8px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
 .subjects .picked {
   background: var(--lime);
 }
