@@ -321,3 +321,9 @@
     font-size: 16px;
   }
 }
+
+/* A second paragraph under one heading: below the first, in the text column on wide screens. */
+.kept dd + dd {
+  grid-column: 2;
+  margin-top: 10px;
+}
