@@ -132,6 +132,23 @@ Each part is its own session and branch.
    home without Data Structures questions. Replaces the phone home and dock on branch `nav-and-home`;
    the PC top links and the subject tabs there can stay.
 
+### Security review of part 1 (21 Dec)
+
+Read against the rules in CLAUDE.md: login, sessions, merging, the Supabase functions, admin and the account page.
+No serious finding. Fixed, each with a test:
+
+| Found | Fix |
+|---|---|
+| Made-up login codes were passed on to Supabase, which counts them against our server: one person could use up the login for everyone | the way back from Google has its own limit per address |
+| A state with letters outside ASCII gave an error 500 | its format is checked first |
+| Mock papers running at the same time in several browsers each earned aura after logging in | merging keeps the aura of one (`joinMocks`) |
+| A course called "constructor" could not be saved, and `/account?login=constructor` broke the page | only our own words are looked up |
+
+Known and accepted: logging in on a shared PC also moves what the last anonymous person did there into the
+account (the login page says so), and a login lasts as long as its cookie (up to 400 days) or until the student logs out: the server sets no end of its own.
+Tests after the fixes: 323 unit tests and the whole browser run (3 screen sizes) pass, against the stand-in for Supabase.
+Not checked: the real Supabase and Google. Do step 5 of `docs/SETUP-ACCOUNTS.md` before merging.
+
 Done when: every route has its tests (happy path, bad input, no session, wrong user), a student never sees a
 private paper or a paper from another match key, and two accounts on the same course see the same shared paper.
 
