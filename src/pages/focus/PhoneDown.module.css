@@ -35,16 +35,21 @@
 
 .middle p {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.clock {
-  font-size: min(22vw, 34vh);
+.middle .clock {
+  gap: 0.06em;
+  font-family: var(--font-display);
+  font-size: min(20vw, 34vh);
+  font-weight: var(--weight-black);
 }
 
 .clock > span {
-  border-radius: 0.08em;
+  min-width: 0.78em;
+  border-radius: 0.14em;
   background: #0d0d0d;
   color: #8a8a8a;
 }
@@ -71,4 +76,8 @@
   color: #8a8a8a;
   font: inherit;
   font-size: 13px;
+}
+
+.clock > span::after {
+  display: none;
 }
