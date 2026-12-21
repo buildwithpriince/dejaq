@@ -13,12 +13,12 @@ const TEMPLATE = fileURLToPath(new URL("./sw.template.js", import.meta.url));
 /**
  * What an offline visit needs besides index.html and the subject data: the bundles, the
  * two fonts' latin files, textures and figures. Older .woff copies and other alphabets
- * are left out (the worker keeps them if a page ever asks for one), and so is the PDF reader:
+ * are left out (the worker keeps them if a page ever asks for one), and so are the link preview picture (only other apps fetch it) and the PDF reader:
  * it is big, and sending a paper needs a connection anyway.
  */
 export function offlineFiles(files: string[]): string[] {
   return files
-    .filter((f) => f !== "/index.html" && f !== "/sw.js" && !/^\/assets\/pdf[.-]/.test(f))
+    .filter((f) => f !== "/index.html" && f !== "/sw.js" && f !== "/og.png" && !/^\/assets\/pdf[.-]/.test(f))
     .filter((f) => !/\.(woff2?|map)$/.test(f) || /-latin-(?!ext).*\.woff2$/.test(f))
     .sort();
 }
