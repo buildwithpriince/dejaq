@@ -457,12 +457,13 @@ Part 1, sync and home:
       tilted year cards, the same q turning up on each ("new here" to "main character"), and a tab that asks "okay, who is
       this q?". The first panel below answers it, and the cards slide apart as you scroll
 - [x] Prince has looked at the year cards ("so cool")
-- [x] No years on the landing pages (Prince, 21 Dec: they pile up as time passes). The phone cards count instead, 1× to 4×,
-      and the story on phone and PC says "three different papers" with question numbers
+- [x] No years on the landing pages (Prince, 21 Dec: they pile up as time passes). The story on phone and PC says "three different papers" with question numbers
 - [x] New PC opening, picked by Prince from three: one sentence over three panels, "drop your papers in. we catch the repeats.
       you practise those first." The q lands on each panel, which then does what it says (`Opening.tsx`). The headline and
       the scroll story after it stay
-- [ ] Prince has looked at the finished PC opening and the counting phone cards
+- [x] The phone's first screen explains déjà q too (Prince, 21 Dec: "user wont understand our product"): one line under the
+      headline, and the PC's sentence on three big cards that act it out as the q lands. Its story has the PC's order
+- [ ] Prince has looked at the finished PC opening and the phone's first screen
 
 Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
 - [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both

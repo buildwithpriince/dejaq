@@ -52,6 +52,7 @@ test("phone home: a first visit has one thing to do, and all of it fits the firs
   test.skip(!isMobile, "phone layout");
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "seen this q before?" })).toBeInViewport({ ratio: 1 });
+  for (const says of ["déjà q finds exam questions that repeat.", "drop your papers in.", "we catch the repeats.", "you practise those first."]) await expect(page.getByText(says)).toBeInViewport({ ratio: 1 }); // what we do, without scrolling
   expect(await page.locator("main").textContent()).not.toMatch(/data structures|msu|baroda/i); // it is for students anywhere
   const bar = (await main(page).boundingBox())!;
   for (const [name, url] of [["add my papers", /\/(account\?next=\/subjects|upload)$/], ["try an example", /\/s\/ds$/]] as const) {
@@ -103,13 +104,13 @@ test("phone home: the q plays once, cheaply, and then everything rests", async (
       })),
     );
   const now = await moving();
-  expect(now.length).toBeGreaterThan(5);
+  expect(now.length).toBeGreaterThan(3);
   expect(now.filter((a) => a.endless || a.props.some((p) => !/^(transform|opacity|translate|scale)$/.test(p)))).toEqual([]);
   await expect.poll(async () => (await moving()).length, { timeout: 6000 }).toBe(0);
-  // Every card and what it says about the q can be read: on the screen, above the tab, and not under the next card.
+  // What every card says and draws can be seen: on the screen, above the tab, and not under the next card.
   const cards = await stage.evaluate((el) => {
     const tab = document.querySelector("section[aria-label='How it works']")!.getBoundingClientRect().top;
-    return [...el.querySelectorAll("strong, [data-says]")].filter((t) => {
+    return [...el.querySelectorAll("strong, [data-drawing]")].filter((t) => {
       const r = t.getBoundingClientRect();
       const on = [0.06, 0.94].every((x) => t.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * 0.75)));
       return !on || r.left < 8 || r.right > innerWidth - 8 || r.bottom > tab;
@@ -121,11 +122,11 @@ test("phone home: the q plays once, cheaply, and then everything rests", async (
 test("phone home: scrolling tells how it works, panel by panel", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout");
   await page.goto("/");
-  const how = page.getByRole("button", { name: "okay, who is this q?" });
+  const how = page.getByRole("button", { name: "see how it works" });
   await expect(how).toBeInViewport({ ratio: 1 }); // it peeks over the bar, so you see there is more
   await how.click();
-  await expect(page.getByRole("heading", { name: "same question. three different papers." })).toBeInViewport({ ratio: 1 });
-  for (const name of ["every question, read.", "now zoom out. that's the pattern.", "your turn."]) {
+  await expect(page.getByRole("heading", { name: "every question, read." })).toBeInViewport({ ratio: 1 });
+  for (const name of ["same question. three different papers.", "now zoom out. that's the pattern.", "your turn."]) {
     const heading = page.getByRole("heading", { name });
     for (let i = 0; i < 12 && !(await heading.evaluate((h) => h.getBoundingClientRect().top < innerHeight * 0.35)); i++) {
       await page.evaluate(() => scrollBy({ top: innerHeight / 4, behavior: "instant" }));
@@ -147,7 +148,7 @@ test("phone home: with less motion asked for, the end is there at once", async (
   await page.goto("/");
   await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "done");
   await expect(page.locator("[data-ball]")).toHaveCSS("opacity", "0");
-  await expect(page.locator("[data-chip]").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-landed]")).toHaveAttribute("data-landed", "3");
 });
 
 const STUDENTS = { topics: 5, students: 1 };
