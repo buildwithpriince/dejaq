@@ -1,0 +1,288 @@
+/* Two colours, checked for colour blindness on white: red = new, violet = back and everything counted once. */
+.red {
+  background: var(--stamp-red);
+}
+
+.violet {
+  background: var(--violet);
+}
+
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+}
+
+.period button {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.period button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.note,
+.empty,
+.none {
+  margin: 14px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.empty {
+  padding: 40px 18px;
+  border-radius: 18px;
+  background: var(--white);
+  font-size: 22px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.04em;
+}
+
+/* A new period keeps the old numbers in place, faded, until it is there. */
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 14px 0 0;
+  transition: opacity 160ms;
+}
+
+.old {
+  opacity: 0.5;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.tiles > div,
+.panel {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--white);
+}
+
+.tiles dt {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tiles dd {
+  margin: 4px 0 0;
+}
+
+.tiles b {
+  display: block;
+  font-size: 44px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.tiles dd span {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.panel h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout span:first-child {
+  min-width: 104px;
+  font-weight: 700;
+}
+
+.readout i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  height: 170px;
+  border-bottom: 1px solid var(--rule);
+  touch-action: pan-y;
+}
+
+/* As wide as its share of the chart, so there is no gap to miss; the space between bars is padding. */
+.column {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+  padding: 0 min(2px, 12%);
+  overflow: hidden;
+}
+
+.column i {
+  flex: none;
+  width: 100%;
+  max-width: 28px;
+  height: calc((100% - 2px) * var(--h));
+  min-height: 2px;
+}
+
+.column i:last-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.on {
+  background: var(--receipt);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.more table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.more :is(th, td) {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+
+.more th:first-child {
+  text-align: left;
+}
+
+.bars,
+.paths ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Words above a thin bar, so a long name never meets the bar or the number. */
+.bars li,
+.paths li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+:is(.bars, .paths) li::before,
+:is(.bars, .paths) li::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  border-radius: 0 4px 4px 0;
+  background: var(--receipt);
+}
+
+:is(.bars, .paths) li::after {
+  width: calc(100% * var(--w));
+  background: var(--violet);
+}
+
+:is(.bars, .paths) li > span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.bars, .paths) small {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 22px 28px;
+}
+
+.paths h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+}
+
+@media screen and (min-width: 1024px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+  }
+
+  .tiles {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .tiles > div,
+  .panel {
+    padding: 22px 26px;
+  }
+
+  .paths {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

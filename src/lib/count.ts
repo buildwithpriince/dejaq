@@ -8,6 +8,8 @@ import { z } from "zod";
 import { PC } from "./useMedia";
 
 const KEY = "dq-today";
+/** Set by the owner's page. Not "dq-": logging out clears those, and it is still the owner's browser. */
+const OWNER = "owner-not-counted";
 /** Things that happen close together go in one request. */
 const WAIT_MS = 8000;
 
@@ -17,11 +19,19 @@ type Asks = Navigator & { globalPrivacyControl?: boolean };
 /** Also off for browsers driven by a script, like our own tests. */
 const off = () => navigator.webdriver || navigator.doNotTrack === "1" || (navigator as Asks).globalPrivacyControl === true;
 
+const owner = () => {
+  try {
+    return localStorage.getItem(OWNER) === "1";
+  } catch {
+    return false;
+  }
+};
+
 const waiting = new Map<string, { times: number; first: boolean }>();
 let timer: number | undefined;
 
 function count(...whats: string[]): void {
-  if (off()) return;
+  if (off() || owner()) return;
   const day = istDay();
   let kept: z.infer<typeof Today> | null;
   let fresh: Set<string>;
@@ -70,6 +80,16 @@ document.addEventListener("visibilitychange", () => {
 export function countPage(pathname: string): void {
   const at = countedPage(pathname);
   if (at) count(`page:${at.page}`, ...(at.subject ? [`subject:${at.subject}`] : []));
+}
+
+/** The owner looking around all day would drown out everybody else. */
+export function dontCountMe(): void {
+  waiting.clear();
+  try {
+    localStorage.setItem(OWNER, "1");
+  } catch {
+    // storage blocked: then it isn't counted anyway
+  }
 }
 
 /** Call it when the action worked. */

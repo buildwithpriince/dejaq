@@ -1,4 +1,4 @@
-// /admin: the review queue for contributed papers. Not linked from anywhere. The
+// /admin: the review queue for contributed papers, and the owner's numbers. Not linked from anywhere. The
 // token stays in this component's memory: never in storage, never in a URL.
 
 import { useState, type FormEvent } from "react";
@@ -6,12 +6,15 @@ import type { AdminCollegesResponse, College } from "@shared/account";
 import { CATALOG } from "@shared/catalog";
 import { SESSION_NAMES, type AdminPapersResponse } from "@shared/own";
 import { istDay } from "@shared/time";
+import type { NumbersResponse } from "@shared/numbers";
 import type { AdminQueueResponse } from "@shared/types";
 import { cx } from "../../components/stamp/style";
+import { dontCountMe } from "../../lib/count";
 import { plural } from "../../lib/format";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
 import styles from "./Admin.module.css";
+import { Numbers } from "./Numbers";
 
 const nameOf = (code: string) => CATALOG.find((c) => c.code === code)?.name ?? "another subject";
 
@@ -36,6 +39,7 @@ export default function Admin() {
   const [colleges, setColleges] = useState<AdminCollegesResponse["colleges"] | null>(null);
   const [papers, setPapers] = useState<AdminPapersResponse | null>(null);
   const [looking, setLooking] = useState<{ id: string; urls: string[] } | null>(null);
+  const [tab, setTab] = useState<"desk" | "numbers">("desk");
   const [said, setSaid] = useState("");
 
   const run = async (work: () => Promise<string>) => {
@@ -48,6 +52,7 @@ export default function Admin() {
   };
   const load = async () => {
     setQueue((await (await call(token, "queue")).json()) as AdminQueueResponse);
+    dontCountMe(); // the token was right, so this is the owner
     // On its own, so the queue still opens when Supabase is down.
     const res = await call(token, "colleges").catch(() => null);
     const list = res && ((await res.json()) as AdminCollegesResponse);
@@ -101,8 +106,19 @@ export default function Admin() {
     <main className={cx(you.page, styles.page)}>
       <PageTop />
       <h1 className={you.title}>
-        review desk<span>.</span>
+        {tab === "desk" ? "review desk" : "numbers"}
+        <span>.</span>
       </h1>
+      {queue && (
+        <div className={styles.tabs} role="group" aria-label="Show">
+          <button type="button" aria-pressed={tab === "desk"} onClick={() => setTab("desk")}>
+            review desk
+          </button>
+          <button type="button" aria-pressed={tab === "numbers"} onClick={() => setTab("numbers")}>
+            numbers
+          </button>
+        </div>
+      )}
       {!queue ? (
         <form
           className={styles.login}
@@ -117,6 +133,8 @@ export default function Admin() {
             open
           </button>
         </form>
+      ) : tab === "numbers" ? (
+        <Numbers read={async (days) => (await (await call(token, `numbers?days=${days}`)).json()) as NumbersResponse} />
       ) : (
         <>
           <p className={you.lead}>
