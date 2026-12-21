@@ -62,6 +62,7 @@ test("squad: two phones see each other, then the creator removes one", async ({ 
   // the friend locks in: the other phone shows it within one poll
   await f.goto("/s/ds");
   await f.getByRole("button", { name: /add to mine/ }).click();
+  await expect(f.getByRole("button", { name: /take off list/ })).toBeVisible(); // saved: leaving before that cancels it
   await f.goto("/squad");
   await f.getByRole("link", { name: "board the session" }).click();
   await f.getByRole("radio", { name: "DS" }).check();
