@@ -7,7 +7,7 @@ import { computeRadar } from "@shared/radar";
 import type { MockFinishResponse, MockStartResponse } from "@shared/types";
 import { withUploads } from "@shared/upload";
 import { Disclaimer } from "../../components/Disclaimer";
-import { FlapDigit, InkStamp } from "../../components/stamp";
+import { FlapDigit } from "../../components/stamp";
 import { showAura } from "../../lib/aura";
 import { startFocus, stopFocus } from "../../lib/focus";
 import { freshAttempt, loadAttempt, newSeed, saveAttempt, type MockAttempt } from "../../lib/mockAttempt";
@@ -428,9 +428,7 @@ function Result({ mock, scores, aura, practiceTo, onEdit, onNew }: ResultProps) 
           <FlapDigit value={`${score.obtained}/${score.total}`} label={`${score.obtained} out of ${score.total} marks`} />
         </p>
         <p className={styles.percent}>{score.percent}% · marked by you</p>
-        <InkStamp shape="double" tone={v.tone} rotate={-6} land className={styles.verdict}>
-          {v.stamp}
-        </InkStamp>
+        <p className={styles.verdict}>{v.stamp}</p>
         <p className={styles.line}>{v.line}</p>
         {aura !== null && (
           <p className={styles.percent}>{aura > 0 ? `+${aura} aura` : "done in under 10 minutes, so no aura for this one"}</p>

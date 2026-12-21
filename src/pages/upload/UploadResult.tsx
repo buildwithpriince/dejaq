@@ -134,7 +134,7 @@ function Ready({ view, paper, onChange }: ReadyProps) {
           Heads up: the paper itself seems to say {view.printedYear}. We went with your {view.year}.
         </p>
       )}
-      {subject.state === "loading" && <p role="status">stamping…</p>}
+      {subject.state === "loading" && <p role="status">reading the papers…</p>}
       {subject.state === "error" && <p role="status">the {entry.shortName} papers didn't load. check your connection and refresh.</p>}
       {subject.state === "ready" && <PersonalRadar view={view} paper={paper} subject={subject.data.subject} onChange={onChange} />}
     </main>

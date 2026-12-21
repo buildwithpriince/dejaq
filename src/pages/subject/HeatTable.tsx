@@ -1,15 +1,14 @@
-// The stamped heatmap: required marks per topic per year. On the radar, and on the
+// The heatmap: required marks per topic per year. On the radar, and on the
 // personal radar with your own paper as one more year.
 
 import { useState } from "react";
 import type { Radar, TopicStat } from "@shared/radar";
-import { cx, deg, vars } from "../../components/stamp/style";
+import { cx, vars } from "../../components/stamp/style";
 import { marks, yy } from "../../lib/format";
 import styles from "./Subject.module.css";
 
 const COLLAPSED_ROWS = 8;
-const LEVELS = [0.4, 0.55, 0.7, 0.85, 1]; // five opacity levels (SPEC §6)
-const TILT = [-4, 3, -2, 5, -6, 2, -3, 4, -5, 6];
+const LEVELS = [0.4, 0.55, 0.7, 0.85, 1]; // five levels (SPEC §6), from white to lime
 
 type Props = {
   radar: Radar;
@@ -29,7 +28,7 @@ export function HeatTable({ radar, years = radar.basedOn.years, mine }: Props) {
   return (
     <>
       <table className={styles.heat} style={vars({ years: years.length })}>
-        <caption className="dq-sr">Required marks per topic per year. Darker stamp means more marks.</caption>
+        <caption className="dq-sr">Required marks per topic per year. A stronger colour means more marks.</caption>
         <colgroup>
           <col />
           {years.map((y) => (
@@ -42,9 +41,9 @@ export function HeatTable({ radar, years = radar.basedOn.years, mine }: Props) {
             <th scope="col">
               <span className="dq-sr">Topic</span>
             </th>
-            {years.map((y, i) => (
+            {years.map((y) => (
               <th scope="col" key={y}>
-                <span className={cx("dq-ink", styles.postmark, y === mine && styles.mine)} style={vars({ rot: deg(TILT[i % TILT.length]) })}>
+                <span className={cx(styles.postmark, y === mine && styles.own)}>
                   {yy(y)}
                   {y === mine && <span className="dq-sr"> (your paper)</span>}
                 </span>
@@ -87,8 +86,8 @@ function HeatRow({ t, years, mine, maxCell, row }: RowProps) {
           <td key={y} className={styles.cell}>
             {m > 0 ? (
               <span
-                className={cx("dq-ink", styles.square, y === mine && styles.mine)}
-                style={vars({ rot: deg(TILT[(i + t.topic.length) % TILT.length]), level, i })}
+                className={cx(styles.square, y === mine && styles.own)}
+                style={vars({ level, i })}
               >
                 <b aria-hidden="true">{marks(m)}</b>
               </span>

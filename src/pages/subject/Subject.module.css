@@ -1,4 +1,8 @@
+/* The pages of a subject. One look everywhere: flat colour panels, big type. These are the phone's
+   sizes; "PC" below lays the same panels out side by side. */
+
 .page {
+  --gutter: 14px; /* the panels go closer to the edge than text does */
   max-width: var(--page-max);
   margin: 0 auto;
   min-height: 100dvh;
@@ -13,18 +17,26 @@
 
 .crumbs {
   display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   min-width: 0;
-  margin-bottom: 10px;
 }
 
 .title {
-  margin: 0;
-  font-size: 40px;
-  line-height: 40px;
+  margin: 14px 4px 0;
+  font-size: min(12.4vw, 72px);
+  line-height: 0.94;
   text-wrap: balance;
   overflow-wrap: anywhere; /* students name their own subjects */
   font-weight: var(--weight-black);
-  letter-spacing: -2px;
+  letter-spacing: -0.06em;
+}
+
+.title.long {
+  font-size: min(8.6vw, 52px);
+  line-height: 1;
 }
 
 .dot {
@@ -32,18 +44,16 @@
 }
 
 .status {
-  margin: 24px 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ink-soft);
+  margin: 24px 4px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .extras {
   display: flex;
-  gap: 16px 12px;
-  flex-wrap: wrap;
-  margin-top: 14px;
 }
 
 .extras a {
@@ -51,30 +61,25 @@
   min-height: 32px;
 }
 
-.extras a::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0; /* 44px to tap */
-}
-
 .mine {
-  position: relative;
-  min-height: 32px;
-  padding: 0 12px 1px;
-  border: 2px solid var(--ink);
+  flex: none;
+  min-height: var(--touch-min);
+  padding: 0 16px 1px;
+  border: 0;
   border-radius: 99px;
-  background: none;
+  background: var(--lime);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   cursor: pointer;
 }
 
-.mine::after {
-  content: "";
-  position: absolute;
-  inset: -8px 0; /* 44px to tap */
+.mine[data-on] {
+  background: none;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
 
 /* ---- tabs: stay at the top, so the mock and practice are always one tap away */
@@ -83,9 +88,9 @@
   top: 0;
   z-index: 4;
   display: flex;
-  gap: 6px;
-  margin: 10px -20px 0;
-  padding: 6px 20px;
+  gap: 5px;
+  margin: 12px calc(var(--gutter) * -1) 0;
+  padding: 6px var(--gutter);
   background: var(--paper);
   overflow-x: auto;
   scrollbar-width: none;
@@ -110,11 +115,12 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-min);
-  padding: 0 12px;
-  border: 2px solid var(--ink);
+  padding: 0 12px 1px;
   border-radius: 999px;
-  font-size: 14px;
+  background: var(--white);
+  font-size: 15px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -128,39 +134,64 @@
   color: var(--paper);
 }
 
+/* what this tab is for (a PC has a headline per tab) */
+.tabHint {
+  margin: 10px 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
 .tabPanel {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .basedOn {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
 }
 
-/* ---- heatmap */
+/* ---- radar: the pattern, with every number */
+.radar,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.radar > div:first-child {
+  padding: 16px 12px 8px 14px;
+  border-radius: 26px;
+  background: var(--violet);
+  color: var(--white);
+}
+
 .heat {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 8px;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
 .yearCol {
-  width: 44px;
+  width: max(28px, min(43px, 172px / var(--years)));
 }
 
 .marksCol {
-  width: 46px;
+  width: 44px;
 }
 
 @media (max-width: 370px) {
   .yearCol {
-    width: 40px;
+    width: max(26px, min(42px, 168px / var(--years)));
   }
+
   .marksCol {
     width: 40px;
   }
@@ -178,44 +209,25 @@
 }
 
 .postmark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  transform: rotate(var(--rot, 0deg));
+  font-size: 16px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
 }
 
 .marksHead {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   text-align: right;
-}
-
-.heat tbody tr > * {
-  border-top: 1px solid var(--rule);
-}
-
-.heat tbody tr:last-child > * {
-  border-bottom: 1px solid var(--rule);
-}
-
-.heat tbody tr.firstRow > * {
-  border-top: 2px solid var(--ink);
+  text-transform: lowercase;
 }
 
 .topic {
-  padding: 8px 6px 8px 0 !important;
+  padding: 0 8px 0 0 !important;
   text-align: left;
   font-size: 15px;
-  line-height: 18px;
-  font-weight: 600;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -225,7 +237,7 @@
 
 .greyRow .topic,
 .greyRow .total {
-  color: var(--ink-faded);
+  color: #d3cff8;
 }
 
 .offSyllabus {
@@ -233,156 +245,247 @@
   font-weight: 400;
 }
 
-.cell {
-  height: 42px;
+.heat .cell {
+  height: 44px;
+  padding: 2px;
   text-align: center;
   vertical-align: middle;
 }
 
+.square,
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  animation: land 560ms calc((var(--r) + var(--i)) * 45ms + 120ms) var(--spring) backwards;
+}
+
 .square {
-  display: inline-block;
-  width: 30px;
-  height: 30px;
-  background: var(--stamp-red);
-  opacity: var(--level);
-  transform: rotate(var(--rot, 0deg));
-  vertical-align: middle;
-}
-
-/* your own paper, on the personal radar */
-.postmark.mine {
-  border-color: var(--violet);
-  background: var(--violet);
-  color: var(--white);
-}
-
-.square.mine {
-  background: var(--violet);
+  background: color-mix(in srgb, var(--lime) calc((var(--level) - 0.4) * 166%), var(--white));
+  color: var(--ink);
 }
 
 .square b {
-  display: none; /* the marks are written in the square on a PC */
+  font-size: 16px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.04em;
 }
 
 .empty {
-  display: inline-block;
-  width: 26px;
-  height: 26px;
-  border: 1.5px dashed var(--dash);
-  vertical-align: middle;
+  border: 2px dashed rgba(255, 255, 255, 0.38);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-18deg);
+  }
+}
+
+/* your own paper, on the personal radar */
+.postmark.own {
+  padding: 2px 7px 3px;
+  border-radius: 99px;
+  background: var(--pink);
+  color: var(--ink);
+}
+
+.square.own {
+  background: var(--pink);
 }
 
 .total {
   text-align: right;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 800;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.05em;
   vertical-align: middle;
 }
 
-.more {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-min);
-  margin-top: 4px;
-  padding: 0;
-  background: none;
-  border: 0;
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-/* ---- clock it */
-.clockIt {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  align-items: baseline;
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  white-space: normal;
-  max-width: 100%;
-}
-
-.clockLabel {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.clockText {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* ---- repeat offender slips */
-.offender {
-  position: relative;
-  margin-top: 18px;
-  background: var(--white);
-  padding: 14px 16px 16px;
-  box-shadow: 0 1px 0 #cfcac0, 0 8px 18px rgba(18, 18, 18, 0.07);
-  transform: rotate(0.6deg);
-}
-
-.offenderList .offender:nth-child(even) {
-  transform: rotate(-0.6deg);
-}
-
-.offenderKicker {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--stamp-red-ink);
-}
-
-.offenderText {
-  margin: 6px 0 0;
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 700;
-}
-
-.offenderMeta {
-  margin: 6px 0 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--ink-muted);
-}
-
-.stamps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  margin-top: 12px;
-}
-
+.more,
 .textLink {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-min);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  color: inherit;
+  font-size: 16px;
   font-weight: 700;
-  text-underline-offset: 3px;
+  letter-spacing: -0.015em;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
 
-.offenderList {
-  display: flex;
-  flex-direction: column;
+.more {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  color: inherit;
+}
+
+/* ---- clock it: what the pattern means, in one sentence */
+.clockIt {
+  padding: 16px 18px 20px;
+  border-radius: 26px;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.clockLabel,
+.clockText {
+  display: block;
+}
+
+.clockLabel {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-transform: lowercase;
+}
+
+.clockText {
+  margin-top: 4px;
+  font-size: min(7.2vw, 34px);
+  font-weight: var(--weight-black);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.topOffender {
+  padding-bottom: 8px;
+}
+
+.ownPaper {
+  margin: -6px 4px 0;
 }
 
 .disclaimer {
-  margin-top: 18px;
+  margin-top: 14px;
+}
+
+.side .disclaimer {
+  margin: 0 4px;
+}
+
+/* ---- repeat offenders: a wall of colour cards */
+.wall {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.wallCard:nth-child(5n + 1) {
+  background: var(--lime);
+}
+
+.wallCard:nth-child(5n + 3) {
+  background: var(--violet);
+  color: var(--white);
+}
+
+.wallCard:nth-child(5n + 4) {
+  background: var(--sky);
+}
+
+.wallCard:nth-child(5n + 5) {
+  background: var(--white);
+}
+
+/* the top one is the main character */
+.wallCard:first-child h2 {
+  font-size: min(8.2vw, 40px);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+}
+
+.wallNext {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 18px 18px;
+  border-radius: 26px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.wallNext p {
+  margin: 0;
+  font-size: min(8.2vw, 40px);
+  font-weight: var(--weight-black);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.wallNext .primary {
+  flex: none;
+}
+
+/* ---- wrapped, the receipt and the timer, each with what it is */
+.extraCards {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.extraCards h2 {
+  margin: 0 4px 2px;
+  font-size: 27px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.extraCards a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 78px;
+  padding: 12px 16px 14px 18px;
+  border-radius: 26px;
+  background: var(--pink);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.extraCards a:nth-of-type(2) {
+  background: var(--sky);
+}
+
+.extraCards a:nth-of-type(3) {
+  background: var(--white);
+}
+
+.extraCards b {
+  display: block;
+  font-size: 23px;
+  font-weight: var(--weight-black);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.extraCards small {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.extraCards svg {
+  flex: none;
 }
 
 /* ---- bottom actions */
@@ -394,7 +497,7 @@
   width: 100%;
   max-width: var(--page-max);
   display: flex;
-  gap: 10px;
+  gap: 8px;
   padding: 12px var(--gutter) calc(max(14px, env(safe-area-inset-bottom)) + var(--badge-clear));
   background: linear-gradient(to top, var(--paper) 70%, rgba(236, 233, 225, 0));
   z-index: 5;
@@ -405,13 +508,30 @@
   .actions.next {
     position: static;
     transform: none;
-    margin-top: 12px;
-    padding: 0;
+    padding: 14px;
+    border-radius: 26px;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .next .primary {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .next .secondary {
     background: none;
+    color: inherit;
   }
 
   .page:has(.next) {
     padding-bottom: calc(24px + var(--badge-clear));
+  }
+
+  .page .disclaimer {
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 18px;
   }
 }
 
@@ -420,13 +540,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 54px;
+  height: 56px;
   border: 0;
   border-radius: 999px;
   font: inherit;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.035em;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -440,14 +562,33 @@
   color: var(--paper);
 }
 
+.wallNext .primary,
+.wallNext .primary:hover {
+  background: var(--lime);
+  color: var(--ink);
+}
+
 .secondary {
-  padding: 0 20px;
-  background: var(--stamp-red-fill);
-  color: var(--white);
+  padding: 0 22px;
+  border: 2.5px solid currentColor;
+  background: var(--white);
+  color: var(--ink);
 }
 
 .secondary:hover {
+  color: inherit;
+}
+
+.retry {
+  min-height: var(--touch-min);
+  padding: 0 18px 1px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
   color: var(--white);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 /* ---- print: a mock paper prints alone, without the app around it */
@@ -545,9 +686,13 @@
   .tab {
     flex: none;
     padding: 0 clamp(12px, 1.2vw, 20px);
-    border: 0;
     font-size: clamp(16px, 1.15vw, 19px);
+    letter-spacing: normal;
     transition: background-color 200ms;
+  }
+
+  .tab:not(.tabActive) {
+    background: none;
   }
 
   .tab:not(.tabActive):hover {
@@ -563,6 +708,13 @@
   }
 
   .extras a {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
     min-height: var(--touch-min);
     padding: 0 18px 2px;
     outline: 0;
@@ -577,6 +729,10 @@
   }
 
   .extras .mine {
+    border: 2px solid var(--ink);
+    background: none;
+    letter-spacing: normal;
+    text-decoration: none;
     min-height: var(--touch-min);
     padding: 0 18px 2px;
     font-size: 16px;
@@ -616,7 +772,7 @@
 
   .crumbs {
     grid-area: 2 / 1 / auto / 4;
-    align-items: center;
+    justify-content: flex-start;
     gap: 14px;
     margin: clamp(8px, 1.4vh, 16px) 0 0;
   }
@@ -812,14 +968,14 @@
     opacity: 1;
   }
 
-  .radar .postmark.mine {
+  .radar .postmark.own {
     padding: 2px 12px 4px;
     border-radius: 99px;
     background: var(--pink);
     color: var(--ink);
   }
 
-  .radar .square.mine {
+  .radar .square.own {
     background: var(--pink);
   }
 
@@ -832,13 +988,6 @@
 
   .radar .empty {
     border: 2px dashed rgba(255, 255, 255, 0.38);
-  }
-
-  @keyframes land {
-    from {
-      opacity: 0;
-      transform: scale(0.2) rotate(-18deg);
-    }
   }
 
   .radar .total {
@@ -905,12 +1054,10 @@
   }
 
   .radar .disclaimer {
-    order: 1; /* under the buttons */
     margin: 0 4px;
   }
 
   .radar .ownPaper {
-    order: 2;
     margin: -10px 4px 0;
   }
 
@@ -937,23 +1084,6 @@
       opacity: 0;
       transform: translateY(70px) rotate(2deg);
     }
-  }
-
-  .wallCard:nth-child(5n + 1) {
-    background: var(--lime);
-  }
-
-  .wallCard:nth-child(5n + 3) {
-    background: var(--violet);
-    color: var(--white);
-  }
-
-  .wallCard:nth-child(5n + 4) {
-    background: var(--sky);
-  }
-
-  .wallCard:nth-child(5n + 5) {
-    background: var(--white);
   }
 
   .wallCard:nth-child(2) {
@@ -1051,58 +1181,5 @@
 @media screen and (min-width: 1360px) {
   .wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* a line under the tabs on phones: what this tab is for (a PC has a headline per tab) */
-.tabHint {
-  margin: 4px 0 6px;
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--ink);
-}
-
-.retry {
-  min-height: var(--touch-min);
-  padding: 0 16px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--lime);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.stickerHint {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--ink);
-}
-
-@media screen and (min-width: 1024px) {
-  .stickerHint {
-    display: none;
-  }
-}
-
-/* the phone's way on after the list of repeats (a PC has the card at the end of the wall) */
-@media screen and (max-width: 1023px) {
-  .offenderList > .wallNext {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 6px;
-  }
-
-  .offenderList > .wallNext .primary {
-    flex: none;
-  }
-
-  .offenderList > .wallNext p {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
   }
 }

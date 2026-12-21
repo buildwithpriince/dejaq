@@ -4,7 +4,6 @@ import { DAY_MS, istDayStart } from "@shared/time";
 import type { PracticeRateResponse, PracticeResponse } from "@shared/types";
 import { Disclaimer } from "../../components/Disclaimer";
 import { Report } from "../../components/report/Report";
-import { InkStamp } from "../../components/stamp";
 import { vars } from "../../components/stamp/style";
 import { showAura } from "../../lib/aura";
 import { RATED } from "../../lib/me";
@@ -86,7 +85,7 @@ export default function PracticeTab() {
       setNow(at);
       setRevealed(false);
       setEarly(false);
-      setSave({ kind: "saved", text: `stamped. that one's back ${when(state.dueAt, at)}.${aura.gained === 0 ? " no aura, it wasn't due yet." : ""}` });
+      setSave({ kind: "saved", text: `saved. that one's back ${when(state.dueAt, at)}.${aura.gained === 0 ? " no aura, it wasn't due yet." : ""}` });
       requestAnimationFrame(() => {
         window.scrollTo(0, 0);
         heading.current?.focus({ preventScroll: true });
@@ -130,7 +129,7 @@ export default function PracticeTab() {
     <article
       key={card.question.id}
       className={styles.card}
-      style={pc ? vars({ fit: card.question.text.length < 80 ? 1 : card.question.text.length < 170 ? 0.76 : 0.58 }) : undefined}
+      style={vars({ fit: card.question.text.length < 80 ? 1 : card.question.text.length < 170 ? 0.76 : 0.58 })}
     >
       <p className={styles.kicker}>
         <SourceTag years={card.years} sideQuest={card.sideQuest} />
@@ -146,13 +145,10 @@ export default function PracticeTab() {
         {/* in a student's subject the whole paper is reported, on its own page */}
         {!own && <Report type="question" id={card.question.id} className={styles.flag} />}
       </p>
-      {!pc && keyPoints}
     </article>
   ) : (
     <div className={`${styles.card} ${styles.done}`}>
-      <InkStamp shape="double" tone="green" rotate={-4} land className={styles.doneStamp}>
-        ALL CAUGHT UP
-      </InkStamp>
+      <p className={styles.doneStamp}>ALL CAUGHT UP</p>
       <h2 ref={heading} tabIndex={-1} className={styles.text}>
         {next.kind === "caught-up"
           ? `nothing to review. the next one is back ${when(next.dueAt, now)}.`
@@ -206,9 +202,12 @@ export default function PracticeTab() {
 
   return (
     <section aria-label="Practice" className={shared.tabPanel}>
-      {progress}
-      {saved}
+      <div className={styles.progress}>
+        {progress}
+        {saved}
+      </div>
       {question}
+      {keyPoints}
       <Disclaimer className={shared.disclaimer} />
       {buttons}
     </section>

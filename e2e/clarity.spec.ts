@@ -37,7 +37,7 @@ test("every page names itself in the browser tab", async ({ page }) => {
 test("phone subject pages say what each tab is for", async ({ page, isMobile }) => {
   test.skip(!isMobile, "a PC has a headline per tab");
   await page.goto("/s/ds");
-  await expect(page.getByText(/A darker square means more marks/)).toBeVisible();
+  await expect(page.getByText(/Every row is a topic, every column a paper/)).toBeVisible();
   await page.getByRole("link", { name: "mock", exact: true }).click();
   await expect(page.getByText(/A practice paper built from the pattern/)).toBeVisible();
 });

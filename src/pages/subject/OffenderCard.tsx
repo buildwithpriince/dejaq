@@ -1,5 +1,5 @@
-// A repeated question on a PC: a colour panel with the path of the q through the years,
-// the same drawing as on the landing page. Phones use OffenderSlip.
+// A repeated question: a colour panel with the path of the q through the years,
+// the same drawing as on the landing page.
 
 import type { ReactNode } from "react";
 import type { RepeatOffender } from "@shared/radar";
