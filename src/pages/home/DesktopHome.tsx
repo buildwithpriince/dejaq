@@ -26,7 +26,7 @@ import { useMedia } from "../../lib/useMedia";
 import { EXAMPLE, WALL } from "./example";
 import { HOLE, headlineAt, LETTERS, Q } from "./headline";
 import { Opening } from "./Opening";
-import type { SubjectCard } from "./PhoneHome";
+import type { MySubject } from "./PhoneHome";
 import styles from "./DesktopHome.module.css";
 
 const SCENES = 3; // scroll distance after the hero, in scenes
@@ -38,7 +38,7 @@ const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
 type ListProps = {
-  cards: SubjectCard[];
+  cards: MySubject[];
   /** Where adding papers begins for this student. */
   start: string;
   /** Set when the student's own subjects didn't load. */

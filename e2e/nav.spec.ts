@@ -70,7 +70,7 @@ const STUDENTS = { topics: 5, students: 1 };
 async function withSubjects(page: Page, mine: { code: string; name: string; papers: number }[] | null) {
   await page.route("**/api/subjects", async (r) => {
     const json = await (await r.fetch()).json();
-    json.subjects[0].started = true; // Data Structures
+    json.subjects[0].mine = true; // Data Structures
     await r.fulfill({ json: { ...json, accounts: true, signedIn: true } });
   });
   await page.route("**/api/my/subjects", (r) =>

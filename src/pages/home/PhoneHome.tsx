@@ -8,11 +8,9 @@ import { EXAMPLE_CODE } from "@shared/catalog";
 import { Disclaimer } from "../../components/Disclaimer";
 import { cx, vars } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
+import type { MySubject } from "../../lib/mine";
 import { useSubjectPage } from "../../lib/subjects";
 import styles from "./PhoneHome.module.css";
-
-/** One subject on the stack. No repeats = count them from its papers. */
-export type SubjectCard = { code: string; name: string; papers: number; repeats?: number };
 
 const Logo = () => (
   <h1 className={styles.mark} aria-label={APP_NAME}>
@@ -99,7 +97,7 @@ const NAME_MAX = 40;
 let lastOut = ""; // the card that was out when you left the page
 
 /** onRetry = set when the student's own subjects didn't load. */
-export function Wallet({ cards, onRetry }: { cards: SubjectCard[]; onRetry: (() => void) | null }) {
+export function Wallet({ cards, onRetry }: { cards: MySubject[]; onRetry: (() => void) | null }) {
   const [out, setOut] = useState(lastOut);
   const picked = Math.max(0, cards.findIndex((c) => c.code === out));
   return (
@@ -154,7 +152,7 @@ export function Wallet({ cards, onRetry }: { cards: SubjectCard[]; onRetry: (() 
 }
 
 /** What is on the card that is out. */
-function Out({ card }: { card: SubjectCard }) {
+function Out({ card }: { card: MySubject }) {
   const to = `/s/${card.code}`;
   if (card.papers === 0)
     return (
@@ -177,7 +175,7 @@ function Out({ card }: { card: SubjectCard }) {
   );
 }
 
-function CountedRepeats({ card }: { card: SubjectCard }) {
+function CountedRepeats({ card }: { card: MySubject }) {
   const { view } = useSubjectPage(card.code);
   if (view.state === "loading") return <Line>counting what repeats…</Line>;
   if (view.state === "error") return <Line>Open it to see what repeats.</Line>;

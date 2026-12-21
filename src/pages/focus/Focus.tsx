@@ -9,6 +9,7 @@ import { cx } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
 import { clock, startFocus, stopFocus, useFocus } from "../../lib/focus";
 import { useMe } from "../../lib/me";
+import { useMySubjects } from "../../lib/mine";
 import { useSubjects } from "../../lib/subjects";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
@@ -20,6 +21,7 @@ export default function Focus() {
   const { state } = useLocation();
   const navigate = useNavigate();
   const subjects = useSubjects();
+  const { list } = useMySubjects();
   const [me, reload] = useMe();
   const [picked, setPicked] = useState<string | null>(() => (state as { subject?: string } | null)?.subject ?? null);
   const [down, setDown] = useState(false);
@@ -28,8 +30,10 @@ export default function Focus() {
   const focusing = run?.kind === "focus";
   const onBreak = run?.kind === "break";
   const subject = focusing ? run.subject : picked;
-  const open = subjects.state === "ready" ? subjects.data.filter((s) => s.status === "open") : [];
-  const name = open.find((s) => s.code === subject)?.shortName;
+  // Yours, and the one you came from or that is running when it isn't on your list.
+  const other = subjects.state === "ready" && !list.some((s) => s.code === subject) ? subjects.data.find((s) => s.code === subject && s.status === "open") : undefined;
+  const choices = other ? [...list, other] : list;
+  const name = choices.find((s) => s.code === subject)?.shortName;
 
   // The server's numbers from when they were loaded, plus the whole minutes since then.
   const minutes = focusing ? Math.floor(run.shownMs / 60_000) : 0;
@@ -100,12 +104,15 @@ export default function Focus() {
         {!onBreak && (
           <fieldset className={styles.subjects}>
             <legend>what are you on?</legend>
-            {[...open.map((s) => ({ code: s.code as string | null, label: s.shortName })), { code: null, label: "something else" }].map((s) => (
-              <label key={s.label} className={subject === s.code ? styles.picked : undefined}>
+            {[...choices.map((s) => ({ code: s.code as string | null, label: s.shortName })), { code: null, label: "something else" }].map((s) => (
+              <label key={s.code ?? ""} className={subject === s.code ? styles.picked : undefined}>
                 <input type="radio" name="subject" checked={subject === s.code} onChange={() => pick(s.code)} />
-                {s.label}
+                <span>{s.label}</span>
               </label>
             ))}
+            <Link to="/subjects" className={styles.more}>
+              {list.length > 0 ? "edit list" : "add a subject"}
+            </Link>
           </fieldset>
         )}
         <div className={styles.buttons}>

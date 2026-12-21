@@ -68,8 +68,8 @@ export default function Privacy() {
               <dd>A cookie tells the server it's the same browser. We only store a scrambled copy (a hash) of it. While you log in, a second cookie lives for up to 10 minutes.</dd>
             </div>
             <div>
-              <dt>your practice</dt>
-              <dd>How you rated each question and when it comes back.</dd>
+              <dt>your practice and your list</dt>
+              <dd>How you rated each question, when it comes back, and which subjects you put on your list.</dd>
             </div>
             <div>
               <dt>your focus time and aura</dt>
