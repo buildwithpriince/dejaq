@@ -494,7 +494,7 @@ Visits and taps as anonymous totals, so Prince can see what is used without foll
 - [x] Part 1: `daily_counts`, `POST /api/count` (no session, own limit), `GET /api/admin/numbers?days=7|30|90`, counting in the app
       (`src/lib/count.ts`: "first time today" is decided in the browser; off for Do Not Track, Global Privacy Control and scripted browsers),
       and the text on /privacy
-- [ ] Part 2: a "numbers" tab on /admin: visitors per day, pages, subjects, hours, phone or PC, actions, where people stop.
+- [x] Part 2: a "numbers" tab on /admin: visitors per day, pages, subjects, hours, phone or PC, actions, where people stop.
       Opening it stops that browser from being counted
 
 ## Phase 9 — Ship + submit (27–31 Dec)
