@@ -5,7 +5,8 @@ import { Disclaimer } from "../components/Disclaimer";
 import { ArrowRight, ChevronRight } from "../components/Icons";
 import { Sticker, TornSlip } from "../components/stamp";
 import { plural } from "../lib/format";
-import { useAlias, useAuraTotal, useSubjects } from "../lib/subjects";
+import { useOwnList } from "../lib/own";
+import { useAccountsOn, useAlias, useAuraTotal, useSignedIn, useSubjects } from "../lib/subjects";
 import { PC, useMedia } from "../lib/useMedia";
 import DesktopHome from "./home/DesktopHome";
 import styles from "./Home.module.css";
@@ -15,13 +16,16 @@ export default function Home() {
   const subjects = useSubjects();
   const alias = useAlias();
   const aura = useAuraTotal();
+  const accountsOn = useAccountsOn();
+  const [own] = useOwnList(useSignedIn());
+  const mine = own.state === "ready" ? own.data.mine : [];
   const desktop = useMedia(PC);
   const list = subjects.state === "ready" ? subjects.data : [];
   const open = list.filter((s) => s.status === "open");
   const soon = list.filter((s) => s.status === "soon");
   const locked = list.filter((s) => s.status === "locked");
 
-  if (desktop) return <DesktopHome subjects={subjects} alias={alias} aura={aura} />;
+  if (desktop) return <DesktopHome subjects={subjects} alias={alias} aura={aura} mine={mine} ownOn={accountsOn} />;
 
   return (
     <main className={styles.page}>
@@ -59,6 +63,32 @@ export default function Home() {
 
         {list.length > 0 && (
           <ul className={styles.rest}>
+            {mine.map((s) => (
+              <li key={s.code}>
+                <Link to={`/s/${s.code}`} className={styles.row}>
+                  <span>
+                    {s.name}
+                    <small>{s.papers === 0 ? "no papers yet" : plural(s.papers, "paper")}</small>
+                  </span>
+                  <span className={styles.go}>
+                    open <ChevronRight size={16} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {accountsOn && (
+              <li>
+                <Link to="/subjects" className={styles.row}>
+                  <span>
+                    another subject?
+                    <small>any subject, any university</small>
+                  </span>
+                  <span className={styles.go}>
+                    add it <ChevronRight size={16} />
+                  </span>
+                </Link>
+              </li>
+            )}
             {soon.map((s) => (
               <li key={s.code} className={styles.row}>
                 <span>{s.shortName}</span>

@@ -25,6 +25,7 @@ import { Sticker } from "../../components/stamp";
 import { cx, vars } from "../../components/stamp/style";
 import { marks, plural, yy } from "../../lib/format";
 import { useSubject, type Loadable, type SubjectView } from "../../lib/subjects";
+import type { OwnSubjectRow } from "@shared/own";
 import { useMedia } from "../../lib/useMedia";
 import { HOLE, headlineAt, LETTERS, Q } from "./headline";
 import { Opening } from "./Opening";
@@ -42,9 +43,10 @@ const part = (t: number, from: number, length: number) => clamp01((t - from) / l
 const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
-type Props = { subjects: Loadable<SubjectSummary[]>; alias: string | null | undefined; aura: number };
+type OwnProps = { mine: OwnSubjectRow[]; /** Students can log in here. */ ownOn: boolean };
+type Props = OwnProps & { subjects: Loadable<SubjectSummary[]>; alias: string | null | undefined; aura: number };
 
-export default function DesktopHome({ subjects, alias, aura }: Props) {
+export default function DesktopHome({ subjects, alias, aura, mine, ownOn }: Props) {
   const list = subjects.state === "ready" ? subjects.data : [];
   const first = list.find((s) => s.status === "open");
   const view = useSubject(first?.code ?? "ds");
@@ -99,7 +101,7 @@ export default function DesktopHome({ subjects, alias, aura }: Props) {
         </div>
       </section>
 
-      <Subjects subjects={subjects} />
+      <Subjects subjects={subjects} mine={mine} ownOn={ownOn} />
     </main>
   );
 }
@@ -424,7 +426,7 @@ function Wall({ questions }: { questions: { id: string; text: string; year: numb
 
 // ---------------------------------------------------------------- pick your subject
 
-function Subjects({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
+function Subjects({ subjects, mine, ownOn }: OwnProps & { subjects: Loadable<SubjectSummary[]> }) {
   const list = subjects.state === "ready" ? subjects.data : [];
   const open = list.filter((s) => s.status === "open");
   const soon = list.filter((s) => s.status === "soon");
@@ -444,6 +446,15 @@ function Subjects({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
                 <span className={styles.facts}>
                   {plural(s.papers ?? 0, "paper")}, {plural(s.questions ?? 0, "question")}
                 </span>
+                <Arrow />
+              </Link>
+            </li>
+          ))}
+          {mine.map((s) => (
+            <li key={s.code}>
+              <Link to={`/s/${s.code}`} className={styles.subject} viewTransition>
+                <Name>{s.name}</Name>
+                <span className={styles.facts}>{s.papers === 0 ? "no papers yet" : plural(s.papers, "paper")}</span>
                 <Arrow />
               </Link>
             </li>
@@ -477,6 +488,7 @@ function Subjects({ subjects }: { subjects: Loadable<SubjectSummary[]> }) {
       )}
       <div className={styles.foot}>
         <Disclaimer className={styles.disclaimer} />
+        {ownOn && <Link to="/subjects">add your own subject</Link>}
         <Link to="/upload">add a paper</Link>
         <Link to="/privacy">privacy</Link>
       </div>
