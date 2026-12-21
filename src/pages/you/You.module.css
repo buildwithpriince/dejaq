@@ -40,7 +40,7 @@
 .kicker {
   margin: 24px 0 0;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft);
 }
