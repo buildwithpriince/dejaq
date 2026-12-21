@@ -266,7 +266,7 @@ one card. The rating buttons appear after the key points are shown.
 Choose subject + year, upload. Server validates, stores, calls AI extraction
 (same schema plus a 0–1 `confidence` per topic match), shows a personal radar.
 Matches under 0.7, or where the top two topics are within 0.1, show
-"not sure: is this Trees or Graphs?" and the student picks. The student's choice
+"which topic is this?", one question at a time with back, skip and next, and the student picks. The student's choice
 always wins, and any other topic can be changed too. Accuracy is measured with
 `npm run eval` on a hand-labelled set (see BUILD-PROMPTS Phase 5) and reported honestly
 in the submission. Personal uploads stay private to that device.
@@ -281,6 +281,15 @@ in the submission. Personal uploads stay private to that device.
   is deleted from disk as soon as it is read. A contributed one is kept until it's
   reviewed, then only if approved.
 - The app names the AI service and asks for question papers only.
+
+- **Scan done.** A paper sent to a student's own subject is watched wherever they go: when it's read a window
+  says so, with the questions that still need a topic, or why it failed. It waits while a form, a running mock,
+  a break or another window is open. For this the browser keeps two random codes per paper (`dq-reading`)
+  until the window has been seen.
+- The paper's page shows one page picture at a time, no taller than the screen, next to the question to sort (PC) or
+  under it (phone). "look closer" shows it full screen. All topics open in one window with a search.
+- **Back and next** (`src/components/steps/`): an inner page has "back to …" at its top, always to the page above it, and each
+  subject tab ends with the one before and the one after it.
 
 ### Review desk (`/admin`)
 Not linked anywhere. The admin token is typed in and lives only in that page's memory.
