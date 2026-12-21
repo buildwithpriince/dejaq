@@ -4,6 +4,7 @@
 import type {
   AccountResponse, AddCollegeRequest, AddCollegeResponse, College, CollegesResponse, LoginResponse, SaveProfileRequest,
 } from "@shared/account";
+import { countAction } from "./count";
 import { forgetThisBrowser } from "./me";
 import { send } from "./session";
 
@@ -15,6 +16,7 @@ export const saveProfile = (body: SaveProfileRequest) => send<AccountResponse>("
 /** Leaves for Google. Comes back to `next`, or to the sign-up page first. */
 export async function logInWithGoogle(next: string): Promise<void> {
   const { url } = await send<LoginResponse>("POST", "/api/auth/google", { next });
+  countAction("login");
   window.location.assign(url);
 }
 

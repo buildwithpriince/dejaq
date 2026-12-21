@@ -5,6 +5,7 @@
 
 import { useEffect } from "react";
 import { Link, Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { countPage } from "../../lib/count";
 import { clock, useFocus } from "../../lib/focus";
 import { PC, useMedia } from "../../lib/useMedia";
 import { HomeIcon, HourglassIcon, PassportIcon, PeopleIcon } from "../Icons";
@@ -30,6 +31,9 @@ export function Shell() {
   usePageTitle(pathname);
   // /s/DS is the same subject as /s/ds: codes are lower case, so a link typed with capitals still lands.
   const typed = /^\/s\/([^/]*[A-Z][^/]*)(\/.*)?$/.exec(pathname);
+  useEffect(() => {
+    if (!typed) countPage(pathname);
+  }, [pathname]);
   if (typed) return <Navigate to={`/s/${typed[1]!.toLowerCase()}${typed[2] ?? ""}`} replace />;
   return (
     <>

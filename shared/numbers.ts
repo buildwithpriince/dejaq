@@ -10,7 +10,7 @@ export const PAGES = [
 ] as const;
 export type PageName = (typeof PAGES)[number];
 
-/** Things a student did, counted when they worked (a login when they left for Google). */
+/** Things a student did, counted when they worked (a login when they left for Google). A mock paper starts the focus timer too. */
 export const ACTIONS = [
   "login", "keep-subject", "add-subject", "send-paper", "unlock", "start-mock", "finish-mock", "rate-question", "start-focus",
   "make-squad", "join-squad", "share",

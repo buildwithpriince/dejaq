@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { POLL_MS } from "@shared/squad";
 import type { SquadLiveResponse, SquadRefusal, SquadResponse } from "@shared/types";
+import { countAction } from "./count";
 import { ensureSession, getMine } from "./session";
 import { HttpError, type Loadable } from "./subjects";
 
@@ -53,7 +54,10 @@ export async function enterSquad(path: "/api/squads" | "/api/squads/join", body:
       credentials: "same-origin",
       body: JSON.stringify(body),
     });
-    if (res.ok) return (await res.json()) as SquadResponse;
+    if (res.ok) {
+      countAction(path === "/api/squads" ? "make-squad" : "join-squad");
+      return (await res.json()) as SquadResponse;
+    }
     const { error } = (await res.json().catch(() => ({}))) as { error?: string };
     const refusal =
       REFUSALS[error as SquadRefusal] ??

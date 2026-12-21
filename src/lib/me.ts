@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AliasRequest, AliasResponse, ClaimResponse, MeResponse, UnlockResponse } from "@shared/types";
+import { countAction } from "./count";
 import { forgetAura, noteTotal } from "./aura";
 import { forgetFocus } from "./focus";
 import { forgetSession, getMine, postMine, putMine, send, startWith } from "./session";
@@ -37,6 +38,7 @@ export async function saveAlias(body: AliasRequest): Promise<AliasResponse> {
 
 export async function declassify(subject: string): Promise<UnlockResponse> {
   const res = await postMine<UnlockResponse>("/api/unlocks", { subject });
+  countAction("unlock");
   forgetLoaded();
   return res;
 }

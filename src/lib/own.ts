@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { OwnPaper, OwnSubjectsResponse, PaperReason, Session, Topic } from "@shared/own";
 import type { AddSubjectResponse, OwnSubjectResponse, SuggestTopicsResponse, UploadView } from "@shared/types";
 import type { UploadProblem } from "@shared/upload";
+import { countAction } from "./count";
 import { redrawPhoto } from "./photo";
 import { postMine, putMine, send } from "./session";
 import { HttpError, type Loadable } from "./subjects";
@@ -33,8 +34,15 @@ export function useOwnList(on = true): [Loadable<OwnSubjectsResponse>, () => voi
   return [list, () => setAsked((n) => n + 1)];
 }
 
-export const addSubject = async (name: string, topics: Topic[]) => (await postMine<AddSubjectResponse>("/api/my/subjects", { name, topics })).code;
-export const joinSubject = (code: string) => postMine<void>(`/api/my/subjects/${code}/join`, {});
+export async function addSubject(name: string, topics: Topic[]): Promise<string> {
+  const { code } = await postMine<AddSubjectResponse>("/api/my/subjects", { name, topics });
+  countAction("add-subject");
+  return code;
+}
+export async function joinSubject(code: string): Promise<void> {
+  await postMine<void>(`/api/my/subjects/${code}/join`, {});
+  countAction("keep-subject");
+}
 
 /** Topics the AI finds in a syllabus. Only a suggestion, nothing is saved. */
 export async function suggestTopics(from: string | File): Promise<Topic[]> {
@@ -146,6 +154,7 @@ export async function sendPaper(p: { code: string; pages: Blob[]; year: number; 
     "too-many-waiting": "you have enough papers here for now. let the others land, or delete one.",
     "wrong-type": "one of the pages didn't come out right. try another photo of it.",
   });
+  countAction("send-paper");
   await reloadOwn(p.code);
   return id;
 }

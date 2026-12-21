@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from "react";
 import { BEAT_EVERY_MS, BREAK_MS, LANDED_AFTER_MS } from "@shared/focus";
 import type { FocusResponse } from "@shared/types";
+import { countAction } from "./count";
 import { showAura } from "./aura";
 import { postMine, send } from "./session";
 import { HttpError } from "./subjects";
@@ -131,6 +132,7 @@ export function startFocus(want: { kind: "focus" | "break"; subject?: string | n
         await report(true); // don't lose the last half minute
       }
       const res = await postMine<FocusResponse>("/api/focus/start", { kind, subject, phoneDown });
+      if (kind === "focus" && !same) countAction("start-focus");
       showAura(res.aura);
       if (state.run && same && state.run.id === res.id) set({ run: { ...state.run, phoneDown } });
       else {

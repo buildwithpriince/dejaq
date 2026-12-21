@@ -6,6 +6,7 @@ import { mockFile, papersNow } from "@shared/own";
 import { computeRadar } from "@shared/radar";
 import type { MockFinishResponse, MockStartResponse } from "@shared/types";
 import { withUploads } from "@shared/upload";
+import { countAction } from "../../lib/count";
 import { Disclaimer } from "../../components/Disclaimer";
 import { FlapDigit } from "../../components/stamp";
 import { showAura } from "../../lib/aura";
@@ -54,6 +55,7 @@ export default function MockTab() {
   /** The clock, the focus timer and the server's own start time, all from the same tap. */
   const begin = () => {
     const startedAt = Date.now();
+    countAction("start-mock");
     go({ startedAt, papers, runId: null, aura: null });
     void startFocus({ kind: "focus", subject: own ? null : entry.code });
     postMine<MockStartResponse>("/api/mock/start", { subject: entry.code }).then(
@@ -81,6 +83,7 @@ export default function MockTab() {
     sending.current = runId;
     postMine<MockFinishResponse>("/api/mock/finish", { mockId: runId, marksObtained: score.obtained, marksTotal: score.total }).then(
       (res) => {
+        countAction("finish-mock");
         showAura(res.aura);
         forgetList();
         setAttempt((a) => (a.runId === runId ? { ...a, runId: null, aura: res.aura.gained } : a));
