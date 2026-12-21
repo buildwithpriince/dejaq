@@ -76,6 +76,8 @@ export default function SubjectLayout() {
     { to: `/s/${entry.code}/receipt`, label: "print receipt", what: "one page of it to keep or share" },
     { to: "/focus", label: focusNow, what: run ? "your timer is running" : "a study timer that earns aura", state: { subject: entry.code } },
   ];
+  // On a phone it's one more card; on a PC it sits next to the subject's name, where the row has room.
+  const countdown = { to: `/s/${entry.code}/plan`, label: "exam countdown", what: "pick your exam date, get a plan for every day" };
 
   const at = tabList.indexOf(tab);
   const step = (i: number) => {
@@ -99,6 +101,11 @@ export default function SubjectLayout() {
           <div className={styles.crumbs}>
             <Back to="/subjects" label="all subjects" />
             {pc && !empty && <span className={styles.badge}>{entry.name}</span>}
+            {pc && view.state === "ready" && !empty && (
+              <Link to={countdown.to} className={styles.countdown}>
+                {countdown.label}
+              </Link>
+            )}
             {!pc && mineButton}
           </div>
         </div>
@@ -164,8 +171,8 @@ export default function SubjectLayout() {
             {!pc && tab === TABS[0] && (
               <section aria-labelledby="extras" className={styles.extraCards}>
                 <h2 id="extras">more from this subject</h2>
-                {extras.map((x) => (
-                  <Link key={x.to} to={x.to} state={x.state}>
+                {[...extras, countdown].map((x) => (
+                  <Link key={x.to} to={x.to} state={"state" in x ? x.state : undefined}>
                     <span>
                       <b>{x.label}</b>
                       <small>{x.what}</small>

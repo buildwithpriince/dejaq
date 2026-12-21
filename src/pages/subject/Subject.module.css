@@ -781,6 +781,27 @@
     flex: none;
   }
 
+  .crumbs .countdown {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    margin-left: auto;
+    padding: 0 18px 2px;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: scale 300ms var(--spring);
+  }
+
+  .crumbs .countdown:hover {
+    scale: 1.06;
+  }
+
   .badge {
     min-width: 0;
     overflow: hidden;
@@ -1181,5 +1202,11 @@
 @media screen and (min-width: 1360px) {
   .wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crumbs .countdown {
+    transition: none;
   }
 }

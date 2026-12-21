@@ -1,0 +1,459 @@
+/* The exam countdown: a lime number to go, then one white card per day. Flat, like the rest. */
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 14px var(--gutter) calc(110px + var(--badge-clear));
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  height: var(--touch-min);
+  margin-left: -12px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.title {
+  margin: 10px 0 18px;
+  font-size: clamp(44px, 13vw, 64px);
+  font-weight: var(--weight-black);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+.accent {
+  color: var(--stamp-red);
+}
+
+.status {
+  margin: 24px 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.lead {
+  margin: 0 0 18px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.small {
+  margin: 14px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* ---- picking the date */
+.pick,
+.over {
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--white);
+}
+
+/* As tall as a tap: tapping the words opens the date picker too. */
+.pick label {
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--touch-min);
+  padding-bottom: 6px;
+  font-weight: 700;
+}
+
+.pick input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.said {
+  margin: 8px 0 0;
+  color: var(--stamp-red-ink);
+  font-weight: 700;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.primary,
+.secondary,
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms var(--out);
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.secondary,
+.go {
+  background: none;
+  color: var(--ink);
+}
+
+.secondary {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+:is(.primary, .secondary, .go):active {
+  transform: scale(0.97);
+}
+
+/* ---- the number */
+.board {
+  display: grid;
+  gap: 14px;
+}
+
+.hero {
+  padding: 22px 20px 20px;
+  border-radius: 22px;
+  background: var(--lime);
+}
+
+.big {
+  margin: 0;
+  font-size: clamp(64px, 22vw, 120px);
+  font-weight: var(--weight-black);
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big span {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+
+.over .big {
+  margin-bottom: 14px;
+  font-size: 56px;
+}
+
+.when {
+  margin: 12px 0 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Words above a thin bar, as on the owner's numbers. */
+.progress {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress::before,
+.progress::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(18, 18, 18, 0.14);
+}
+
+.progress::after {
+  width: calc(100% * var(--w));
+  background: var(--ink);
+  transition: width 400ms var(--out);
+}
+
+/* ---- the days */
+.days {
+  display: grid;
+  gap: 12px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--white);
+}
+
+.day :is(h2, h3) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: var(--weight-black);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.day small {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.today {
+  border: 3px solid var(--ink);
+}
+
+.today h2 {
+  font-size: 30px;
+}
+
+.behind {
+  border: 3px dashed var(--stamp-red-ink);
+}
+
+.mock :is(h2, h3) small {
+  color: var(--violet);
+}
+
+.exam {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.exam :is(h2, h3) small,
+.exam .note {
+  color: var(--on-night-muted);
+}
+
+.note {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.go {
+  min-height: var(--touch-min);
+  margin-top: 10px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.exam .go {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+/* ---- topics, each a big tick box */
+.topics {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.topics label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: var(--touch-min);
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+/* The real box is there for keyboards and screen readers, under the drawn one. */
+.topics input {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--white);
+  transition: background 160ms var(--out);
+}
+
+.topics input:focus-visible + .box {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.ticked .box {
+  background: var(--green-stamp);
+  border-color: var(--green-stamp);
+}
+
+.topics label > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.topics b {
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.topics small {
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ticked b {
+  text-decoration: line-through 2px;
+  text-decoration-color: var(--green-stamp);
+}
+
+.disclaimer {
+  margin-top: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.primary, .secondary, .go):active {
+    transform: none;
+  }
+
+  .progress::after,
+  .box {
+    transition: none;
+  }
+}
+
+/* ---------- PC: the number stays on the left while the days scroll on the right */
+@media screen and (min-width: 1024px) {
+  .page {
+    max-width: none;
+    padding: 24px var(--gutter-wide) calc(80px + var(--badge-clear));
+  }
+
+  .title {
+    margin: 18px 0 28px;
+    font-size: clamp(72px, 7vw, 128px);
+  }
+
+  .pick,
+  .over {
+    padding: 34px;
+    border-radius: var(--panel);
+  }
+
+  /* The why on the left, the date on the right. */
+  .pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
+    column-gap: clamp(32px, 5vw, 96px);
+    align-content: start;
+  }
+
+  .pick > * {
+    grid-column: 2;
+  }
+
+  .pick > .lead {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    margin: 0;
+    font-size: clamp(20px, 1.6vw, 28px);
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .board {
+    grid-template-columns: minmax(320px, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .hero {
+    position: sticky;
+    top: 24px;
+    padding: 32px;
+    border-radius: var(--panel);
+  }
+
+  .big {
+    font-size: clamp(110px, 11vw, 200px);
+  }
+
+  .day {
+    padding: 22px 26px;
+    border-radius: 24px;
+  }
+}

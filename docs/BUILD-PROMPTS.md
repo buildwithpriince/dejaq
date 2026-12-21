@@ -517,6 +517,16 @@ Visits and taps as anonymous totals, so Prince can see what is used without foll
       what broke, time on a page, speed and the app so far. Privacy page lists every new thing
 - [ ] Prince: post links with `?from=instagram` (or whatsapp, youtube) where it helps tell the sources apart
 
+## Phase 8.10 — Exam countdown (22 Dec)
+
+- [x] `/s/<code>/plan`: pick the exam date and every current-syllabus topic gets a day, most years asked first,
+      never-asked ones last ("don't skip"), one day to go over it all from a week out, the mock the day before
+      (`shared/plan.ts`, pure and tested)
+- [x] Tick topics off; missed days become "catch up", and "spread what's left from today" makes the plan again
+- [x] Kept in this browser only (`dq-plan-<code>`, cleared with the rest on delete); the privacy page says so;
+      the disclaimer is on the page
+- [x] On phones it is a card under "more from this subject", on a PC a lime pill next to the subject's name
+
 ## Phase 9 — Ship + submit (27–31 Dec)
 
 - Deploy the final build to the same Embarko app and test the live link on 2 phones.

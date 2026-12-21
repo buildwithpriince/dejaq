@@ -206,7 +206,7 @@ test("radar: actions sit beside the heatmap and stay in view", async ({ page }) 
 
 // Every page but home, at every PC width: fills the window, headline in view, nothing
 // tappable under the badge or smaller than 44px, no sideways scroll, no axe violations.
-const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/subjects", "/upload", "/upload?for=unlock", "/admin", "/i/nope", "/nope"];
+const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/s/ds/plan", "/focus", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/subjects", "/upload", "/upload?for=unlock", "/admin", "/i/nope", "/nope"];
 for (const path of PAGES) {
   test(`${path}: has a PC layout at every width`, async ({ page }) => {
     await page.goto(path);
