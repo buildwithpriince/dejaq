@@ -497,6 +497,15 @@ Visits and taps as anonymous totals, so Prince can see what is used without foll
 - [x] Part 2: a "numbers" tab on /admin: visitors per day, pages, subjects, hours, phone or PC, actions, where people stop.
       Opening it stops that browser from being counted
 
+## Phase 8.8 — Search and link previews (22 Dec)
+
+- [x] Each page's title, description and preview tags come from the server (`server/lib/head.ts`), because WhatsApp and
+      other apps read only the HTML. Every description carries "not a prediction"
+- [x] One preview picture, `public/og.png` (1200×630), drawn by `node scripts/preview-image.mjs`
+- [x] `robots.txt`, `sitemap.xml` (home, privacy, open subjects with papers); private and personal pages say noindex;
+      an address that is no page answers 404
+- [ ] After the deploy: send the live link in WhatsApp and check the preview; add the site to Google Search Console (Prince)
+
 ## Phase 9 — Ship + submit (27–31 Dec)
 
 - Deploy the final build to the same Embarko app and test the live link on 2 phones.

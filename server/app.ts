@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import cookieParser from "cookie-parser";
 import express, { type ErrorRequestHandler, type Request, type RequestHandler } from "express";
@@ -19,7 +19,8 @@ import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
 import { uploadReader } from "./lib/uploadReader.js";
 import { makeSupabase } from "./lib/db/supabase.js";
-import { googleKeys } from "./lib/login.js";
+import { headFor, headTags, robotsTxt, sitemapXml, withHead } from "./lib/head.js";
+import { appUrl, googleKeys } from "./lib/login.js";
 import { accountRouter, supabaseDown } from "./routes/account.js";
 import { adminRouter } from "./routes/admin.js";
 import { countRouter } from "./routes/count.js";
@@ -155,6 +156,15 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   api.use(supabaseDown);
   app.use("/api", api);
 
+  // For search engines. The address is our own, never the Host header.
+  const base = appUrl(env);
+  app.get("/robots.txt", (_req, res) => {
+    res.set("Cache-Control", "public, max-age=3600").type("text/plain").send(robotsTxt(base));
+  });
+  app.get("/sitemap.xml", (_req, res) => {
+    res.set("Cache-Control", "public, max-age=3600").type("application/xml").send(sitemapXml(base, subjects));
+  });
+
   // Built SPA: hashed assets are immutable; index.html must always revalidate.
   app.use("/assets", precompressed(join(spaDir, "assets")));
   app.use(
@@ -177,13 +187,17 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
 
   // Client-side routes fall back to index.html. Paths with a file extension
   // that didn't match a real file are a plain 404, not the HTML shell.
+  // Each page gets its own title and preview (lib/head.ts), and an address that is no page says 404.
   const indexHtml = join(spaDir, "index.html");
+  let shell: string | null = null; // the file is replaced only by a new build, which restarts the server
   app.get("/{*path}", (req, res) => {
     if (extname(req.path) || !existsSync(indexHtml)) {
       res.status(404).type("text/plain").send("not found");
       return;
     }
-    res.set("Cache-Control", "no-cache").sendFile(indexHtml);
+    shell ??= readFileSync(indexHtml, "utf8");
+    const head = headFor(req.path, subjects);
+    res.status(head.status).set("Cache-Control", "no-cache").type("html").send(withHead(shell, headTags(head, req.path, base)));
   });
 
   const onError: ErrorRequestHandler = (err, req, res, _next) => {
