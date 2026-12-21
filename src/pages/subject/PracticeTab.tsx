@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildDeck, coverage, nextCard, type PracticeState, type Rating } from "@shared/practice";
 import { DAY_MS, istDayStart } from "@shared/time";
 import type { PracticeRateResponse, PracticeResponse } from "@shared/types";
+import { countAction } from "../../lib/count";
 import { Disclaimer } from "../../components/Disclaimer";
 import { Report } from "../../components/report/Report";
 import { vars } from "../../components/stamp/style";
@@ -77,6 +78,7 @@ export default function PracticeTab() {
         questionId: card.question.id,
         rating,
       });
+      countAction("rate-question");
       showAura(aura);
       forgetList();
       window.dispatchEvent(new Event(RATED));

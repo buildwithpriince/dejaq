@@ -22,6 +22,7 @@ import { makeSupabase } from "./lib/db/supabase.js";
 import { googleKeys } from "./lib/login.js";
 import { accountRouter, supabaseDown } from "./routes/account.js";
 import { adminRouter } from "./routes/admin.js";
+import { countRouter } from "./routes/count.js";
 import { focusRouter } from "./routes/focus.js";
 import { healthRouter } from "./routes/health.js";
 import { invitesRouter } from "./routes/invites.js";
@@ -94,6 +95,8 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   // repeats by itself are counted apart: a squad on one hostel wifi would use up 300 in
   // minutes and lock out the whole network. They are limited per device as well.
   const isPoll = (req: Request) => POLLING.test(`${req.method} ${req.path}`);
+  // Has its own limit (routes/count.ts).
+  const isCount = (req: Request) => req.method === "POST" && req.path === "/count";
   const tooMany: RequestHandler = (_req, res) => {
     res.status(429).json({ error: "too many requests, slow down" });
   };
@@ -108,7 +111,7 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   const globalLimit = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 300,
-    skip: isPoll,
+    skip: (req) => isPoll(req) || isCount(req),
     standardHeaders: "draft-8",
     legacyHeaders: false,
     handler: tooMany,
@@ -133,6 +136,7 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   api.use(cookieParser());
   api.use(sessionMiddleware(db, env));
   api.use(healthRouter(db));
+  api.use(countRouter(db));
   api.use(sessionRouter(db, env, newDeviceLimit));
   api.use(meRouter(db, env, networkHash, files, subjects, supabase));
   api.use(accountRouter(db, env, supabase));

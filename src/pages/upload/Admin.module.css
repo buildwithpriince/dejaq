@@ -89,6 +89,30 @@
   margin: 20px 0;
 }
 
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 0;
+}
+
+.tabs button {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: var(--lime);
+}
+
 .queue button,
 .tools button {
   min-height: var(--touch-min);

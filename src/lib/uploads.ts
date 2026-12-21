@@ -13,6 +13,7 @@ import {
   type UploadProblem,
   type UploadPurpose,
 } from "@shared/upload";
+import { countAction } from "./count";
 import { redrawPhoto } from "./photo";
 import { ensureSession, getMine, putMine, send } from "./session";
 import { HttpError, type Loadable } from "./subjects";
@@ -61,7 +62,9 @@ export async function uploadPaper(p: { file: File; subject: string; year: number
   form.set("purpose", p.purpose);
   form.set("file", file, "paper"); // the real name stays here
 
-  return sendForm<UploadView>("/api/upload", form);
+  const view = await sendForm<UploadView>("/api/upload", form);
+  countAction("send-paper");
+  return view;
 }
 
 /** Sends files. Throws an UploadError with words for the student; `words` replaces some of them. */

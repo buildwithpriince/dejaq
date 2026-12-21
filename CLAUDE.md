@@ -169,7 +169,8 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
 - For the same reason as the `__Host-` prefix, `server/lib/sameOrigin.ts` refuses every change whose `Sec-Fetch-Site`
   isn't `same-origin`. SameSite=Lax alone does not protect us on this host.
 - Every state-changing route: POST/PUT/DELETE only, session required, zod-validated.
-  Reject unknown fields (`.strict()`). Two exceptions: `/api/auth/google` needs no session, and
+  Reject unknown fields (`.strict()`). Three exceptions: `/api/auth/google` needs no session, `/api/count` neither
+  (it adds to anonymous totals and never looks at the cookie), and
   `GET /api/auth/callback` logs in, because Google can only send a browser back with a GET (the
   state cookie guards it).
 - Authorisation on every read: squad data only for members; admin routes need
@@ -208,6 +209,8 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   the model must return JSON matching a zod schema or the result is discarded.
 - Invite and squad codes: `crypto.randomBytes`, at least 8 chars of base32 for
   squads and 10 for invites. Never sequential IDs in URLs.
+- Visitor numbers are totals only (`shared/numbers.ts`, `daily_counts`): a fixed list of pages and actions, no device, alias,
+  account, address, own-subject code or typed text. The privacy page promises this: never add an id or a per-person log.
 - Errors: generic messages to the client, details only in server logs, and never
   log cookies, tokens or uploaded content.
 - Run `npm audit --omit=dev` before each deploy and fix high/critical issues.

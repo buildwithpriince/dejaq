@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { countAction } from "../../lib/count";
 import { CloseIcon, ShareIcon } from "../Icons";
 import { canShareFiles, downloadImage, renderCard, shareImage } from "../../lib/share";
 import styles from "./ShareSheet.module.css";
@@ -49,10 +50,12 @@ export function ShareSheet({ open, onClose, card, filename, title }: Props) {
       const blob = await renderCard(node);
       if (mode === "save") {
         downloadImage(blob, filename);
+        countAction("share");
         setStatus({ kind: "done", label: "saved. post it to your story." });
         return;
       }
       const result = await shareImage(blob, filename, title);
+      if (result !== "cancelled") countAction("share");
       setStatus(
         result === "cancelled"
           ? { kind: "idle" }

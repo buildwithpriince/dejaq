@@ -22,7 +22,7 @@ export default function Privacy() {
       <h1 className={cx(you.title, styles.title)}>
         we barely know you<span>.</span>
       </h1>
-      <p className={cx(you.lead, styles.lead)}>You can log in or stay anonymous. No tracking, no ads. This is all of it.</p>
+      <p className={cx(you.lead, styles.lead)}>You can log in or stay anonymous. Nobody follows what you do, and there are no ads. This is all of it.</p>
 
       <div className={styles.panels}>
         <section className={styles.never}>
@@ -112,6 +112,14 @@ export default function Privacy() {
                 </dd>
               </div>
             )}
+            <div>
+              <dt>totals, not you</dt>
+              <dd>
+                We count how many visits, page views and taps on the main buttons there are, per hour, and whether it's a phone or a PC. Only
+                totals like "14 opened a mock paper", never who. To count you once a day, this browser remembers the date and what you opened
+                that day, and only tells us "first time today". If your browser asks sites not to track, you aren't counted.
+              </dd>
+            </div>
             <div>
               <dt>your network, briefly</dt>
               <dd>

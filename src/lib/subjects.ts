@@ -7,6 +7,7 @@ import { asSubjectFile, OWN_CODE, type OwnSubject } from "@shared/own";
 import { computeRadar, type Radar } from "@shared/radar";
 import type { SubjectFile } from "@shared/subject";
 import type { SubjectsResponse, SubjectSummary } from "@shared/types";
+import { countAction } from "./count";
 import { noteTotal, useAura } from "./aura";
 import { forgetOwn, useOwn } from "./own";
 import { putMine } from "./session";
@@ -51,6 +52,7 @@ const onList = (l: () => void) => {
 /** Puts one of our subjects on this student's list, or takes it off. */
 export async function setMine(code: string, mine: boolean): Promise<void> {
   await putMine<void>(`/api/subjects/${code}/mine`, { mine });
+  if (mine) countAction("keep-subject");
   const now = await getJson<SubjectsResponse>(LIST);
   cache.set(LIST, Promise.resolve({ ...now, subjects: now.subjects.map((s) => (s.code === code ? { ...s, mine } : s)) }));
   listVersion += 1;
