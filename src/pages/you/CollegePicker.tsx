@@ -2,7 +2,7 @@
 // sets its papers. A college that isn't there can be added (it goes to review).
 
 import { useEffect, useId, useRef, useState } from "react";
-import { COLLEGE_NAME_MAX, COLLEGE_SEARCH_MIN, keyOf, PLACE_MAX, type College } from "@shared/account";
+import { COLLEGE_NAME_MAX, COLLEGE_SEARCH_MAX, COLLEGE_SEARCH_MIN, keyOf, PLACE_MAX, type College } from "@shared/account";
 import { addCollege, findColleges } from "../../lib/account";
 import { HttpError } from "../../lib/subjects";
 import you from "./You.module.css";
@@ -24,6 +24,7 @@ export function CollegePicker({ label, hint, value, onPick, universities = false
   const id = useId();
   const [typed, setTyped] = useState("");
   const [found, setFound] = useState<College[] | null>(null);
+  const [more, setMore] = useState(false);
   const [problem, setProblem] = useState("");
   const [adding, setAdding] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -36,7 +37,12 @@ export function CollegePicker({ label, hint, value, onPick, universities = false
     let live = true;
     const timer = window.setTimeout(() => {
       findColleges(typed).then(
-        (list) => live && setFound(universities ? list.filter((c) => c.kind === "university") : list),
+        (list) => {
+          if (!live) return;
+          const shown = universities ? list.filter((c) => c.kind === "university") : list;
+          setFound(shown);
+          setMore(shown.length === COLLEGE_SEARCH_MAX);
+        },
         (err: unknown) =>
           live && setProblem(err instanceof HttpError && err.status === 429 ? "that's a lot of searching. wait a few minutes." : "the search didn't load. check your connection."),
       );
@@ -96,7 +102,7 @@ export function CollegePicker({ label, hint, value, onPick, universities = false
         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
       />
       <p id={`${id}-hint`} role="status" className={problem ? you.problem : styles.hint}>
-        {problem || (found ? (found.length ? `${found.length} found. tap yours.` : "nothing with that name.") : ready ? "looking…" : (hint ?? ""))}
+        {problem || (found ? (found.length ? (more ? "lots of these. keep typing to find yours." : `${found.length} found. tap yours.`) : "nothing with that name.") : ready ? "looking…" : (hint ?? ""))}
       </p>
       {found && found.length > 0 && (
         <ul className={styles.found}>

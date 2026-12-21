@@ -11,4 +11,11 @@ export const test = base.extend({
   // The live site's proxies ignore this, so there it would only be noise.
   extraHTTPHeaders: async ({ extraHTTPHeaders }, use) =>
     use(LIVE ? extraHTTPHeaders : { ...extraHTTPHeaders, "X-Forwarded-For": `10.${part()}.${part()}.${part()}, 10.0.0.1` }),
+
+  // A test can end while the page still asks for something. Where a page.route() was busy with that
+  // answer, the browser throws it away and the finished test failed (GitHub, 21 Dec).
+  page: async ({ page }, use) => {
+    await use(page);
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  },
 });

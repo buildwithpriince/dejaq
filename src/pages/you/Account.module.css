@@ -126,6 +126,9 @@ fieldset > .label {
   border-radius: 12px;
   background: var(--white);
   list-style: none;
+  max-height: 340px; /* cuts a row in half, so it shows there is more */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .found li + li {

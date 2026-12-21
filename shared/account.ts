@@ -14,6 +14,8 @@ export const PLACE_MAX = 60;
 /** Colleges one account can add to the list. */
 export const COLLEGES_PER_ACCOUNT = 3;
 /** Fewer letters than this match half the country. */
+/** The most the search gives back (supabase/migrations/003_college_search.sql). */
+export const COLLEGE_SEARCH_MAX = 20;
 export const COLLEGE_SEARCH_MIN = 2;
 
 /** An optional "+" and 10 to 15 digits, once spaces, dots, dashes and brackets are gone. */
