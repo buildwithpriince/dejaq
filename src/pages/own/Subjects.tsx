@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import type { OwnSubjectRow } from "@shared/own";
 import type { SubjectSummary } from "@shared/types";
 import { MineButton } from "../../components/MineButton";
+import { Progress } from "../../components/steps/Steps";
 import { ChevronRight } from "../../components/Icons";
 import { cx } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
@@ -32,7 +33,16 @@ export default function Subjects() {
         </>
       )}
       {subjects.state === "ready" && !accountsOn && <OnList added={added} />}
-      {subjects.state === "error" && <p role="status">That didn't load. Check your connection and refresh.</p>}
+      {subjects.state === "error" && (
+        <p role="status">
+          That didn't load. Check your connection.{" "}
+          {subjects.retry && (
+            <button type="button" className={you.primary} onClick={subjects.retry}>
+              try again
+            </button>
+          )}
+        </p>
+      )}
       {subjects.state === "ready" && <Ours list={subjects.data} />}
     </main>
   );
@@ -157,7 +167,12 @@ function Lists({ added, mine, course, onChange }: { added: SubjectSummary[]; min
     <div className={styles.lists}>
       <section aria-labelledby="mine">
         <h2 id="mine">on your list</h2>
-        {mine.length + added.length === 0 && <p className={styles.none}>nothing here yet.</p>}
+        {mine.length + added.length === 0 && (
+          <>
+            <Progress at={2} />
+            <p className={styles.none}>nothing here yet. add the subject you study, then its first paper.</p>
+          </>
+        )}
         <ul className={styles.rows}>
           {mine.map((s) => (
             <li key={s.code}>

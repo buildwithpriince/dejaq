@@ -6,6 +6,7 @@ import { countedPapers, examName, withTopics, type OwnSubject } from "@shared/ow
 import type { UploadView } from "@shared/types";
 import { openPicks } from "@shared/upload";
 import { ChevronRight } from "../../components/Icons";
+import { Progress } from "../../components/steps/Steps";
 import { Disclaimer } from "../../components/Disclaimer";
 import { plural } from "../../lib/format";
 import { leaveSubject, problemOf, removeJob, standing, useOwn } from "../../lib/own";
@@ -96,6 +97,7 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
         {problem}
       </p>
       <div className={styles.more}>
+        {subject.papers.length === 0 && <Progress at={3} />}
         <h2>{subject.papers.length === 0 ? "start with one" : "got another one?"}</h2>
         <p>{subject.papers.length === 0 ? "Photos or a PDF. We read it and sort its questions by topic." : "Every paper makes the radar sharper."}</p>
         <Link to={`/s/${code}/add`} className={you.primary}>

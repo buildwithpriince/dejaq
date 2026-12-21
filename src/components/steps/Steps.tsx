@@ -18,6 +18,14 @@ export const Back = ({ to, label, className }: Step & { className?: string }) =>
   </Link>
 );
 
+/** Where a student is on the way to a first radar: log in, add the subject, add its first paper. */
+const WAY = ["your course", "add your subject", "add its first paper"];
+export const Progress = ({ at }: { at: 1 | 2 | 3 }) => (
+  <p className={styles.progress}>
+    step {at} of {WAY.length} · {WAY[at - 1]}
+  </p>
+);
+
 /** The end of a page: the one before it and the one after it. */
 export function Steps({ label, back, next, className }: { label: string; back?: Step | undefined; next?: Step | undefined; className?: string | undefined }) {
   return (

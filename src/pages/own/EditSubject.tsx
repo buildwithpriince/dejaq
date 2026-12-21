@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { OWN_CODE, parseTopics, SUBJECT_NAME_MAX, topicsAsText, type OwnSubject } from "@shared/own";
 import { cx } from "../../components/stamp/style";
+import { Progress } from "../../components/steps/Steps";
 import { addSubject, saveTopics, useOwn, useOwnList } from "../../lib/own";
 import { HttpError } from "../../lib/subjects";
 import NotFound from "../NotFound";
@@ -52,6 +53,7 @@ export function NewSubject() {
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop back={{ to: "/subjects", label: "all subjects" }} />
+      <Progress at={2} />
       <h1 className={you.title}>
         a new subject<span>.</span>
       </h1>
