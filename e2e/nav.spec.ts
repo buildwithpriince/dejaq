@@ -52,6 +52,7 @@ test("phone home: a first visit has one thing to do, and all of it fits the firs
   test.skip(!isMobile, "phone layout");
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "seen this q before?" })).toBeInViewport({ ratio: 1 });
+  expect(await page.locator("main").textContent()).not.toMatch(/data structures|msu|baroda/i); // it is for students anywhere
   const bar = (await main(page).boundingBox())!;
   for (const [name, url] of [["add my papers", /\/(account\?next=\/subjects|upload)$/], ["no papers on you? try an example", /\/s\/ds$/]] as const) {
     const link = page.getByRole("link", { name });
@@ -62,7 +63,6 @@ test("phone home: a first visit has one thing to do, and all of it fits the firs
     await expect(page).toHaveURL(url);
     await page.goBack();
   }
-  expect(await page.locator("main").textContent()).not.toMatch(/data structures|msu|baroda/i); // it is for students anywhere
 });
 
 const STUDENTS = { topics: 5, students: 1 };
