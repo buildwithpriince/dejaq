@@ -1,4 +1,4 @@
-// The hook on a phone: four years of papers slapped on top of each other, and the same q turning
+// The hook on a phone: four papers slapped on top of each other, and the same q turning
 // up on every one of them. Then it drops behind the tab that asks who it is: the answer is a
 // scroll away (PhoneStory.tsx). It plays once and then rests; a tap plays it again.
 
@@ -8,12 +8,12 @@ import { STILL, useMedia } from "../../lib/useMedia";
 import { BUMP, flight, middle, POP, type Hop } from "./hops";
 import styles from "./PhoneHome.module.css";
 
-/** No real papers and no subject: it fits everybody's. The words are the ones of the PC opening. */
-const YEARS = [
-  { year: 2023, says: "new here" },
-  { year: 2024, says: "wait, you again" },
-  { year: 2025, says: "rent free" },
-  { year: 2026, says: "main character" },
+/** How often you have met the q. No years, papers or subject, so it never gets old. The words are the ones of the PC opening. */
+const TIMES = [
+  { times: 1, says: "new here" },
+  { times: 2, says: "wait, you again" },
+  { times: 3, says: "rent free" },
+  { times: 4, says: "main character" },
 ];
 const DEALT = 1000; // ms: the cards are all there
 
@@ -61,11 +61,11 @@ export function PhoneOpening({ q, tab }: { q: RefObject<HTMLElement | null>; tab
   return (
     <div ref={stage} className={styles.stage} data-phase="wait" aria-hidden="true" onClick={() => play.current()}>
       <div className={styles.pile}>
-        {YEARS.map(({ year, says }, i) => (
-          <div key={year} className={styles.sheet} style={vars({ i })}>
+        {TIMES.map(({ times, says }, i) => (
+          <div key={times} className={styles.sheet} style={vars({ i })}>
             <div>
               <p data-line>
-                <strong>{year}</strong>
+                <strong>{times}×</strong>
                 <span className={styles.says} data-says>
                   <em data-chip>q</em>
                   {says}

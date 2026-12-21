@@ -8,8 +8,7 @@ import { Link } from "react-router";
 import { EXAMPLE_CODE } from "@shared/catalog";
 import { Disclaimer } from "../../components/Disclaimer";
 import { cx, vars } from "../../components/stamp/style";
-import { yy } from "../../lib/format";
-import { EXAMPLE, WALL } from "./example";
+import { EXAMPLE, nr, WALL } from "./example";
 import styles from "./PhoneStory.module.css";
 
 const TOPICS = EXAMPLE.topics.slice(0, 5);
@@ -27,12 +26,12 @@ export function PhoneStory({ start, how }: { start: string | null; how?: RefObje
             <path d="M12 4v16M5 13l7 7 7-7" />
           </svg>
         </button>
-        <h2>same question. three different years.</h2>
+        <h2>same question. three different papers.</h2>
         <p>The words change, the question doesn't. We call these repeat offenders.</p>
         <ol>
-          {EXAMPLE.askings.map(({ year, text: [before, shared, after] }, i) => (
-            <li key={year} style={vars({ i, side: i % 2 ? 1 : -1 })}>
-              <b>{year}</b>
+          {EXAMPLE.askings.map(({ paper, q, text: [before, shared, after] }, i) => (
+            <li key={paper} style={vars({ i, side: i % 2 ? 1 : -1 })}>
+              <b>Q{q}</b>
               <span>
                 {before} <mark>{shared}</mark>
                 {after.startsWith("?") ? "" : " "}
@@ -49,9 +48,9 @@ export function PhoneStory({ start, how }: { start: string | null; how?: RefObje
         <div className={styles.wall} aria-hidden="true">
           {WALL.slice(0, 5).map((row, r) => (
             <div key={r} style={vars({ from: r % 2 ? "-68%" : "-4%", to: r % 2 ? "-4%" : "-68%" })}>
-              {row.map(([year, text]) => (
+              {row.map((text, i) => (
                 <span key={text}>
-                  <b>{yy(year)}</b>
+                  <b>Q{nr(r, i)}</b>
                   {text}
                 </span>
               ))}
@@ -62,11 +61,11 @@ export function PhoneStory({ start, how }: { start: string | null; how?: RefObje
 
       <Scene className={styles.pattern}>
         <h2>now zoom out. that's the pattern.</h2>
-        <p>Every topic, every year. The greener the square, the more marks it got. This one is made up.</p>
+        <p>Every topic, every paper. The greener the square, the more marks it got. This one is made up.</p>
         <div className={styles.grid} aria-hidden="true">
           <span />
-          {EXAMPLE.years.map((y) => (
-            <b key={y}>{yy(y)}</b>
+          {EXAMPLE.papers.map((p) => (
+            <b key={p}>{p}</b>
           ))}
           {TOPICS.map((t, r) => [
             <span key={t.topic}>{t.topic}</span>,

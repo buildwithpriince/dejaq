@@ -1,4 +1,4 @@
-/* The opening screen of the PC landing: the past papers under the headline. See Opening.tsx.
+/* The opening screen of the PC landing: what déjà q does, in three panels under the headline. See Opening.tsx.
    Sizes use the stage (cqw/cqh). --head is the bottom of the headline, set by the zoom. */
 
 .opening {
@@ -18,7 +18,7 @@
   transition-delay: 0s;
 }
 
-.on :is(button, a, .lift) {
+.on :is(button, a) {
   pointer-events: auto;
 }
 
@@ -32,14 +32,12 @@
 
 .dots,
 .intro,
-.trail,
-.sticker,
 .disclaimer {
   transition: opacity 160ms;
 }
 
-.opening:not(.on) :is(.dots, .intro, .trail, .sticker, .disclaimer) {
-  opacity: 0 !important; /* the stickers have their own inline opacity */
+.opening:not(.on) :is(.dots, .intro, .disclaimer) {
+  opacity: 0;
 }
 
 /* ---------- what it is */
@@ -83,148 +81,193 @@
   color: var(--white);
 }
 
-/* ---------- the papers */
-.papers {
+/* ---------- the panels. Their sizes use the room that is left under the headline (cqw/cqh). */
+.room {
   position: relative;
-  display: flex;
   flex: 1;
-  gap: clamp(8px, 0.9cqw, 16px);
   min-height: 0;
-  padding-top: clamp(14px, 3cqh, 34px);
+  margin-top: clamp(14px, 3cqh, 34px);
+  transition: translate 700ms var(--out);
 }
 
-/* Moves with "translate" only while arriving and leaving, and with "top" on hover: at rest
-   it must not be a stacking context, or the line couldn't pass behind the year. */
-.lift {
-  position: relative;
-  top: 0;
-  flex: 1 1 0;
-  min-width: 0;
-  transition:
-    top 450ms var(--spring),
-    translate 700ms calc(var(--i) * 45ms) var(--out);
-  animation: rise 900ms calc(200ms + var(--i) * 85ms) var(--out) backwards;
-}
-
-.lift:hover {
-  top: -14px;
-}
-
-.opening:not(.on) .lift {
+.opening:not(.on) .room {
   translate: 0 125%;
-  transition: translate 420ms calc(var(--i) * 25ms) var(--drop);
+  transition: translate 420ms var(--drop);
 }
 
-@keyframes rise {
-  from {
-    translate: 0 125%;
-  }
+.panels {
+  position: absolute;
+  inset: 0;
+  container-type: size;
 }
 
-.paper {
-  position: relative;
-  top: 0;
+.bar {
+  display: block;
+  width: var(--width);
+  height: max(7px, 2.2cqh);
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.panel {
+  position: absolute;
+  top: calc(var(--i) * 2.5cqh);
+  bottom: -40px;
+  left: calc(var(--i) * 32.6cqw);
+  width: 34.8cqw;
   box-sizing: border-box;
-  height: calc(100% + 60px); /* it bounces: no gap under it */
-  padding: clamp(14px, 2.4cqh, 26px) clamp(13px, 1.4cqw, 26px);
+  padding: 5cqh 2.6cqw;
   overflow: hidden;
-  border-radius: 30px 30px 0 0;
+  border-radius: 34px 34px 0 0;
   background: var(--lime);
   color: var(--ink);
+  animation: up 900ms calc(200ms + var(--i) * 110ms) var(--out) backwards;
 }
 
-.lift:nth-child(1) {
-  margin-top: 3.3cqh;
-}
-
-.lift:nth-child(2) .paper {
-  background: var(--pink);
-}
-
-.lift:nth-child(3) {
-  margin-top: 5cqh;
-}
-
-.lift:nth-child(3) .paper {
+.panel:nth-child(2) {
   background: var(--violet);
   color: var(--white);
 }
 
-.lift:nth-child(4) {
-  margin-top: 1.5cqh;
-}
-
-.lift:nth-child(4) .paper {
-  background: var(--sky);
-}
-
-.lift.practice {
-  flex-grow: 1.22;
-  margin-top: 0;
-}
-
-.lift.practice .paper {
+.panel:nth-child(3) {
   background: var(--ink);
   color: var(--white);
 }
 
-.year,
-.yours {
-  position: relative;
-  z-index: 2; /* in front of the line */
+@keyframes up {
+  from {
+    transform: translateY(125cqh);
+  }
+}
+
+.panel h3 {
   margin: 0;
+  font-size: min(4.5cqw, 13cqh);
   font-weight: var(--weight-black);
-  line-height: 0.92;
-}
-
-.year {
-  font-size: min(6.1cqw, 13cqh);
-  letter-spacing: -0.07em;
-}
-
-.yours {
-  font-size: min((100cqw - 2 * var(--g)) * 0.033, 6.6cqh);
-  white-space: nowrap;
+  line-height: 0.96;
   letter-spacing: -0.055em;
+  white-space: nowrap;
 }
 
-.lines {
-  margin: clamp(6px, 2.2cqh, 26px) 0 0;
+/* where the q lands; it leaves one behind */
+.spot {
+  position: absolute;
+  top: 3cqh;
+  right: 2.2cqw;
+  opacity: 0;
+}
+
+/* the next panel lies over the edge of these two */
+.panel:nth-child(-n + 2) .spot {
+  right: 4.1cqw;
+}
+
+.spot.landed {
+  opacity: 1;
+}
+
+.spot,
+.ball {
+  color: var(--stamp-red);
+  font-size: min(8cqw, 22cqh);
+  font-weight: var(--weight-black);
+  line-height: 0.9;
+  -webkit-text-stroke: 0.09em var(--white);
+  paint-order: stroke fill;
+}
+
+.ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fan div {
+  position: absolute;
+  top: 42cqh;
+  left: calc(3.4cqw + var(--i) * 8.4cqw);
+  display: grid;
+  align-content: start;
+  gap: 4cqh;
+  width: 13.4cqw;
+  height: 80cqh;
+  padding: 5cqh 1.5cqw;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--white);
+  rotate: calc((var(--i) - 1) * 9deg);
+  translate: 0 calc((var(--i) - 1) * (var(--i) - 1) * 3cqh);
+  transform: translateY(16cqh) rotate(calc((1 - var(--i)) * 9deg));
+  transition: transform 700ms calc(var(--i) * 70ms) var(--spring);
+}
+
+.panels:not([data-landed="0"]) .fan div {
+  transform: none;
+}
+
+.catch {
+  display: grid;
+  gap: 2.4cqh;
+  margin: 4cqh 0 0;
   padding: 0;
   list-style: none;
 }
 
-.lines li {
+.catch li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: clamp(34px, 6.4cqh, 68px);
-  font-family: var(--font-mono);
-  font-size: clamp(13px, 1.05cqw, 18px);
-  font-weight: 700;
-}
-
-.lines span:first-child {
-  flex: none;
-  width: 1.8em;
-}
-
-.lines span:last-child {
-  margin-left: auto;
-}
-
-.lines i {
-  width: var(--width);
-  height: 13px;
+  height: 7.6cqh;
   border-radius: 99px;
-  background: currentColor;
-  opacity: 0.2;
+  translate: calc((var(--i) * 7 - 12) * 0.35cqw) 0;
+  transition:
+    translate 700ms var(--spring),
+    background-color 200ms,
+    opacity 300ms;
+}
+
+.catch b,
+.practice b {
+  width: 3cqw;
+  color: var(--stamp-red);
+  font-size: min(3.4cqw, 9cqh);
+  line-height: 0.7;
+  text-align: center;
+  translate: 0 -0.08em;
+  opacity: 0;
+}
+
+.catch .bar {
+  height: 3.4cqh;
+  opacity: 0.45;
+}
+
+.panels:is([data-landed="2"], [data-landed="3"]) .catch li {
+  translate: 0;
+  opacity: 0.3;
+}
+
+.panels:is([data-landed="2"], [data-landed="3"]) .catch li[data-hit] {
+  background: var(--lime);
+  color: var(--ink);
+  opacity: 1;
+}
+
+.panels:is([data-landed="2"], [data-landed="3"]) .catch b {
+  opacity: 1;
+}
+
+.panels:is([data-landed="2"], [data-landed="3"]) .catch li:not([data-hit]) b {
+  opacity: 0;
 }
 
 .lockIn {
   width: 100%;
   min-width: 0;
-  margin-top: clamp(4px, 1.4cqh, 18px);
+  margin-top: 5cqh;
   padding-left: clamp(18px, 2cqw, 36px);
   background: var(--lime);
   color: var(--ink);
@@ -232,77 +275,38 @@
   letter-spacing: -0.03em;
 }
 
-/* ---------- the line, the stickers and the q */
-.trail,
-.ball {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
+.practice {
+  display: grid;
+  align-content: start;
+  gap: 5cqh;
+  height: 90cqh;
+  margin-top: 5cqh;
+  padding: 6cqh 1.6cqw;
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--ink);
+  transform: translateY(30cqh) rotate(-6deg);
+  transition: transform 700ms var(--spring);
 }
 
-.trail path {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: clamp(12px, 1.04cqw, 19px);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.panels[data-landed="3"] .practice {
+  transform: rotate(-2deg);
 }
 
-.trail path + path {
-  stroke: var(--stamp-red);
-  stroke-width: clamp(5.5px, 0.49cqw, 9px);
-}
-
-.sticker {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
+.practice p {
   display: flex;
   align-items: center;
-  gap: 0.48em;
-  height: 2.4em;
-  padding: 0 1em 0 0.7em;
-  border-radius: 99px;
-  background: var(--white);
-  box-shadow: var(--sticker-shadow);
-  color: var(--ink);
-  font-size: clamp(17px, 1.75cqw, 30px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  opacity: 0;
-  transform-origin: 1.25em 50%;
+  margin: 0;
 }
 
-.sticker b {
-  margin-top: -0.24em;
-  color: var(--stamp-red);
-  font-size: 2em;
-  font-weight: var(--weight-black);
-  line-height: 1;
+.practice b {
+  opacity: 1;
 }
 
-.ball {
-  z-index: 4;
-  overflow: visible;
-}
-
-.ball path {
-  fill: var(--stamp-red);
-  stroke: var(--white);
-  stroke-width: 150;
-  stroke-linejoin: round;
-  paint-order: stroke fill;
-  opacity: 0;
-}
-
-/* on the papers, left of the practice paper so it never covers its button */
+/* under the second panel, so it never covers the button in the third */
 .disclaimer {
   position: absolute;
-  right: calc(var(--g) + (100cqw - 2 * var(--g)) * 0.245);
+  right: calc(var(--g) + (100cqw - 2 * var(--g)) * 0.36);
   bottom: 12px;
   z-index: 2;
   margin: 0;
@@ -311,4 +315,19 @@
   background: var(--paper);
   font-size: 13px;
   line-height: 18px;
+}
+
+/* it reaches the corner with Embarko's badge on a narrow window */
+@media (max-width: 1180px) {
+  .disclaimer {
+    bottom: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .room * {
+    transition: none;
+    animation: none;
+  }
 }

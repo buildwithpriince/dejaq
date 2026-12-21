@@ -48,7 +48,7 @@
 .first .screen {
   max-width: none;
   padding: 16px 0 0;
-  overflow-x: clip; /* the year cards run off both sides */
+  overflow-x: clip; /* the cards run off both sides */
 }
 
 .first :is(.head, .title) {
@@ -73,7 +73,7 @@
   transform-origin: 50% 80%;
 }
 
-/* Four years slapped on top of each other, edge to edge. Everything in here is sized by the
+/* Four papers slapped on top of each other, edge to edge. Everything in here is sized by the
    room that is left, so a short phone gets the same poster, smaller. */
 .stage {
   position: relative;
@@ -150,7 +150,7 @@
   letter-spacing: -0.07em;
 }
 
-/* what the year says about the q */
+/* what it says about the q */
 .says {
   --chip: min(12cqh, 10.5cqw, 60px);
   display: flex;

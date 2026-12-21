@@ -1,6 +1,6 @@
 // The landing page on a PC (Phase 3.5). Phones and tablets get Home.tsx instead.
 //
-//   0 opening   "seen this q before?": the q bounces through the past papers (Opening.tsx)
+//   0 opening   "seen this q before?": what déjà q does in three panels (Opening.tsx)
 //   1 wall      you zoom through the hole of that q into a wall of questions
 //   2 repeat    the wall clears and the repeated question stays: its askings slide
 //               until the words they share line up
@@ -14,7 +14,7 @@
 // Everything in the story is made up (example.ts), so it fits any subject at any university.
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
-import { Link, useLocation, useSearchParams } from "react-router";
+import { Link, useLocation } from "react-router";
 import { APP_NAME } from "@shared/brand";
 import { EXAMPLE_CODE } from "@shared/catalog";
 import { Disclaimer } from "../../components/Disclaimer";
@@ -24,9 +24,8 @@ import { cx, vars } from "../../components/stamp/style";
 import { marks, plural } from "../../lib/format";
 import type { MySubject } from "../../lib/mine";
 import { useMedia } from "../../lib/useMedia";
-import { EXAMPLE, WALL } from "./example";
+import { EXAMPLE, nr, WALL } from "./example";
 import { HOLE, headlineAt, LETTERS, Q } from "./headline";
-import { Looks, LookSwitch } from "./Looks";
 import { Opening } from "./Opening";
 import styles from "./DesktopHome.module.css";
 
@@ -52,7 +51,6 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
   const stage = useRef<HTMLDivElement>(null);
   const still = useMedia(REDUCED);
   const scene = useStage(track, stage, still);
-  const look = useSearchParams()[0].get("look") ?? "1"; // PREVIEW
 
   const toStory = () => {
     const el = track.current;
@@ -71,11 +69,7 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
         <div ref={stage} className={styles.stage} data-scene={scene}>
           <Story scene={scene} />
           <Cover />
-          {look === "old" ? (
-            <Opening active={scene === 0} still={still} start={start} returning={cards.length > 0} onHow={toStory} />
-          ) : (
-            <Looks look={look} active={scene === 0} still={still} start={start} returning={cards.length > 0} onHow={toStory} />
-          )}
+          <Opening active={scene === 0} still={still} start={start} returning={cards.length > 0} onHow={toStory} />
 
           <h1 className={styles.logo} aria-label={APP_NAME}>
             <span aria-hidden="true">
@@ -95,7 +89,6 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
       </section>
 
       <Subjects cards={cards} start={start} onRetry={onRetry} />
-      <LookSwitch look={look} />
     </main>
   );
 }
@@ -293,7 +286,7 @@ class Chips {
 // ---------------------------------------------------------------- scenes 1 to 3
 
 function Story({ scene }: { scene: number }) {
-  const { years, topics, topic, askings } = EXAMPLE;
+  const { papers, topics, topic, askings } = EXAMPLE;
   const most = Math.max(...topics.flatMap((t) => t.marks));
   const copy = (n: number, extra?: string) => cx(styles.copy, extra, scene === n && styles.on);
 
@@ -317,15 +310,15 @@ function Story({ scene }: { scene: number }) {
         <p className={styles.sub}>The wording changes, the question doesn't. We call these repeat offenders.</p>
       </div>
       {askings.map((a) => (
-        <span key={a.year} className={styles.chip} data-chip aria-hidden="true" />
+        <span key={a.paper} className={styles.chip} data-chip aria-hidden="true" />
       ))}
       <ol className={styles.twins} aria-hidden={scene !== 2}>
-        {askings.map(({ year, text: [before, shared, after] }, i) => (
-          <li key={year} style={vars({ i, side: i % 2 ? 1 : -1 })}>
-            <b>Q{[2, 5, 1][i]}</b>
+        {askings.map(({ paper, q, text: [before, shared, after] }, i) => (
+          <li key={paper} style={vars({ i, side: i % 2 ? 1 : -1 })}>
+            <b>Q{q}</b>
             <p>
               <span>{before}</span>
-              <span data-words={`${topic}|${year}`}>{shared}</span>
+              <span data-words={`${topic}|${paper}`}>{shared}</span>
               <span>{after}</span>
             </p>
           </li>
@@ -345,17 +338,17 @@ function Story({ scene }: { scene: number }) {
       </div>
       <div className={styles.pattern} aria-hidden="true">
         <span />
-        {years.map((y, i) => (
-          <b key={y}>{i + 1}</b>
+        {papers.map((p) => (
+          <b key={p}>{p}</b>
         ))}
         {topics.map((t, r) => (
           <div key={t.topic} className={styles.row} style={vars({ r })}>
             <span>{t.topic}</span>
-            {years.map((y, i) => {
+            {papers.map((p, i) => {
               const m = t.marks[i]!;
               const light = `${Math.round((m / most) * 100)}%`;
               return (
-                <i key={y} data-cell={`${t.topic}|${y}`} className={m > 0 ? undefined : styles.empty} style={vars({ i, light })}>
+                <i key={p} data-cell={`${t.topic}|${p}`} className={m > 0 ? undefined : styles.empty} style={vars({ i, light })}>
                   {m > 0 && marks(m)}
                 </i>
               );
@@ -384,9 +377,9 @@ const Wall = () => (
   <div className={styles.wall} aria-hidden="true">
     {WALL.map((row, r) => (
       <p key={r} style={vars({ r, way: r % 2 ? 1 : -1 })}>
-        {row.map(([, text], i) => (
+        {row.map((text, i) => (
           <span key={text}>
-            <b>Q{((r * 3 + i * 2) % 7) + 1}</b>
+            <b>Q{nr(r, i)}</b>
             {text}
           </span>
         ))}
