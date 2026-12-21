@@ -472,16 +472,18 @@ Review before deploy (21 Dec, Prince asked for a quality check of every page; ba
 - [x] Speed: every page except home downloads when first opened (first visit 610 to 415 KB of script, 192 to 137 KB gzipped),
       the likely next pages are fetched while the phone is idle, the device session is ready before "practice" is tapped
       (0.41 s to 0.23 s), the headline font is preloaded (home layout shift 0.14 to 0)
-- [ ] Batch 2: explain aura, NPC, declassify, wrapped, receipt; one way to add a paper (`/upload` vs `/s/<code>/add`);
+- [x] Batch 2 (PR 17, deployed 21 Dec): explain aura, NPC, declassify, wrapped, receipt; one way to add a paper (`/upload` vs `/s/<code>/add`);
       "practise these" on the phone's repeats page; text under 12 px; press feedback on buttons; `/s/DS` in capitals
 
-Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
-- [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
-- [ ] "Data Structures … still work" on the pages for own subjects (`NotNow`) names a subject most students don't have
-- [ ] A subject opened with an unlock should go on the student's list by itself
-- [ ] Walk every phone page as a logged-in student with one own subject plus DS, and add what doesn't match
+Part 2, study pages in the new look (branch `phone-study-pages`): radar, repeats, mock, practice, Wrapped, own subjects
+and papers, plus the pop-ups for aura, a new tier and a finished scan. The PC pages keep their look. Also:
+- [x] One way in for papers: `/upload` lists the student's own subjects too and leads to `/s/<code>/add`
+- [x] The "on a break" page for own subjects (`NotNow`) no longer names Data Structures
+- [x] A subject opened with an unlock goes on the student's list by itself
+- [ ] After part 3: walk every phone page as a logged-in student with one own subject plus DS, and add what doesn't match
 
-Part 3: squad, focus, break, passport frame, login, alias, unlock and privacy, then every page at 360 and 390 px.
+Part 3: squad, focus, break, passport frame, login, alias, unlock, invited, not found and privacy (they still have the mono
+labels, stickers and tilt), then every page at 360 and 390 px. One deploy after it, for PR 18, part 2 and part 3 (Prince, 21 Dec).
 Not old on purpose, ask Prince first: passport, printed mock paper, receipt, share cards.
 
 ## Phase 9 — Ship + submit (27–31 Dec)
