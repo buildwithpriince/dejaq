@@ -2,7 +2,18 @@
 // identifies anybody: the browser keeps today's date and what it did today, so that only a yes or no
 // ("first time today") has to be sent. A browser that asks not to be tracked isn't counted at all.
 
-import { countedPage, COUNTS_PER_REQUEST, TIMES_MAX, type ActionName, type CountRequest } from "@shared/numbers";
+import {
+  countedPage,
+  COUNTS_PER_REQUEST,
+  sourceOf,
+  speedBand,
+  stayBand,
+  TIMES_MAX,
+  type ActionName,
+  type CountRequest,
+  type ErrorName,
+  type PageName,
+} from "@shared/numbers";
 import { istDay } from "@shared/time";
 import { z } from "zod";
 import { PC } from "./useMedia";
@@ -73,14 +84,85 @@ function send(): void {
   }
 }
 
+/** Where this visit came from, read once when the page loads. A link the app shared says `?from=share`. */
+let landing: string | null = (() => {
+  try {
+    const url = new URL(location.href);
+    const from = url.searchParams.get("from");
+    if (from !== null) {
+      // Gone from the address bar, so it isn't shared on or bookmarked.
+      url.searchParams.delete("from");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+    return sourceOf(document.referrer, navigator.userAgent, from, location.hostname);
+  } catch {
+    return null;
+  }
+})();
+
+/** Set by public/recover.js just before it loads a blank page again. */
+const RELOADING = "dq-reloading";
+
+/** The page on screen and since when, for how long it stayed open. */
+let open: { page: PageName; since: number } | null = null;
+/** Shorter than this is a redirect, not somebody looking. */
+const GLANCE_MS = 300;
+
+function closePage(): void {
+  if (open) {
+    const ms = performance.now() - open.since;
+    if (ms >= GLANCE_MS) count(`stay:${open.page}:${stayBand(ms)}`);
+  }
+  open = null;
+}
+
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") send();
+  if (document.visibilityState !== "hidden") return;
+  closePage();
+  send();
 });
+
+/** Once per page load: how it got here and how long the app took to show. */
+function arrived(): string[] {
+  const first: string[] = [];
+  if (landing) first.push(`from:${landing}`);
+  landing = null;
+  const nav = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (!nav || nav.type !== "back_forward") first.push(`speed:${speedBand(performance.now())}`);
+  try {
+    if (sessionStorage.getItem(RELOADING)) {
+      sessionStorage.removeItem(RELOADING);
+      first.push("error:recovered");
+    }
+  } catch {
+    // no storage: recover.js didn't reload either
+  }
+  return first;
+}
+let shown = false;
 
 export function countPage(pathname: string): void {
   const at = countedPage(pathname);
-  if (at) count(`page:${at.page}`, ...(at.subject ? [`subject:${at.subject}`] : []));
+  closePage();
+  const first = shown ? [] : arrived();
+  shown = true;
+  if (!at) return;
+  open = { page: at.page, since: performance.now() };
+  count(`page:${at.page}`, ...(at.subject ? [`subject:${at.subject}`] : []), ...first);
 }
+
+/** Something went wrong. Counted at most once per kind per page load: a loop of errors is one. */
+const told = new Set<ErrorName>();
+export function countError(name: ErrorName): void {
+  if (told.has(name)) return;
+  told.add(name);
+  count(`error:${name}`);
+}
+
+// Our own code broke. Not other scripts (Embarko's badge, extensions): only files from /assets/.
+window.addEventListener("error", (event) => {
+  if (event instanceof ErrorEvent && event.filename.startsWith(`${location.origin}/assets/`)) countError("crash");
+});
 
 /** The owner looking around all day would drown out everybody else. */
 export function dontCountMe(): void {

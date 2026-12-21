@@ -1,6 +1,7 @@
 // The anonymous device session on the client. The token is an httpOnly cookie, so
 // this code never sees it: it only asks the server to make sure one exists.
 
+import { countError } from "./count";
 import { HttpError } from "./subjects";
 
 let ready: Promise<void> | null = null;
@@ -35,6 +36,7 @@ export async function send<T>(method: "GET" | "POST" | "PUT" | "DELETE", url: st
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (!res.ok) {
+    if (res.status >= 500) countError("server");
     void res.body?.cancel(); // nobody reads it, and unread it keeps the connection busy
     throw new HttpError(res.status);
   }
