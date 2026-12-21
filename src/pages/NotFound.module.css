@@ -1,66 +1,123 @@
+:global(body):has(.page) {
+  background: var(--pink);
+}
+
 .page {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 48px var(--gutter) calc(48px + var(--badge-clear));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100dvh;
+  padding: 24px 18px calc(20px + var(--badge-clear));
+  overflow: hidden;
 }
 
 .code {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--ink-soft);
+  letter-spacing: -0.02em;
 }
 
 .title {
-  margin: 6px 0 24px;
-  font-size: 44px;
-  line-height: 1;
+  margin: 0 0 22px;
+  font-size: min(14.4vw, 96px);
+  line-height: 0.92;
   font-weight: var(--weight-black);
-  letter-spacing: -2px;
+  letter-spacing: -0.06em;
 }
 
 .accent {
-  color: var(--stamp-red);
+  color: var(--white);
 }
 
 .home {
   display: inline-flex;
   align-items: center;
-  min-height: var(--touch-min);
-  padding: 0 22px;
+  min-height: 58px;
+  padding: 0 30px 2px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
-  font-weight: 700;
-  font-size: 18px;
+  font-weight: var(--weight-black);
+  font-size: 20px;
+  letter-spacing: -0.035em;
   text-decoration: none;
 }
 
 .home:hover {
-  color: var(--paper);
-  background: var(--stamp-red);
+  color: var(--white);
+}
+
+/* the q took a wrong turn and landed in the middle */
+.four {
+  display: flex;
+  align-items: center;
+  gap: 0.06em;
+  margin: auto 0;
+  font-size: min(40vw, 40vh);
+  font-weight: var(--weight-black);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+
+.ball {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.78em;
+  height: 0.78em;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--stamp-red);
+  letter-spacing: 0;
+  animation: lost 1500ms 150ms both;
+}
+
+.ball i {
+  font-size: 0.72em;
+  font-style: normal;
+  translate: 0 -0.14em;
+}
+
+@keyframes lost {
+  0% {
+    translate: 130vw -60vh;
+    rotate: 540deg;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6);
+  }
+  45% {
+    translate: 0.9em 0;
+    rotate: 200deg;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.6, 1);
+  }
+  62% {
+    translate: 0.4em -0.5em;
+    rotate: 90deg;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.5);
+  }
+  78% {
+    translate: 0 0;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.6, 1);
+  }
+  89% {
+    translate: 0 -0.14em;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.5);
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
 }
 
 /* ---------- PC: one colour, one idea per page */
 @media screen and (min-width: 1024px) {
   .page {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    max-width: none;
-    min-height: 100dvh;
     padding: 30px var(--gutter-wide) calc(20px + var(--badge-clear));
-    overflow: hidden;
   }
 
   .page .code {
-    color: inherit;
-    font-family: var(--font-display);
     font-size: clamp(17px, 1.2vw, 21px);
-    letter-spacing: -0.02em;
-    text-transform: lowercase;
   }
 
   .page .title {
@@ -80,74 +137,11 @@
     transition: scale 300ms var(--spring);
   }
 
-  .page .home:hover {
-    background: var(--ink);
-    scale: 1.05;
-  }
-
-  /* ---- 404: the q took a wrong turn and landed in the middle */
-  .lost {
-    background: var(--pink);
-  }
-
   .four {
-    display: flex;
-    align-items: center;
-    gap: 0.06em;
-    margin: auto 0;
     font-size: min(34vw, 54vh);
-    font-weight: var(--weight-black);
-    line-height: 0.8;
-    letter-spacing: -0.05em;
   }
 
-  .ball {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 0.78em;
-    height: 0.78em;
-    border-radius: 50%;
-    background: var(--white);
-    color: var(--stamp-red);
-    letter-spacing: 0;
-    animation: lost 1500ms 150ms both;
-  }
-
-  .ball i {
-    font-size: 0.72em;
-    font-style: normal;
-    translate: 0 -0.14em;
-  }
-
-  @keyframes lost {
-    0% {
-      translate: 130vw -60vh;
-      rotate: 540deg;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6);
-    }
-    45% {
-      translate: 0.9em 0;
-      rotate: 200deg;
-      animation-timing-function: cubic-bezier(0.1, 0.6, 0.6, 1);
-    }
-    62% {
-      translate: 0.4em -0.5em;
-      rotate: 90deg;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.5);
-    }
-    78% {
-      translate: 0 0;
-      rotate: 0deg;
-      animation-timing-function: cubic-bezier(0.1, 0.6, 0.6, 1);
-    }
-    89% {
-      translate: 0 -0.14em;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.5);
-    }
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
+  .page .home:hover {
+    scale: 1.05;
   }
 }

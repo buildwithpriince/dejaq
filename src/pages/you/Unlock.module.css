@@ -191,6 +191,161 @@
   color: var(--ink-soft);
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--violet);
+  }
+
+
+  .page {
+    color: var(--white);
+  }
+
+  .page > header a {
+    min-height: 44px;
+    padding: 0 14px 4px;
+    margin: 2px 0 2px -2px;
+    border-radius: 14px;
+    background: var(--white);
+  }
+
+  .head {
+    margin-inline: 4px;
+  }
+
+  .title span {
+    color: var(--lime);
+  }
+
+  .invite {
+    padding: 18px 16px 8px;
+    border-radius: 26px;
+    background: var(--ink);
+  }
+
+  .status {
+    margin-top: 18px;
+    font-size: 36px;
+    letter-spacing: -0.055em;
+  }
+
+  .pending {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .link {
+    border: 0;
+    border-radius: 16px;
+    background: #2a2a2a;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .invite .send {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .copy {
+    border-color: var(--white);
+    color: var(--white);
+    font-size: 18px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+  }
+
+  .said,
+  .rules summary,
+  .rules ul {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .vault h2 {
+    margin-inline: 4px;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+
+  .vault li {
+    min-height: 84px;
+    padding: 14px 16px 16px 18px;
+    border-radius: 24px;
+    background: var(--pink);
+    color: var(--ink);
+  }
+
+  .vault li:nth-child(2) {
+    background: var(--sky);
+  }
+
+  .vault li:nth-child(3) {
+    background: var(--white);
+  }
+
+  .vault .mine {
+    background: var(--lime);
+  }
+
+  .name,
+  .mine .name {
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 23px;
+    font-weight: var(--weight-black);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .fact {
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .open {
+    min-height: 48px;
+    padding: 0 20px 2px;
+    border-radius: 99px;
+    outline: 0;
+    background: var(--ink);
+    box-shadow: none;
+    font-size: 17px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.03em;
+    rotate: 0deg;
+  }
+
+  .open:focus-visible {
+    outline: 3px solid var(--violet);
+  }
+
+  .vault > p {
+    margin-inline: 4px;
+  }
+
+  .note,
+  .note a {
+    color: var(--white);
+  }
+
+  .note {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+}
+
 /* ---------- PC: seats and link on one side, the blacked-out files on the other */
 @media screen and (min-width: 1024px) {
   .page {

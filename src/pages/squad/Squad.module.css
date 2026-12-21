@@ -281,7 +281,6 @@
 
 .seat,
 .facts,
-.route,
 .rank {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -292,10 +291,6 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 2px 6px;
-}
-
-.route {
-  font-weight: 700;
 }
 
 .flyer {
@@ -346,33 +341,6 @@
   font-size: 44px;
   font-weight: var(--weight-black);
   letter-spacing: -2px;
-}
-
-/* the notches where the stub tears off */
-.passes li:first-child::before,
-.passes li:first-child::after {
-  content: "";
-  position: absolute;
-  right: 73px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--paper);
-}
-
-.passes li:first-child::before {
-  top: -10px;
-}
-
-.passes li:first-child::after {
-  bottom: -10px;
-}
-
-.passes li:first-child .first {
-  position: absolute;
-  top: 11px;
-  right: 96px;
-  font-size: 12px;
 }
 
 .titles {
@@ -503,6 +471,274 @@
   margin: 4px 0 0;
   font-size: 14px;
   font-weight: 700;
+}
+
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--pink);
+  }
+
+
+  .title span,
+  .name span {
+    color: var(--white);
+  }
+
+  .needs {
+    gap: 26px;
+    padding: 24px 18px 18px;
+    border-radius: 26px;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .needs p {
+    font-size: min(10.4vw, 62px);
+    font-weight: var(--weight-black);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  .needs a,
+  .needs a:hover,
+  .doors button,
+  .doors button:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .doors {
+    gap: 8px;
+  }
+
+  .doors form {
+    gap: 12px;
+    padding: 20px 16px 16px;
+    border-radius: 26px;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .doors form + form {
+    background: var(--violet);
+  }
+
+  .doors label {
+    margin-inline: 4px;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+
+  .doors input {
+    height: 58px;
+    padding: 0 18px 2px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--white);
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+
+  .problem {
+    font-size: 16px;
+  }
+
+  .invite {
+    padding: 0 18px 2px;
+    border: 0;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .head {
+    margin-inline: 4px;
+  }
+
+  .gate {
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: -0.015em;
+  }
+
+  .page .name {
+    margin-top: 4px;
+    font-size: min(13vw, 80px);
+    line-height: 0.94;
+  }
+
+  .board {
+    padding: 18px 16px 10px;
+    border-radius: 26px;
+    background: var(--ink);
+    box-shadow: none;
+  }
+
+  .boardTop {
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: -0.025em;
+    text-transform: lowercase;
+  }
+
+  .page .clock {
+    gap: 0.06em;
+    margin: 16px 0 10px;
+    font-family: inherit;
+    font-size: min(10.5vw, 72px);
+    font-weight: var(--weight-black);
+  }
+
+  .clock > span {
+    min-width: 0.78em;
+    border-radius: 0.14em;
+    background: #262626;
+  }
+
+  .clock > span::after {
+    display: none;
+  }
+
+  .rows {
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: -0.025em;
+  }
+
+  .rows thead th {
+    padding: 0;
+    font-size: 0;
+  }
+
+  .rows thead th:nth-child(2) {
+    width: 46px;
+  }
+
+  .rows thead th:nth-child(3) {
+    width: 132px;
+  }
+
+  .rows tbody tr > * {
+    height: 46px;
+    font-weight: 700;
+    text-transform: lowercase;
+  }
+
+  .rows tbody th {
+    line-height: 1.05;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .flyersTop {
+    margin-left: 4px;
+  }
+
+  .flyers h2 {
+    font-size: 23px;
+    letter-spacing: -0.05em;
+  }
+
+  .tabs {
+    background: var(--white);
+  }
+
+  .tabs button {
+    padding: 0 11px 1px;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+
+  .tabs button[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 5px var(--white);
+  }
+
+  .passes {
+    gap: 6px;
+  }
+
+  .passes li {
+    min-height: 104px;
+    padding: 13px 14px 14px;
+    border-radius: 22px;
+  }
+
+  .passes li:nth-child(2) {
+    background: var(--violet);
+    color: var(--white);
+  }
+
+  .passes li:nth-child(3) {
+    background: var(--sky);
+    color: var(--ink);
+  }
+
+  .passes li:first-child {
+    min-height: 132px;
+    padding: 16px 18px 17px;
+    border-radius: 26px;
+  }
+
+  .passes li:first-child .flyer {
+    padding-right: 60px;
+    font-size: min(9vw, 52px);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .passes li:first-child .rank {
+    inset: 10px 18px auto auto;
+    width: auto;
+    border: 0;
+    font-size: 40px;
+  }
+
+  .seat,
+  .facts,
+  .rank {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-transform: lowercase;
+  }
+
+  .flyer {
+    font-size: 20px;
+    letter-spacing: -0.045em;
+  }
+
+  .titles {
+    margin-inline: 4px;
+  }
+
+  .titles div {
+    font-size: 15.5px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .boardIt {
+    height: 60px;
+    padding: 0 9px 0 24px;
+    font-size: 20px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.04em;
+  }
+
+  .manage {
+    margin-inline: 4px;
+  }
+
+  .manage li,
+  .tools {
+    border-color: rgba(18, 18, 18, 0.25);
+  }
 }
 
 /* ---------- PC: the departures hall. Board left, passes right, all in view */
@@ -759,13 +995,6 @@
   .passes li:first-child .flyer {
     font-size: clamp(30px, 2.9vw, 56px);
     letter-spacing: -0.055em;
-  }
-
-  .passes li:first-child::before,
-  .passes li:first-child::after,
-  .passes li:first-child .first,
-  .route {
-    display: none;
   }
 
   .passes li:first-child .rank {

@@ -292,6 +292,94 @@
   outline-color: var(--white);
 }
 
+.explain {
+  max-width: 34ch;
+  margin: 0 auto 14px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  .page {
+    color: var(--ink);
+  }
+
+  .page::before {
+    background: var(--passport-gold);
+  }
+
+  .page > header a,
+  .gate {
+    color: var(--ink);
+  }
+
+  .gate {
+    font-family: var(--font-display);
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+
+  .data,
+  .cover {
+    box-shadow: none;
+  }
+
+  .say p {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .say p:first-child {
+    color: var(--ink);
+    font-size: 34px;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .buttons {
+    gap: 8px;
+  }
+
+  .gold,
+  .line {
+    min-height: 56px;
+    padding: 0 12px 1px;
+    border: 0;
+    background: var(--passport-navy);
+    color: var(--white);
+    font-size: 18px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+  }
+
+  .line {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .gold:hover {
+    color: var(--white);
+  }
+
+  .line:hover {
+    color: var(--ink);
+  }
+
+  :is(.gold, .line, .cover):focus-visible {
+    outline-color: var(--violet);
+  }
+}
+
 /* ---------- PC: cover on the left, data page on the right, as big as the window */
 @media screen and (min-width: 1024px) {
   .page {
@@ -465,6 +553,13 @@
     letter-spacing: -0.05em;
   }
 
+  .explain {
+    max-width: 56ch;
+    margin: 10px 0 0;
+    font-size: 17px;
+    text-align: left;
+  }
+
   .buttons {
     position: absolute;
     right: var(--gutter-wide);
@@ -503,13 +598,4 @@
   :is(.gold, .line):focus-visible {
     outline-color: var(--violet);
   }
-}
-
-.explain {
-  max-width: 34ch;
-  margin: 0 auto 14px;
-  font-size: 14px;
-  line-height: 1.45;
-  text-align: center;
-  color: var(--paper);
 }

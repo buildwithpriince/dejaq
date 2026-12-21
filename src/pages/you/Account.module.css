@@ -238,6 +238,65 @@ fieldset > .label {
   margin: 18px 0 0;
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--lime);
+  }
+
+
+  .login > :is(h1, p) {
+    margin-inline: 4px;
+  }
+
+  .google {
+    border: 0;
+  }
+
+  .small {
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+  }
+
+  .form {
+    padding: 22px 16px 18px;
+    border-radius: 26px;
+    background: var(--white);
+  }
+
+  .label {
+    font-size: 19px;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  .field :is(input:not([type="radio"]), select),
+  .dice,
+  .found,
+  .picked {
+    border-radius: 16px;
+  }
+
+  .hint {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .add {
+    border: 0;
+    border-radius: 20px;
+    background: var(--sky);
+  }
+
+  .choice {
+    font-weight: 600;
+  }
+}
+
 /* ---------- PC: one flat colour, the question as big as the page, the answers in one panel */
 @media screen and (min-width: 1024px) {
   .page {

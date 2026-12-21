@@ -107,6 +107,93 @@
   color: var(--ink-soft);
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  .panels {
+    gap: 8px;
+  }
+
+  .panels section {
+    padding: 20px 18px 22px;
+    border-radius: 26px;
+  }
+
+  .panels .never {
+    background: var(--pink);
+  }
+
+  .panels .erase {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .panels h2 {
+    font-size: 30px;
+    letter-spacing: -0.055em;
+  }
+
+  .panels p,
+  .kept dd {
+    font-size: 16px;
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+  }
+
+  .never ul {
+    flex-direction: column;
+    gap: 0;
+    margin: 12px 0 14px;
+  }
+
+  .never s {
+    font-size: min(11.4vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -0.06em;
+  }
+
+  .never s::after {
+    top: 58%;
+    height: 0.13em;
+  }
+
+  .kept dl > div {
+    border-bottom: 2px solid var(--paper);
+  }
+
+  .kept dt {
+    font-size: 20px;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+
+  .kept dd {
+    margin-top: 4px;
+  }
+
+  .erase .choices a,
+  .erase .choices button:first-child {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .erase .choices .yes:first-child {
+    background: var(--stamp-red-fill);
+    color: var(--white);
+  }
+
+  .erase .choices button + button {
+    color: var(--white);
+  }
+
+  .about {
+    margin-inline: 4px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
 /* ---------- PC: three panels; the words you were never asked for get crossed out */
 @media screen and (min-width: 1024px) {
   .page .title {

@@ -61,6 +61,54 @@
   padding-top: 24px;
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--lime);
+  }
+
+
+  .page > [data-seats] {
+    margin-top: 22px;
+    --lime: var(--pink); /* the friend next to you, on a lime page */
+  }
+
+  .steps {
+    gap: 6px;
+  }
+
+  .steps li {
+    min-height: 54px;
+    padding: 8px 16px 10px 12px;
+    border-radius: 20px;
+    font-size: 18px;
+    letter-spacing: -0.03em;
+  }
+
+  .steps li::before {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: var(--ink);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 16px;
+  }
+
+  .steps .ticked::before {
+    background: var(--violet);
+  }
+
+  .page > .then {
+    margin: 12px 4px 0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+}
+
 /* ---------- PC: two seats, and you roll into the empty one */
 @media screen and (min-width: 1024px) {
   .page {

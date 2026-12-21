@@ -288,6 +288,59 @@
   color: var(--green-stamp);
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  .page::before {
+    background: var(--passport-navy);
+  }
+
+  .top {
+    margin: 4px 4px 6px;
+  }
+
+  .back {
+    margin-left: -14px;
+  }
+
+  .top h1 {
+    font-size: min(11.6vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .top p {
+    color: var(--white);
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.04em;
+  }
+
+  .visa {
+    border-radius: 20px;
+    box-shadow: none;
+  }
+
+  .buttons {
+    gap: 8px;
+  }
+
+  .gold,
+  .line {
+    min-height: 56px;
+    border: 0;
+    font-size: 19px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+  }
+
+  .line,
+  .line:hover {
+    background: var(--white);
+    color: var(--ink);
+  }
+}
+
 /* ---------- PC: every stamp is a colour tile */
 @media screen and (min-width: 1024px) {
   .page::before {

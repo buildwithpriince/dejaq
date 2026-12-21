@@ -151,6 +151,110 @@
   cursor: default;
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--lime);
+  }
+
+  :global(body):has(.page[data-mode="break"]) {
+    background: var(--sky);
+  }
+
+  .head {
+    margin-inline: 4px;
+  }
+
+  .page .title {
+    font-size: min(18.4vw, 120px);
+    line-height: 0.88;
+  }
+
+  .board {
+    padding: 18px 16px 20px;
+    border-radius: 26px;
+    background: var(--ink);
+    box-shadow: none;
+  }
+
+  .label,
+  .today {
+    color: var(--white);
+    font-family: inherit;
+    font-size: 17px;
+    letter-spacing: -0.03em;
+    text-transform: lowercase;
+  }
+
+  .label .on {
+    color: var(--lime);
+  }
+
+  .page .clock {
+    gap: 0.06em;
+    margin: 20px 0;
+    font-family: inherit;
+    font-size: min(13vw, 90px);
+    font-weight: var(--weight-black);
+    letter-spacing: -0.05em;
+  }
+
+  .page .long {
+    font-size: min(11.4vw, 78px);
+  }
+
+  .clock > span {
+    min-width: 0.78em;
+    border-radius: 0.14em;
+    background: #262626;
+  }
+
+  .clock > span::after {
+    display: none;
+  }
+
+  .problem {
+    margin-inline: 4px;
+  }
+
+  .subjects {
+    gap: 6px;
+  }
+
+  .subjects legend {
+    margin: 0 4px 12px;
+    font-size: 25px;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .subjects label {
+    min-height: 48px;
+    padding: 0 17px 2px;
+    border: 0;
+    font-size: 17px;
+    letter-spacing: -0.03em;
+  }
+
+  .subjects .picked {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .second {
+    min-height: 54px;
+    border-width: 2.5px;
+    font-size: 17px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+  }
+
+  .second[aria-disabled="true"] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+}
+
 /* ---------- PC: the clock is the page */
 @media screen and (min-width: 1024px) {
   .page {

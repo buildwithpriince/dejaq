@@ -7,7 +7,7 @@ import type { BoardStatus } from "@shared/focus";
 import type { SquadMember, Title } from "@shared/types";
 import { ArrowRight, ShareIcon } from "../../components/Icons";
 import { Report } from "../../components/report/Report";
-import { FlapDigit, InkStamp } from "../../components/stamp";
+import { FlapDigit } from "../../components/stamp";
 import { cx } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
 import { postMine, send } from "../../lib/session";
@@ -150,16 +150,6 @@ function Flyers({ board }: { board: Board }) {
       <ol className={styles.passes}>
         {ranked.map((m, i) => (
           <li key={m.ref}>
-            {i === 0 && (
-              <>
-                <p className={styles.route} aria-hidden="true">
-                  COOKED → NOT COOKED
-                </p>
-                <InkStamp shape="box" tone="red" rotate={-9} className={styles.first}>
-                  first class
-                </InkStamp>
-              </>
-            )}
             <p className={styles.seat}>SEAT {seat(i)}</p>
             <p className={styles.flyer}>
               {m.alias ?? NO_ALIAS}

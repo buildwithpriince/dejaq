@@ -190,6 +190,87 @@
   margin-top: auto;
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--sky);
+  }
+
+
+  .name {
+    padding: 10px 10px 10px 20px;
+    border-radius: 26px;
+    outline-color: transparent;
+    box-shadow: none;
+    rotate: 0deg;
+  }
+
+  .name input {
+    height: 66px;
+    /* as big as the name allows; 20 characters, the longest alias, still fit */
+    font-size: min(46px, (100vw - 132px) / (max(9, var(--chars)) * 0.57));
+    letter-spacing: -0.05em;
+  }
+
+  .dice {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+  }
+
+  .rules {
+    margin: 10px 4px 0;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .problem {
+    margin-inline: 4px;
+  }
+
+  .steal h2 {
+    margin: 24px 4px 0;
+    font-size: 25px;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .chips {
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .chips button {
+    min-height: 48px;
+    padding: 0 16px 2px;
+    border: 0;
+    font-size: 16px;
+    letter-spacing: -0.025em;
+  }
+
+  .real {
+    padding: 14px 18px 16px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--white);
+    font-size: 17px;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .real small {
+    margin-top: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}
+
 /* ---------- PC: the name is the page */
 @media screen and (min-width: 1024px) {
   .page {
