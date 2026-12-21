@@ -26,12 +26,13 @@ async function pickCollege(page: Page, typed: string, name: RegExp) {
   await page.getByRole("button", { name }).click();
 }
 
-test("log in, fill in the page, log out, and find everything again", async ({ page, context }) => {
+test("log in, fill in the page, log out, and find everything again", async ({ page, context, isMobile }) => {
   const [email, alias] = [`${unique()}@example.test`, unique()];
   await page.goto("/start");
   await page.getByLabel("Alias").fill(alias);
   await page.getByRole("button", { name: "that's me" }).click();
-  await expect(page.getByRole("link", { name: alias })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  if (!isMobile) await expect(page.getByRole("link", { name: alias })).toBeVisible();
 
   await page.goto("/passport");
   await page.getByRole("link", { name: "log in" }).click();

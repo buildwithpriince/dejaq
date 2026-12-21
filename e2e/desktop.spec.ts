@@ -112,6 +112,7 @@ test("home: every scene has its text and no axe violations", async ({ page }) =>
 });
 
 test("home: the repeats line up on their shared words, which become squares of the pattern", async ({ page }) => {
+  test.setTimeout(60_000); // ten scenes, about 2.5 s each to scroll to and settle
   await openHome(page);
   for (const size of PC) {
     await page.setViewportSize(size);

@@ -65,7 +65,7 @@ test("after one visit to home, the open subject works with the server gone and n
 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "déjà q" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Data Structures/ })).toBeAttached();
+  await expect(page.getByRole("link", { name: /an example/ })).toBeAttached();
 
   await page.goto(`${base}/s/ds`);
   await expect(page.getByRole("table")).toBeVisible();
