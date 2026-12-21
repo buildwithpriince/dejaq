@@ -147,11 +147,11 @@ function Story({ d }: { d: WrappedData }) {
             </button>
             {i < last ? (
               <button type="button" className={styles.next} onClick={() => go(1)}>
-                {pc ? "next" : "TAP"}<span className="dq-sr"> for the next slide</span> <ChevronRight />
+                next<span className="dq-sr"> for the next slide</span> <ChevronRight />
               </button>
             ) : (
               <Link to={`${radarPath}/receipt`} className={styles.next}>
-                {pc ? "full receipt" : "FULL RECEIPT"} <ChevronRight />
+                full receipt <ChevronRight />
               </Link>
             )}
           </div>
