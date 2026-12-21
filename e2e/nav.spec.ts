@@ -106,7 +106,7 @@ test("phone home: the q plays once, cheaply, and then everything rests", async (
   expect(now.length).toBeGreaterThan(5);
   expect(now.filter((a) => a.endless || a.props.some((p) => !/^(transform|opacity|translate|scale)$/.test(p)))).toEqual([]);
   await expect.poll(async () => (await moving()).length, { timeout: 6000 }).toBe(0);
-  // Every year and what it says about the q can be read: on the screen, above the tab, and not under the next card.
+  // Every card and what it says about the q can be read: on the screen, above the tab, and not under the next card.
   const cards = await stage.evaluate((el) => {
     const tab = document.querySelector("section[aria-label='How it works']")!.getBoundingClientRect().top;
     return [...el.querySelectorAll("strong, [data-says]")].filter((t) => {
@@ -124,7 +124,7 @@ test("phone home: scrolling tells how it works, panel by panel", async ({ page, 
   const how = page.getByRole("button", { name: "okay, who is this q?" });
   await expect(how).toBeInViewport({ ratio: 1 }); // it peeks over the bar, so you see there is more
   await how.click();
-  await expect(page.getByRole("heading", { name: "same question. three different years." })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "same question. three different papers." })).toBeInViewport({ ratio: 1 });
   for (const name of ["every question, read.", "now zoom out. that's the pattern.", "your turn."]) {
     const heading = page.getByRole("heading", { name });
     for (let i = 0; i < 12 && !(await heading.evaluate((h) => h.getBoundingClientRect().top < innerHeight * 0.35)); i++) {

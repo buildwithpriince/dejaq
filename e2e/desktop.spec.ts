@@ -24,7 +24,7 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 const HERO = "seen this q before?";
 const SCENES = [
   [1, "every question, read."],
-  [2, "same question. three different years."],
+  [2, "same question. three different papers."],
   [3, "now zoom out. that's the pattern."],
 ] as const;
 
@@ -45,7 +45,7 @@ async function toScene(page: Page, n: number, heading: string) {
 
 test("home: the first screen says what this is and has one clear button", async ({ page }) => {
   await openHome(page);
-  await page.waitForTimeout(7000); // the q has bounced through every paper
+  await page.waitForTimeout(7000); // the q has landed on every panel
   await expect(page.getByRole("heading", { level: 1, name: "déjà q" })).toBeVisible();
   const addMine = page.getByRole("link", { name: "add my papers" });
   await expect(addMine).toHaveAttribute("href", /^\/(account\?next=\/subjects|upload)$/);
@@ -74,28 +74,42 @@ test("home: the first screen says what this is and has one clear button", async 
   }
 });
 
-test("home: the q lands on the same question in every paper, then in your practice paper", async ({ page }) => {
+test("home: the q lands on three panels that say what déjà q does", async ({ page }) => {
   await openHome(page);
-  const stickers = page.locator("[data-sticker]");
-  await expect(stickers).toHaveCount(5);
-  await expect(stickers.last()).toHaveCSS("opacity", "1", { timeout: 10_000 });
-  for (const size of PC) {
-    await page.setViewportSize(size);
-    // The stickers move when the page sees its new size, which a slow machine takes a while to do.
-    const off = () => page.evaluate(() => {
-      const hits = [...document.querySelectorAll("[data-hit]")].map((h) => h.getBoundingClientRect());
-      return Math.max(...[...document.querySelectorAll("[data-sticker]")].map((s, i) => {
-        const r = s.getBoundingClientRect();
-        return Math.abs(r.left - hits[i]!.left) + Math.abs(r.top + r.height / 2 - hits[i]!.top - hits[i]!.height / 2);
-      }));
-    });
-    await expect.poll(off, { message: `${size.width}px: stickers sit on their question` }).toBeLessThan(20);
-  }
-  await page.getByRole("button", { name: "bounce it again" }).click();
-  await expect(stickers.last()).toHaveCSS("opacity", "0");
-  await expect(stickers.last()).toHaveCSS("opacity", "1", { timeout: 10_000 });
+  const panels = page.locator("[data-landed]");
+  await expect(panels).toHaveAttribute("data-landed", "3", { timeout: 10_000 });
+  const says = ["drop your papers in.", "we catch the repeats.", "you practise those first."];
+  for (const name of says) await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page.waitForTimeout(900); // the last panel settles
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  for (const size of PC) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(150);
+    // The words, the q beside them and the disclaimer keep clear of each other, and nothing leaves its panel.
+    const wrong = await page.evaluate(() => {
+      const text = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const note = document.querySelector("[data-landed]")!.parentElement!.nextElementSibling!.getBoundingClientRect(); // the disclaimer
+      return [...document.querySelectorAll("[data-landed] section")].flatMap((section, i, all) => {
+        const [own, title, q] = [section.getBoundingClientRect(), text(section.querySelector("h3")!), section.querySelector("[data-spot]")!.getBoundingClientRect()];
+        const right = i < 2 ? all[i + 1]!.getBoundingClientRect().left : own.right;
+        const rows = [...section.querySelectorAll("li, a")].map((r) => r.getBoundingClientRect());
+        return [
+          ...(title.right > q.left ? [`${i}: q on the words`] : []),
+          ...(q.right > right ? [`${i}: q cut off`] : []),
+          ...(rows.some((r) => r.bottom > note.top && r.left < note.right && r.right > note.left) ? [`${i}: disclaimer on a row`] : []),
+        ];
+      });
+    });
+    expect(wrong, `${size.width}px`).toEqual([]);
+  }
+  await page.getByRole("button", { name: "play it again" }).click();
+  await expect(panels).toHaveAttribute("data-landed", "0");
+  await expect(panels).toHaveAttribute("data-landed", "3", { timeout: 10_000 });
 });
 
 test("home: every scene has its text and no axe violations", async ({ page }) => {
@@ -162,8 +176,8 @@ test("subjects: ours are there without a login, the locked ones too", async ({ p
 test("home: with reduced motion the scenes cut", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page);
-  await expect(page.locator("[data-sticker]").last()).toHaveCSS("opacity", "1"); // already there, nothing bounces
-  await expect(page.getByRole("button", { name: "bounce it again" })).toHaveCount(0);
+  await expect(page.locator("[data-landed]")).toHaveAttribute("data-landed", "3"); // already there, nothing flies
+  await expect(page.getByRole("button", { name: "play it again" })).toHaveCount(0);
   await toScene(page, 0.6, SCENES[0][1]); // past halfway: already the next scene, nothing in between
   await expect(page.locator("[data-zoom]")).toBeHidden();
   for (const [at, heading] of SCENES) await toScene(page, at, heading);

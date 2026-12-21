@@ -188,7 +188,7 @@ Rules for this phase:
 Screens (each checked at 1024, 1280, 1440 and 1920 px, plus 768 px):
 - [x] Home (`/`): its own PC landing (`src/pages/home/DesktopHome.tsx`), flat and driven by
       transitions. The opening is "seen this q before?" (`Opening.tsx`): the red q jumps out of
-      the headline and bounces through the past papers into your practice paper. Then: zoom
+      the headline and lands on three panels that say what déjà q does (since 21 Dec, see Phase 8.6). Then: zoom
       through the hole of that q into a wall of real questions, the repeats line up on the words
       they share, and those words become squares of the pattern. New colours: `--pink`, `--sky`.
       Rejected before it: phone content in two columns (too basic), colour echoes on the
@@ -457,6 +457,12 @@ Part 1, sync and home:
       tilted year cards, the same q turning up on each ("new here" to "main character"), and a tab that asks "okay, who is
       this q?". The first panel below answers it, and the cards slide apart as you scroll
 - [x] Prince has looked at the year cards ("so cool")
+- [x] No years on the landing pages (Prince, 21 Dec: they pile up as time passes). The phone cards count instead, 1× to 4×,
+      and the story on phone and PC says "three different papers" with question numbers
+- [x] New PC opening, picked by Prince from three: one sentence over three panels, "drop your papers in. we catch the repeats.
+      you practise those first." The q lands on each panel, which then does what it says (`Opening.tsx`). The headline and
+      the scroll story after it stay
+- [ ] Prince has looked at the finished PC opening and the counting phone cards
 
 Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
 - [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
