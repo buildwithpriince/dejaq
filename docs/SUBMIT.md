@@ -46,7 +46,7 @@ Add the second hashtag to each once you have it.
 > Every exam week we dig through old question papers asking the same thing: what keeps
 > coming back? So I built déjà q for MSU Baroda students. It reads previous-year papers and
 > shows the pattern: topic by year, marks weight, repeat offenders, a mock paper and a
-> focus timer for your squad. No login, no email, you start with an alias.
+> focus timer for your squad. No login needed: you start with an alias.
 >
 > Data Structures is open now. These are patterns from past papers, not a prediction.
 > Study the full syllabus.
@@ -66,7 +66,7 @@ Add the second hashtag to each once you have it.
 > Title: I built a free tool that shows which topics repeat in past DS papers (MSU Baroda)
 >
 > Body: You get a topic-by-year radar, repeat offenders, a mock paper and practice. No
-> sign-up. It is patterns from past papers, not a prediction, so study the full syllabus.
+> sign-up needed. It is patterns from past papers, not a prediction, so study the full syllabus.
 > Feedback welcome, especially if a topic is matched wrong. https://dejaq.embarko.app
 > #DeployWithEmbarko
 
