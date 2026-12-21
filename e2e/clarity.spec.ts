@@ -64,3 +64,16 @@ test("a subject that doesn't load can be tried again", async ({ page }) => {
   await expect(page.getByText(/BASED ON 4 PAPERS/)).toBeVisible();
   await expect(page.getByText("the lore didn't load")).toHaveCount(0);
 });
+
+test("a subject link typed with capitals still lands", async ({ page }) => {
+  await page.goto("/s/DS/repeats");
+  await expect(page).toHaveURL(/\/s\/ds\/repeats$/);
+  await expect(page.getByText("this page is a side quest")).toHaveCount(0);
+});
+
+test("the phone's repeats page ends with a way on to practice", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a PC has the card at the end of the wall");
+  await page.goto("/s/ds/repeats");
+  await page.getByRole("link", { name: "practise these" }).click();
+  await expect(page).toHaveURL(/\/s\/ds\/practice$/);
+});
