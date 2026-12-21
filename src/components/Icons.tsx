@@ -44,9 +44,9 @@ export const CheckIcon = ({ size = 22 }: P) => (
     <path d="M5 12.5l4.5 4.5L19 7" />
   </svg>
 );
-export const PapersIcon = ({ size = 20 }: P) => (
+export const HomeIcon = ({ size = 20 }: P) => (
   <svg {...base(size)} strokeWidth={2}>
-    <path d="M8 3.5h8.5L20 7v10H8zM5 7v13.5h11M11.5 9h5M11.5 13h5" />
+    <path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6" />
   </svg>
 );
 export const HourglassIcon = ({ size = 20 }: P) => (

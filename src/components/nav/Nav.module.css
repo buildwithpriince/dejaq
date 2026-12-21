@@ -1,54 +1,67 @@
-/* ---------- phones and tablets: right of the Embarko badge, inside the strip that
-   --badge-clear already keeps free at the end of every page */
-.dock {
+/* ---------- phones and tablets: a full-width bar. Its foot is the strip the Embarko badge
+   covers (98×36px, 12px from the corner) */
+.bar {
   position: fixed;
-  left: 118px; /* the badge ends at 110px, at 114px from 768px up */
-  right: 10px;
-  bottom: max(6px, calc(env(safe-area-inset-bottom) - 14px));
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 6;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  height: 48px;
-  max-width: 440px;
-  padding: 2px;
-  border-radius: 16px;
+  padding: 5px 8px 52px;
   background: var(--ink);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
-.dock a {
+.bar a {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
+  height: 50px;
   border-radius: 14px;
   color: var(--paper);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 13px;
+  line-height: 16px;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.dock a[aria-current] {
-  background: var(--lime);
-  color: var(--ink);
+.bar a[aria-current] {
+  color: var(--lime);
 }
 
-.dock a:focus-visible {
+.bar a:focus-visible {
   outline-color: var(--sky);
   outline-offset: -3px;
 }
 
 /* A running mock, a break game: the page is one task until it is over. */
-:global(body):has([data-one-task]) .dock {
+:global(body):has([data-one-task]) .bar {
   display: none;
 }
 
-/* Jumping to something on the page stops short of the dock. */
-:global(html):has(.dock) {
-  scroll-padding-bottom: 64px;
+/* Everything that keeps clear of the badge now keeps clear of the bar. */
+@media screen {
+  :global(html):has(.bar):not(:has([data-one-task])) {
+    --badge-clear: 107px;
+    scroll-padding-bottom: 115px;
+  }
+}
+
+/* wide enough for the badge next to the links */
+@media screen and (min-width: 700px) {
+  .bar {
+    justify-content: center;
+    grid-template-columns: repeat(4, 104px);
+    padding: 7px 0;
+  }
+
+  :global(html):has(.bar):not(:has([data-one-task])) {
+    --badge-clear: 64px;
+    scroll-padding-bottom: 72px;
+  }
 }
 
 /* ---------- PC: plain links in the page's own colour */
@@ -82,7 +95,7 @@
 }
 
 @media print {
-  .dock,
+  .bar,
   .links {
     display: none;
   }
