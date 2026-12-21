@@ -531,6 +531,7 @@ describe("shared rules", () => {
     expect(studyKey("cse")).toBe(studyKey("Computer Science & Engineering"));
     expect(studyKey("Civil")).not.toBe(studyKey("Computer Engineering"));
     expect(keyOf("कला")).toBe("कला");
+    expect(studyKey("Constructor")).toBe("constructor"); // a word every JavaScript object knows
   });
   it("a term changes in January and July, Indian time", () => {
     const at = (iso: string) => Date.parse(iso);

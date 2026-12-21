@@ -103,7 +103,7 @@ const SAME: Record<string, string> = {
 /** The same course or branch gives the same key, however it was typed. */
 export const studyKey = (text: string) => {
   const key = keyOf(text);
-  return SAME[key] ?? key;
+  return Object.hasOwn(SAME, key) ? SAME[key]! : key; // hasOwn: "constructor" is on every object
 };
 
 /** First half of the calendar year or second: colleges start new semesters around January and July. */
