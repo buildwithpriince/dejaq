@@ -251,7 +251,7 @@ These files are mockups: copy the visual language, not the markup structure.
 ## Saving usage (Prince, 20 Dec 2026: best output for the least limit)
 
 Save on how the work is done, never on quality: the security rules, the tests for
-every route and the full run at the end of a phase always stay.
+every route and the full run before every merge (on GitHub) always stay.
 
 - **No screenshots**, unless Prince asks for one. Check screens with Playwright and
   measurements instead: nothing overlapping, cut off, under the badge or under 44 px,
@@ -267,9 +267,9 @@ every route and the full run at the end of a phase always stay.
 - Write each file once, with the Write tool, one file per call. Never put several files in
   one long shell command: above about 25 KB it is refused and everything is written again.
 - Read only the parts of a file you need, and don't read it again after editing it.
-- While building, run only the tests for what changed. Run all unit tests and the full
-  `npm run e2e` once, at the end of the phase. After a fix, rerun what failed and what
-  the fix touches.
+- On this PC, run only the tests for what changed, plus `npm run typecheck`. GitHub runs all unit tests and the
+  full browser suite on every push (Prince, 21 Dec). Never merge before all of its jobs are green, and never
+  deploy anything but a merged `main`. After a fix, rerun what failed and what the fix touches.
 - Keep command output short: failures and totals only (`| tail`, `--reporter=line`).
 - Don't use connectors or subagents the task doesn't need. Keep replies short.
 
