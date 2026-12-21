@@ -14,7 +14,7 @@ import { putMine } from "./session";
 export type Loadable<T> =
   | { state: "loading" }
   | { state: "ready"; data: T }
-  | { state: "error"; status: number };
+  | { state: "error"; status: number; retry?: () => void };
 
 const LIST = "/api/subjects";
 const cache = new Map<string, Promise<unknown>>();
@@ -68,6 +68,7 @@ export class HttpError extends Error {
 
 function useJson<T>(url: string | null): Loadable<T> {
   const [value, setValue] = useState<Loadable<T>>({ state: "loading" });
+  const [again, setAgain] = useState(0);
   const version = useSyncExternalStore(onList, () => (url === LIST ? listVersion : 0));
   const shown = useRef<string | null>(null);
   useEffect(() => {
@@ -77,12 +78,18 @@ function useJson<T>(url: string | null): Loadable<T> {
     shown.current = url;
     getJson<T>(url).then(
       (data) => live && setValue({ state: "ready", data }),
-      (err: unknown) => live && setValue({ state: "error", status: err instanceof HttpError ? err.status : 0 }),
+      (err: unknown) =>
+        live &&
+        setValue({
+          state: "error",
+          status: err instanceof HttpError ? err.status : 0,
+          retry: () => (setValue({ state: "loading" }), setAgain((n) => n + 1)),
+        }),
     );
     return () => {
       live = false;
     };
-  }, [url, version]);
+  }, [url, version, again]);
   return value;
 }
 

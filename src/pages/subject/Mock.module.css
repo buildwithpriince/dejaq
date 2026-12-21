@@ -107,7 +107,7 @@
   gap: 8px;
   margin: 10px 0 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -198,7 +198,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--rule);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
   color: var(--ink-muted);
 }
@@ -220,7 +220,7 @@
 
 .timerLabel {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--lime);
 }
@@ -268,7 +268,7 @@
 .markNo {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--stamp-red-ink);
 }

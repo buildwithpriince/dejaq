@@ -504,3 +504,12 @@
     outline-color: var(--violet);
   }
 }
+
+.explain {
+  max-width: 34ch;
+  margin: 0 auto 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--paper);
+}

@@ -26,7 +26,7 @@ export default function Unlock() {
         <h1 className={cx(you.title, styles.title)}>
           declassify<span>.</span>
         </h1>
-        <p className={cx(you.lead, styles.lead)}>Two friends in, one subject unlocked. Legends only.</p>
+        <p className={cx(you.lead, styles.lead)}>Two friends in, one subject unlocked. Declassify means unlock. Legends only.</p>
       </div>
 
       <section className={styles.invite} aria-label="Invite friends">

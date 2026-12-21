@@ -8,6 +8,7 @@ import { Back, Steps } from "../../components/steps/Steps";
 import { Campus } from "../../components/stamp/PassportStamp";
 import { clock, useFocus } from "../../lib/focus";
 import { useOwn } from "../../lib/own";
+import { ensureSession } from "../../lib/session";
 import { useSubjectPage, useSubjects } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
@@ -16,15 +17,15 @@ import { InviteStrip } from "../you/InviteStrip";
 import type { SubjectContext } from "./context";
 import styles from "./Subject.module.css";
 
-type Tab = { to: string; label: string; short?: string; end: boolean; title: string };
+type Tab = { to: string; label: string; short?: string; end: boolean; title: string; hint: string };
 const TABS: Tab[] = [
-  { to: "", label: "radar", end: true, title: "what keeps coming back" },
-  { to: "repeats", label: "repeat offenders", short: "repeats", end: false, title: "seen these q’s before" },
-  { to: "mock", label: "mock paper", short: "mock", end: false, title: "your practice paper" },
-  { to: "practice", label: "practice", end: false, title: "lock in" },
+  { to: "", label: "radar", end: true, title: "what keeps coming back", hint: "Every row is a topic, every column a paper. A darker square means more marks that year." },
+  { to: "repeats", label: "repeat offenders", short: "repeats", end: false, title: "seen these q’s before", hint: "Questions that came back in two or more papers. Stamps show which years." },
+  { to: "mock", label: "mock paper", short: "mock", end: false, title: "your practice paper", hint: "A practice paper built from the pattern. Time yourself, then check how you did." },
+  { to: "practice", label: "practice", end: false, title: "lock in", hint: "One question at a time. Rate how it went and it comes back when you need it." },
 ];
 /** Only a subject a student added has papers you can look at and add to. */
-const PAPERS: Tab = { to: "papers", label: "papers", end: false, title: "what it's built on" };
+const PAPERS: Tab = { to: "papers", label: "papers", end: false, title: "what it's built on", hint: "The papers this radar is made from." };
 
 export default function SubjectLayout() {
   const { code } = useParams();
@@ -36,12 +37,22 @@ export default function SubjectLayout() {
   const { run } = useFocus();
   const subjects = useSubjects();
 
+  // Practice asks for the device session first: have it ready by the time someone taps there.
+  useEffect(() => void ensureSession().catch(() => undefined), []);
+
   // The tab row can scroll sideways on a very narrow phone: bring the open tab into view.
   useEffect(() => {
     const row = tabs.current;
     const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
     if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
   }, [pathname, view.state]);
+
+  // The browser tab names the subject and the tab.
+  const here = (isOwn ? [...TABS, PAPERS] : TABS).find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
+  const title = entry?.name;
+  useEffect(() => {
+    if (title) document.title = `${title} · ${here.label} · déjà q`;
+  }, [title, here.label]);
 
   const onPapers = pathname.endsWith("/papers");
   if (!entry || (onPapers && !isOwn)) return <NotFound />;
@@ -98,7 +109,14 @@ export default function SubjectLayout() {
             ) : view.status === 404 ? (
               "papers for this subject are landing soon."
             ) : (
-              "the lore didn't load. check your connection and refresh."
+              <>
+                the lore didn't load. check your connection.{" "}
+                {view.retry && (
+                  <button type="button" className={styles.retry} onClick={view.retry}>
+                    try again
+                  </button>
+                )}
+              </>
             )}
           </p>
         )}
@@ -130,6 +148,8 @@ export default function SubjectLayout() {
                 </NavLink>
               ))}
             </nav>
+
+            {!pc && <p className={styles.tabHint}>{tab.hint}</p>}
 
             <Outlet context={{ ...view.data, entry } satisfies SubjectContext} />
             <Steps label="Before and after this page" back={step(at - 1)} next={step(at + 1)} />

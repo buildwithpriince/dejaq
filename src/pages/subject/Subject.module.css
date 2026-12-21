@@ -135,7 +135,7 @@
 .basedOn {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.4px;
   color: var(--ink-soft);
@@ -186,14 +186,14 @@
   border-radius: 50%;
   border: 2px solid var(--ink);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   transform: rotate(var(--rot, 0deg));
 }
 
 .marksHead {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 700;
   text-align: right;
 }
@@ -229,7 +229,7 @@
 }
 
 .offSyllabus {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
 }
 
@@ -290,7 +290,7 @@
   border: 0;
   font: inherit;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -313,7 +313,7 @@
 
 .clockLabel {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -339,7 +339,7 @@
 .offenderKicker {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--stamp-red-ink);
 }
@@ -371,7 +371,7 @@
   align-items: center;
   min-height: var(--touch-min);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-underline-offset: 3px;
 }
@@ -1051,5 +1051,58 @@
 @media screen and (min-width: 1360px) {
   .wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* a line under the tabs on phones: what this tab is for (a PC has a headline per tab) */
+.tabHint {
+  margin: 4px 0 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.retry {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stickerHint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+@media screen and (min-width: 1024px) {
+  .stickerHint {
+    display: none;
+  }
+}
+
+/* the phone's way on after the list of repeats (a PC has the card at the end of the wall) */
+@media screen and (max-width: 1023px) {
+  .offenderList > .wallNext {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .offenderList > .wallNext .primary {
+    flex: none;
+  }
+
+  .offenderList > .wallNext p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
   }
 }

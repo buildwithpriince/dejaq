@@ -10,6 +10,7 @@ import {
 import { ALIAS, ALIAS_MAX, rollAlias } from "@shared/alias";
 import { ArrowRight, DiceIcon } from "../../components/Icons";
 import { cx } from "../../components/stamp/style";
+import { Progress } from "../../components/steps/Steps";
 import { getAccount, logInWithGoogle, logOut, saveProfile } from "../../lib/account";
 import { getMe, saveAlias } from "../../lib/me";
 import { HttpError, type Loadable } from "../../lib/subjects";
@@ -60,7 +61,7 @@ export default function Account() {
           </button>
         </section>
       ) : !account.data.signedIn ? (
-        <Login next={next} problem={why ? LOGIN_PROBLEM[why] : ""} />
+        <Login next={next} forPapers={/^\/(subjects|s\/)/.test(next)} problem={why ? LOGIN_PROBLEM[why] : ""} />
       ) : (
         <Details profile={account.data.profile} askSemester={account.data.askSemester} next={next} />
       )}
@@ -68,7 +69,7 @@ export default function Account() {
   );
 }
 
-function Login({ next, problem: first = "" }: { next: string; problem?: string }) {
+function Login({ next, forPapers, problem: first = "" }: { next: string; forPapers: boolean; problem?: string }) {
   const [problem, setProblem] = useState(first);
   const [busy, setBusy] = useState(false);
   const go = async () => {
@@ -84,8 +85,13 @@ function Login({ next, problem: first = "" }: { next: string; problem?: string }
   };
   return (
     <section className={styles.login}>
-      <h1 className={cx(you.title, styles.title)}>one login, all your devices.</h1>
-      <p className={you.lead}>Your aura, stamps, squad and practice come with you. What you did in this browser moves into your account.</p>
+      {forPapers && <Progress at={1} />}
+      <h1 className={cx(you.title, styles.title)}>{forPapers ? "log in to add your papers." : "one login, all your devices."}</h1>
+      <p className={you.lead}>
+        {forPapers
+          ? "Your subjects and papers stay on your account, so they are on every device you use. Only students in your course and semester see what you share, never who added it."
+          : "Your aura, stamps, squad and practice come with you. What you did in this browser moves into your account."}
+      </p>
       <p role="status" className={you.problem}>
         {problem}
       </p>
@@ -186,6 +192,7 @@ function Details({ profile, askSemester, next }: { profile: Profile | null; askS
 
   return (
     <>
+      {!profile && /^\/(subjects|s\/)/.test(next) && <Progress at={1} />}
       <h1 className={cx(you.title, styles.title)}>{profile ? "your course." : "you're in. what do you study?"}</h1>
       <p className={you.lead}>
         {askSemester

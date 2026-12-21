@@ -15,6 +15,7 @@ import { waitFor } from "../../lib/reading";
 import { UploadError } from "../../lib/uploads";
 import NotFound from "../NotFound";
 import field from "../you/Account.module.css";
+import { Progress } from "../../components/steps/Steps";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
 import { CoverPage, Covers } from "./CoverPage";
@@ -31,6 +32,7 @@ export default function AddPaper() {
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop back={{ to: `/s/${code}/papers`, label: "papers" }} />
+      {own.state === "ready" && own.data.subject.papers.length === 0 && <Progress at={3} />}
       <h1 className={you.title}>
         add a paper<span>.</span>
       </h1>

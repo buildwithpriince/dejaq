@@ -1,6 +1,6 @@
 .source {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 14px;
   font-weight: 700;
 }
@@ -36,7 +36,7 @@
 .figure figcaption {
   margin-top: 4px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 

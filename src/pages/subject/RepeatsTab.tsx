@@ -34,6 +34,14 @@ export default function RepeatsTab() {
           {list.map((o) => (
             <OffenderSlip key={o.group} o={o} />
           ))}
+          {list.length > 0 && (
+            <div className={styles.wallNext}>
+              <p>know them. then cover the rest.</p>
+              <Link to={`/s/${entry.code}/practice`} className={styles.primary}>
+                practise these
+              </Link>
+            </div>
+          )}
         </div>
       )}
       <Disclaimer className={styles.disclaimer} />

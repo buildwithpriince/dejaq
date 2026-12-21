@@ -208,9 +208,9 @@
   overflow: hidden;
 }
 
-/* under .field's own input rules without the :not() of them */
-.file input[type="file"],
-.slot input[type="file"] {
+/* Heavier than .field's own input rules (doubled class), so it wins whichever file loads first. */
+.file.file input[type="file"],
+.slot.slot input[type="file"] {
   position: absolute;
   inset: 0;
   width: 100%;

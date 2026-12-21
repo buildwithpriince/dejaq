@@ -3,7 +3,9 @@
 // on a phone it sits in the foot of the bar, under the links.
 // A PC gets the same links in the top row of each page.
 
-import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { useEffect } from "react";
+import { Link, Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { clock, useFocus } from "../../lib/focus";
 import { PC, useMedia } from "../../lib/useMedia";
 import { HomeIcon, HourglassIcon, PassportIcon, PeopleIcon } from "../Icons";
 import { ScanDone } from "../scan/ScanDone";
@@ -25,6 +27,10 @@ const ON_ITS_OWN = /^\/(start|admin|i\/.*|squad\/join\/.*|s\/[^/]+\/wrapped)\/?$
 export function Shell() {
   const { pathname } = useLocation();
   const pc = useMedia(PC);
+  usePageTitle(pathname);
+  // /s/DS is the same subject as /s/ds: codes are lower case, so a link typed with capitals still lands.
+  const typed = /^\/s\/([^/]*[A-Z][^/]*)(\/.*)?$/.exec(pathname);
+  if (typed) return <Navigate to={`/s/${typed[1]!.toLowerCase()}${typed[2] ?? ""}`} replace />;
   return (
     <>
       <Outlet />
@@ -33,7 +39,7 @@ export function Shell() {
           {PLACES.map(({ label, to, under, Icon }) => (
             <Link key={to} to={to} aria-current={current(pathname, to, under)}>
               <Icon size={22} />
-              {label}
+              {to === "/focus" ? <FocusLabel label={label} /> : label}
             </Link>
           ))}
         </nav>
@@ -42,6 +48,45 @@ export function Shell() {
       <ScrollRestoration />
     </>
   );
+}
+
+/** "focus", or the time while a focus is running, so it is never forgotten on another page. */
+function FocusLabel({ label }: { label: string }) {
+  const { run } = useFocus();
+  if (!run) return <>{label}</>;
+  return (
+    <>
+      <span aria-hidden="true">{run.kind === "focus" ? clock(run.shownMs) : "break"}</span>
+      <span className="dq-sr">{label}</span>
+    </>
+  );
+}
+
+const TITLES: [RegExp, string][] = [
+  [/^\/subjects\/new/, "new subject"],
+  [/^\/subjects/, "your subjects"],
+  [/^\/focus/, "lock in"],
+  [/^\/break/, "brain break"],
+  [/^\/squad/, "squad"],
+  [/^\/passport\/stamps/, "my stamps"],
+  [/^\/passport/, "passport"],
+  [/^\/(start|account)/, "log in"],
+  [/^\/unlock/, "declassify"],
+  [/^\/upload/, "add a paper"],
+  [/^\/privacy/, "privacy"],
+  [/^\/admin/, "admin"],
+  [/^\/s\/[^/]+\/wrapped/, "wrapped"],
+  [/^\/s\/[^/]+\/receipt/, "receipt"],
+  [/^\/s\/[^/]+\/(add|topics)/, "add a paper"],
+];
+
+/** Every page names itself in the browser tab, history and recents. A subject names itself (SubjectLayout). */
+function usePageTitle(pathname: string) {
+  useEffect(() => {
+    const hit = TITLES.find(([re]) => re.test(pathname));
+    if (hit) document.title = `${hit[1]} · déjà q`;
+    else if (pathname === "/") document.title = "déjà q";
+  }, [pathname]);
 }
 
 /** The links in the top row of a page, on a PC only. */

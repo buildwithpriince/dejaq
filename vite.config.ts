@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { cspMeta } from "./vite-plugins/csp-meta";
+import { fontPreload } from "./vite-plugins/font-preload";
 import { serviceWorker } from "./vite-plugins/service-worker";
 
 // In dev, Vite serves the SPA and proxies /api to the Express server (tsx watch).
@@ -14,7 +15,7 @@ export default defineConfig({
   // The browser code takes nothing from .env. Reading it would let its NODE_ENV=development turn
   // a build into a development one, without the service worker.
   envDir: false,
-  plugins: [react(), cspMeta(), serviceWorker()],
+  plugins: [react(), cspMeta(), fontPreload(), serviceWorker()],
   resolve: {
     alias: {
       "@shared": fileURLToPath(new URL("./shared", import.meta.url)),

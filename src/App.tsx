@@ -1,35 +1,42 @@
-import { createBrowserRouter, RouterProvider } from "react-router";
+import type { ComponentType } from "react";
+import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router";
 import { Aura } from "./components/aura/Aura";
 import { Shell } from "./components/nav/Nav";
 import { InkFilter } from "./components/stamp";
-import Break from "./pages/break/Break";
-import Focus from "./pages/focus/Focus";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
-import AddPaper from "./pages/own/AddPaper";
-import { EditTopics, NewSubject } from "./pages/own/EditSubject";
-import OwnPaperPage from "./pages/own/OwnPaperPage";
-import PapersTab from "./pages/own/PapersTab";
-import Subjects from "./pages/own/Subjects";
-import Passport from "./pages/passport/Passport";
-import Stamps from "./pages/passport/Stamps";
-import Receipt from "./pages/Receipt";
-import Join from "./pages/squad/Join";
-import Squad from "./pages/squad/Squad";
-import SubjectLayout from "./pages/subject/SubjectLayout";
-import RadarTab from "./pages/subject/RadarTab";
-import RepeatsTab from "./pages/subject/RepeatsTab";
-import MockTab from "./pages/subject/MockTab";
-import PracticeTab from "./pages/subject/PracticeTab";
-import Admin from "./pages/upload/Admin";
-import Upload from "./pages/upload/Upload";
-import UploadResult from "./pages/upload/UploadResult";
-import Wrapped from "./pages/Wrapped";
-import Account from "./pages/you/Account";
-import Invited from "./pages/you/Invited";
-import Privacy from "./pages/you/Privacy";
-import Start from "./pages/you/Start";
-import Unlock from "./pages/you/Unlock";
+
+/**
+ * Every page except home downloads when it is first opened, so the first visit carries only what
+ * home needs. The pages of one area share a file (parts.ts), so moving between them waits for nothing.
+ * The service worker keeps all of them for offline.
+ */
+const page = <M,>(load: () => Promise<M>, pick: (m: M) => ComponentType): Pick<RouteObject, "lazy"> => ({
+  lazy: async () => ({ Component: pick(await load()) }),
+});
+const subject = () => import("./pages/subject/parts");
+const own = () => import("./pages/own/parts");
+const you = () => import("./pages/you/parts");
+const focus = () => import("./pages/focus/Focus");
+const squad = () => import("./pages/squad/Squad");
+const passport = () => import("./pages/passport/Passport");
+
+/**
+ * The places a first-time visitor taps next are fetched while the phone is idle, one at a time,
+ * so the first tap there doesn't wait for a download. Not on Data Saver, and never before home has loaded.
+ */
+function warmUp() {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const queue = [subject, focus, squad, passport];
+  const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+  const next = () => {
+    const load = queue.shift();
+    if (load) void load().catch(() => undefined).then(() => idle(next, { timeout: 8000 }));
+  };
+  idle(next, { timeout: 8000 });
+}
+if (document.readyState === "complete") warmUp();
+else window.addEventListener("load", warmUp, { once: true });
 
 const router = createBrowserRouter([
   {
@@ -38,36 +45,36 @@ const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       {
         path: "/s/:code",
-        element: <SubjectLayout />,
+        ...page(subject, (m) => m.SubjectLayout),
         children: [
-          { index: true, element: <RadarTab /> },
-          { path: "repeats", element: <RepeatsTab /> },
-          { path: "mock", element: <MockTab /> },
-          { path: "practice", element: <PracticeTab /> },
-          { path: "papers", element: <PapersTab /> },
+          { index: true, ...page(subject, (m) => m.RadarTab) },
+          { path: "repeats", ...page(subject, (m) => m.RepeatsTab) },
+          { path: "mock", ...page(subject, (m) => m.MockTab) },
+          { path: "practice", ...page(subject, (m) => m.PracticeTab) },
+          { path: "papers", ...page(own, (m) => m.PapersTab) },
         ],
       },
-      { path: "/s/:code/wrapped", element: <Wrapped /> },
-      { path: "/s/:code/receipt", element: <Receipt /> },
-      { path: "/s/:code/papers/:id", element: <OwnPaperPage /> },
-      { path: "/s/:code/add", element: <AddPaper /> },
-      { path: "/s/:code/topics", element: <EditTopics /> },
-      { path: "/subjects", element: <Subjects /> },
-      { path: "/subjects/new", element: <NewSubject /> },
-      { path: "/focus", element: <Focus /> },
-      { path: "/break", element: <Break /> },
-      { path: "/squad", element: <Squad /> },
-      { path: "/squad/join/:code", element: <Join /> },
-      { path: "/passport", element: <Passport /> },
-      { path: "/passport/stamps", element: <Stamps /> },
-      { path: "/start", element: <Start /> },
-      { path: "/account", element: <Account /> },
-      { path: "/i/:code", element: <Invited /> },
-      { path: "/unlock", element: <Unlock /> },
-      { path: "/upload", element: <Upload /> },
-      { path: "/upload/:id", element: <UploadResult /> },
-      { path: "/admin", element: <Admin /> },
-      { path: "/privacy", element: <Privacy /> },
+      { path: "/s/:code/wrapped", ...page(() => import("./pages/Wrapped"), (m) => m.default) },
+      { path: "/s/:code/receipt", ...page(() => import("./pages/Receipt"), (m) => m.default) },
+      { path: "/s/:code/papers/:id", ...page(own, (m) => m.OwnPaperPage) },
+      { path: "/s/:code/add", ...page(own, (m) => m.AddPaper) },
+      { path: "/s/:code/topics", ...page(own, (m) => m.EditTopics) },
+      { path: "/subjects", ...page(own, (m) => m.Subjects) },
+      { path: "/subjects/new", ...page(own, (m) => m.NewSubject) },
+      { path: "/focus", ...page(focus, (m) => m.default) },
+      { path: "/break", ...page(() => import("./pages/break/Break"), (m) => m.default) },
+      { path: "/squad", ...page(squad, (m) => m.default) },
+      { path: "/squad/join/:code", ...page(() => import("./pages/squad/Join"), (m) => m.default) },
+      { path: "/passport", ...page(passport, (m) => m.default) },
+      { path: "/passport/stamps", ...page(() => import("./pages/passport/Stamps"), (m) => m.default) },
+      { path: "/start", ...page(you, (m) => m.Start) },
+      { path: "/account", ...page(you, (m) => m.Account) },
+      { path: "/i/:code", ...page(you, (m) => m.Invited) },
+      { path: "/unlock", ...page(you, (m) => m.Unlock) },
+      { path: "/upload", ...page(() => import("./pages/upload/Upload"), (m) => m.default) },
+      { path: "/upload/:id", ...page(() => import("./pages/upload/UploadResult"), (m) => m.default) },
+      { path: "/admin", ...page(() => import("./pages/upload/Admin"), (m) => m.default) },
+      { path: "/privacy", ...page(you, (m) => m.Privacy) },
       { path: "*", element: <NotFound /> },
     ],
   },
