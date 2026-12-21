@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ALIAS, ALIAS_MAX, rollAlias, rollAliases } from "@shared/alias";
 import { ArrowRight, DiceIcon } from "../../components/Icons";
-import { cx } from "../../components/stamp/style";
+import { cx, vars } from "../../components/stamp/style";
 import { getMe, isInvited, saveAlias } from "../../lib/me";
 import { HttpError, useAccountsOn, useAlias, useSubjects } from "../../lib/subjects";
 import { PageTop } from "./PageTop";
@@ -132,6 +132,7 @@ export default function Start() {
             ref={input}
             id="alias"
             value={alias}
+            style={vars({ chars: alias.length })}
             onChange={(e) => pick(e.target.value.replace(/[\s-]+/g, "_").replace(/[^A-Za-z0-9_]/g, "").slice(0, ALIAS_MAX))}
             placeholder={real ? "first_last" : ""}
             autoComplete="off"

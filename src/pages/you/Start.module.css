@@ -207,8 +207,8 @@
 
   .name input {
     height: 66px;
-    /* 20 characters, the longest alias, still fit */
-    font-size: min(6.9vw, 46px);
+    /* as big as the name allows; 20 characters, the longest alias, still fit */
+    font-size: min(46px, (100vw - 132px) / (max(9, var(--chars)) * 0.57));
     letter-spacing: -0.05em;
   }
 
