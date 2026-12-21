@@ -11,13 +11,13 @@ import { z } from "zod";
 import { istDay } from "../../shared/time.js";
 import { COLLEGE_ID, type AdminCollegesResponse } from "../../shared/account.js";
 import { PAGES_MAX_BYTES, type AdminPapersResponse } from "../../shared/own.js";
-import { NUMBERS_DAYS } from "../../shared/numbers.js";
+import { COUNTABLE, NUMBERS_DAYS } from "../../shared/numbers.js";
 import type { AdminQueueResponse } from "../../shared/types.js";
 import { UPLOAD_ID } from "../../shared/upload.js";
 import { backupDb, type DB } from "../lib/db/index.js";
 import { decidePaper, reportedPage, reportedPapers } from "../lib/db/own.js";
 import { collegeQueue, decideCollege } from "../lib/db/profiles.js";
-import { readNumbers } from "../lib/db/numbers.js";
+import { readNumbers, readTrend } from "../lib/db/numbers.js";
 import { closeReport, openReports } from "../lib/db/reports.js";
 import type { Supabase } from "../lib/db/supabase.js";
 import { decideUpload, getUpload, markFileGone, reviewQueue } from "../lib/db/uploads.js";
@@ -37,9 +37,9 @@ const CollegeParams = z.strictObject({ id: z.string().regex(COLLEGE_ID) });
 const CollegeBody = z.strictObject({ sameAs: z.string().regex(COLLEGE_ID).nullable() });
 const PageParams = Params.extend({ page: z.string().regex(/^(?:[1-9]|1[0-2])$/).transform(Number) });
 const PaperBody = z.strictObject({ decision: z.enum(["keep", "take-down"]) });
-const NumbersQuery = z.strictObject({
-  days: z.enum(NUMBERS_DAYS.map(String) as [string, ...string[]]).default("30").transform(Number),
-});
+const Days = z.enum(NUMBERS_DAYS.map(String) as [string, ...string[]]).default("30").transform(Number);
+const NumbersQuery = z.strictObject({ days: Days });
+const TrendQuery = z.strictObject({ days: Days, what: z.enum(COUNTABLE as [string, ...string[]]) });
 const EXTENSION: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
@@ -206,6 +206,16 @@ export function adminRouter({ db, env, files, reader, subjects, supabase }: Deps
       return;
     }
     res.json(readNumbers(db, query.data.days, Date.now()));
+  });
+
+  // One thing from the fixed list, day by day.
+  router.get("/admin/numbers/trend", (req, res) => {
+    const query = TrendQuery.safeParse(req.query);
+    if (!query.success) {
+      res.status(400).json({ error: "bad request" });
+      return;
+    }
+    res.json(readTrend(db, query.data.what, query.data.days, Date.now()));
   });
 
   router.get("/admin/backup", async (_req, res) => {
