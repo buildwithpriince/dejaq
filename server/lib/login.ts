@@ -30,7 +30,8 @@ export function readFlow(cookie: unknown): LoginFlow | null {
   const [state = "", verifier = "", next = "", ...rest] = typeof cookie === "string" ? cookie.split(".") : [];
   return TOKEN.test(state) && TOKEN.test(verifier) && NEXT_PATH.test(next) && rest.length === 0 ? { state, verifier, next } : null;
 }
-export const sameState = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+/** The format goes first: letters outside ASCII take more bytes, and timingSafeEqual throws on two lengths. */
+export const sameState = (given: string, state: string) => TOKEN.test(given) && timingSafeEqual(Buffer.from(given), Buffer.from(state));
 
 /** Our own address. Never taken from the request: a made-up Host header must not decide where a login ends. */
 export const appUrl = (env: Pick<Env, "APP_URL" | "NODE_ENV" | "PORT">) =>

@@ -41,7 +41,7 @@ const ProfileBody = z.strictObject({
 const Search = z.strictObject({ q: z.string().max(100).refine((q) => keyOf(q).length >= COLLEGE_SEARCH_MIN) });
 const CollegeBody = z.strictObject({ name: text(3, COLLEGE_NAME_MAX), city: text(2, PLACE_MAX), universityId: id.nullable() });
 
-/** Logins started per address in 15 minutes. A whole hostel can share one. */
+/** Logins started, and logins finished, per address in 15 minutes. A whole hostel can share one. */
 export const LOGINS_PER_IP = 60;
 
 export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
@@ -60,15 +60,14 @@ export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
     if (req.device?.accountId) return next();
     res.status(req.device ? 403 : 401).json({ error: req.device ? "log in first" : "no session" });
   };
-  const loginLimit = rateLimit({
-    windowMs: 15 * MINUTE,
-    limit: LOGINS_PER_IP,
-    standardHeaders: false,
-    legacyHeaders: false,
-    handler: (_req, res) => {
-      res.status(429).json({ error: "too many requests, slow down" });
-    },
+  const loginLimit = (refuse: RequestHandler) =>
+    rateLimit({ windowMs: 15 * MINUTE, limit: LOGINS_PER_IP, standardHeaders: false, legacyHeaders: false, handler: refuse });
+  const startLimit = loginLimit((_req, res) => {
+    res.status(429).json({ error: "too many requests, slow down" });
   });
+  // Supabase counts every code we ask about against our server's one address. Without a limit
+  // here, somebody sending made-up codes could stop the login for everyone.
+  const finishLimit = loginLimit((_req, res) => res.redirect(303, "/account?login=failed"));
 
   router.use(["/auth", "/account", "/colleges"], (_req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -76,7 +75,7 @@ export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
   });
 
   // No session needed: logging in is how a new browser gets one.
-  router.post("/auth/google", needsSupabase, loginLimit, keepOldSession(db, env), (req, res) => {
+  router.post("/auth/google", needsSupabase, startLimit, keepOldSession(db, env), (req, res) => {
     const parsed = LoginBody.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "bad request" });
@@ -90,7 +89,7 @@ export function accountRouter(db: DB, env: Env, sb: Supabase | null): Router {
 
   // The one GET that changes something, because a browser can only come back from Google with
   // a GET. The state and the secret in the cookie make it work only in the browser that began.
-  router.get(CALLBACK_PATH.replace("/api", ""), async (req, res) => {
+  router.get(CALLBACK_PATH.replace("/api", ""), finishLimit, async (req, res) => {
     const flow = readFlow(req.cookies?.[flowName]);
     res.clearCookie(flowName, flowCookie);
     const sorry = (why: LoginProblem) => res.redirect(303, `/account?login=${why}`);

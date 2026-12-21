@@ -6,6 +6,7 @@ import { MERGED_TABLES, mergeDevice, SESSIONS_PER_ACCOUNT } from "../server/lib/
 import { addEvent, auraTotal } from "../server/lib/db/events.js";
 import { searchText } from "../server/lib/db/profiles.js";
 import { appUrl } from "../server/lib/login.js";
+import { LOGINS_PER_IP } from "../server/routes/account.js";
 import { COLLEGES_PER_ACCOUNT, keyOf, semesterIsOld, studyKey, type College } from "../shared/account.js";
 import { FOCUS_MAX_PER_DAY } from "../shared/aura.js";
 import { istDayStart } from "../shared/time.js";
@@ -136,6 +137,23 @@ describe("logging in", () => {
     const ok = await back(mine.state, mine.code, mine.flow);
     expect(ok[1]).not.toBe("");
     expect(await back(mine.state, mine.code, mine.flow)).toEqual(["/account?login=failed", ""]);
+  });
+
+  it("a state with letters outside ASCII is just a wrong one", async () => {
+    const { flow, code } = await atGoogle(someone());
+    const res = await call("get", `/auth/callback?s=${encodeURIComponent("é".repeat(43))}&code=${code}`, flow).expect(303);
+    expect(res.headers.location).toBe("/account?login=expired");
+  });
+
+  it("stops asking Supabase about made-up codes after a while", async () => {
+    const { state, flow } = await atGoogle(someone());
+    const asked = () => fake.calls.filter((c: string) => c === "POST /auth/v1/token").length;
+    const before = asked();
+    for (let i = 0; i < LOGINS_PER_IP + 5; i++) {
+      const res = await call("get", `/auth/callback?s=${state}&code=made-up-code`, flow).expect(303);
+      expect(res.headers.location).toBe("/account?login=failed");
+    }
+    expect(asked() - before).toBe(LOGINS_PER_IP);
   });
 
   it("says so when the student cancels at Google, or Supabase is down", async () => {
