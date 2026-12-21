@@ -6,34 +6,39 @@ import { Link } from "react-router";
 import { AI_READER } from "@shared/brand";
 import { cx } from "../../components/stamp/style";
 import { deleteMyData } from "../../lib/me";
+import { useAccountsOn } from "../../lib/subjects";
 import { PageTop } from "./PageTop";
 import you from "./You.module.css";
 import styles from "./Privacy.module.css";
 
+/** Where the college list comes from. Its licence asks us to name the source and link to it. */
+const COLLEGE_LIST = "https://aikosh.indiaai.gov.in/home/datasets/details/all_colleges_as_per_aishe_dashboard_3.html";
+
 export default function Privacy() {
+  const accountsOn = useAccountsOn();
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop />
       <h1 className={cx(you.title, styles.title)}>
         we barely know you<span>.</span>
       </h1>
-      <p className={cx(you.lead, styles.lead)}>No account, no tracking, no ads. This is all of it.</p>
+      <p className={cx(you.lead, styles.lead)}>You can log in or stay anonymous. No tracking, no ads. This is all of it.</p>
 
       <div className={styles.panels}>
         <section className={styles.never}>
           <h2>never asked</h2>
           <ul>
             <li>
-              <s>phone number</s>
-            </li>
-            <li>
-              <s>email</s>
-            </li>
-            <li>
               <s>location</s>
             </li>
+            <li>
+              <s>contacts</s>
+            </li>
+            <li>
+              <s>roll number</s>
+            </li>
           </ul>
-          <p>Your real name too, unless you choose to type it as your alias.</p>
+          <p>Other students only see your alias. Never your real name, unless you type it there yourself.</p>
         </section>
 
         <section className={styles.kept}>
@@ -44,8 +49,23 @@ export default function Privacy() {
               <dd>The name you picked, and whether you said it's your real one.</dd>
             </div>
             <div>
+              <dt>your login, if you use it</dt>
+              <dd>
+                You log in with Google, and a service called Supabase keeps the login for us: the name, email and profile picture Google gives us.
+                They stay there until you delete your account. We only use the id that comes with them to find your data again. Logging in also adds what you
+                did in this browser to your account.
+              </dd>
+            </div>
+            <div>
+              <dt>what you study, if you log in</dt>
+              <dd>
+                Your college, who sets its papers, your course, branch and semester, to find papers from the same exam. Your phone number too, but
+                only if you type it: it's for reaching you about your account. Other students see none of this. It is stored at Supabase.
+              </dd>
+            </div>
+            <div>
               <dt>a random id</dt>
-              <dd>A cookie tells the server it's the same browser. We only store a scrambled copy (a hash) of it.</dd>
+              <dd>A cookie tells the server it's the same browser. We only store a scrambled copy (a hash) of it. While you log in, a second cookie lives for up to 10 minutes.</dd>
             </div>
             <div>
               <dt>your practice</dt>
@@ -76,10 +96,22 @@ export default function Privacy() {
               <dt>papers you add</dt>
               <dd>
                 An AI service, {AI_READER}, reads the file, so it goes to them too. For your radar we keep the questions, the year and your topic
-                picks. Only you see them, and the file is deleted once it's read. An old paper you send for an unlock is kept until we've reviewed
+                picks. Only you see them, and the file is deleted once it's read. Papers in a subject you added yourself are shared, see below. An old paper you send for an unlock is kept until we've reviewed
                 it, and stays if it's approved. Photos are redrawn on your device first, so the place they were taken isn't sent.
               </dd>
             </div>
+            {accountsOn && (
+              <div>
+                <dt>subjects you add, and papers you share</dt>
+                <dd>
+                  The subject's name, its topics, and the papers in it. A paper is shared with students of the same university, course and branch who have
+                  that subject, unless you tick "keep it private". They see pictures of its pages, the questions and the topics, never who added it.
+                  You see every page first and can cover parts of it: what you cover is gone before it is sent. Of a private paper no picture is
+                  kept. You can stop sharing one or delete it any time. We also keep who said a paper is real or reported it, and show only how many.
+                  The syllabus you send goes to {AI_READER} and isn't kept. All of this is stored at Supabase.
+                </dd>
+              </div>
+            )}
             <div>
               <dt>your network, briefly</dt>
               <dd>
@@ -99,7 +131,17 @@ export default function Privacy() {
       </div>
 
       <p className={styles.about}>
-        déjà q is a student project, not affiliated with MSU Baroda. Papers are shared by students for revision.
+        déjà q is a student project, not affiliated with MSU Baroda or any other university. Papers are shared by students for revision.
+        {accountsOn && (
+          <>
+            {" "}
+            College names come from the{" "}
+            <a className={you.inText} href={COLLEGE_LIST} target="_blank" rel="noreferrer">
+              AISHE directory
+            </a>{" "}
+            of the Ministry of Education, under the Open Government License - India. Students add the ones it misses.
+          </>
+        )}
       </p>
     </main>
   );
@@ -107,7 +149,10 @@ export default function Privacy() {
 
 type State = "idle" | "sure" | "busy" | "gone" | "nothing" | "failed";
 
+const KEPT = " Papers you shared with your course stay there without any link to you. Don't want that? Delete them first, on their own page.";
+
 function Delete() {
+  const accountsOn = useAccountsOn();
   const [state, setState] = useState<State>("idle");
   const run = async () => {
     setState("busy");
@@ -123,14 +168,14 @@ function Delete() {
       <h2>{over ? "gone." : "delete it all"}</h2>
       <p role="status">
         {state === "gone"
-          ? "Everything about this browser is deleted. We don't know you anymore."
+          ? "Everything is deleted, and so is your login if you had one. We don't know you anymore."
           : state === "nothing"
             ? "The server had nothing on you. This browser is clean now too."
             : state === "failed"
               ? "that didn't work, nothing was deleted. check your connection and try again."
               : state === "idle"
-                ? "Alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go."
-                : "This can't be undone. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting."}
+                ? `Login, course, phone number, alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go.${accountsOn ? KEPT : ""}`
+                : `This can't be undone, and it counts for every device you're logged in on. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting.${accountsOn ? KEPT : ""}`}
       </p>
       <div className={styles.choices}>
         {over ? (

@@ -91,6 +91,12 @@ export async function deleteMyData(): Promise<boolean> {
     if (!(err instanceof HttpError && err.status === 401)) throw err;
     had = false; // never had a session
   }
+  await forgetThisBrowser();
+  return had;
+}
+
+/** Clears everything this browser kept about a student: after a delete, or a log out. */
+export async function forgetThisBrowser(): Promise<void> {
   forgetSession();
   forgetLoaded();
   forgetFocus();
@@ -108,5 +114,4 @@ export async function deleteMyData(): Promise<boolean> {
       for (const req of await cache.keys()) if (new URL(req.url).pathname.startsWith("/api/")) await cache.delete(req);
     }
   }
-  return had;
 }

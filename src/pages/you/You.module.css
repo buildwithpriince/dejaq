@@ -146,6 +146,10 @@
     overflow: hidden;
   }
 
+  .places {
+    margin: 0 auto 0 clamp(16px, 2.6vw, 52px);
+  }
+
   .brand {
     font-size: clamp(30px, 2.2vw, 44px);
     letter-spacing: -0.06em;

@@ -3,7 +3,8 @@
 // ADMIN_TOKEN from e2e/server.env.
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { expect, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import { test } from "./test";
 import { expectLayout } from "./layout";
 import { pdf } from "../tests/fixtures/uploads";
 

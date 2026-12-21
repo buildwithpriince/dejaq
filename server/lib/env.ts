@@ -23,6 +23,16 @@ const EnvSchema = z.object({
   AI_BASE_URL: optional(z.url()),
   // AI calls per day (IST) for the whole app. One personal upload uses 2 to 4.
   AI_DAILY_CAP: optional(z.coerce.number().int().min(0).max(100_000)).transform((n) => n ?? 100),
+  // Accounts (docs/PLAN-ACCOUNTS.md). Without them, nobody can log in and the rest works as before.
+  SUPABASE_URL: optional(z.url({ protocol: /^https?$/ })),
+  SUPABASE_SECRET_KEY: optional(z.string().min(20)),
+  // The key of our login at Google. Accounts need these two as well.
+  GOOGLE_CLIENT_ID: optional(z.string().regex(/^[\w-]+\.apps\.googleusercontent\.com$/)),
+  GOOGLE_CLIENT_SECRET: optional(z.string().min(10)),
+  // Only for tests: talks to a stand-in instead of Google.
+  GOOGLE_URL: optional(z.url({ protocol: /^https?$/ })),
+  // Where a login comes back to. Only needed when it isn't the live address or localhost:PORT.
+  APP_URL: optional(z.url({ protocol: /^https?$/ })),
   // Opens /admin. Unset = the admin routes stay closed.
   ADMIN_TOKEN: optional(z.string().min(ADMIN_TOKEN_MIN)),
 });
@@ -30,7 +40,7 @@ const EnvSchema = z.object({
 export type Env = Omit<z.infer<typeof EnvSchema>, "DATA_DIR"> & { DATA_DIR: string };
 
 /** These switch extras on. A typo in one turns its feature off; it must not stop the site. */
-const EXTRAS = ["AI_PROVIDER", "AI_MODEL", "AI_API_KEY", "AI_BASE_URL", "AI_DAILY_CAP", "ADMIN_TOKEN"];
+const EXTRAS = ["AI_PROVIDER", "AI_MODEL", "AI_API_KEY", "AI_BASE_URL", "AI_DAILY_CAP", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_URL", "APP_URL", "ADMIN_TOKEN"];
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   let parsed = EnvSchema.safeParse(source);

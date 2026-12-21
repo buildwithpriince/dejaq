@@ -18,7 +18,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json --noEmit",
     "e2e": "playwright test",
     "smoke": "playwright test e2e/smoke.spec.ts --project=390",
-    "eval": "tsx scripts/eval-topics.ts"
+    "eval": "tsx scripts/eval-topics.ts",
+    "colleges:load": "tsx scripts/load-colleges.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
@@ -41,6 +42,7 @@
     "helmet": "^9.0.0",
     "html-to-image": "^1.11.13",
     "multer": "^2.5.0",
+    "pdfjs-dist": "4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router": "^7.18.7",
@@ -51,6 +53,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.66.0",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",

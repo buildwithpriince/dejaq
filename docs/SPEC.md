@@ -6,7 +6,7 @@ Positioning: know the pattern, then cover the syllabus.
 ## 1. Scope
 
 ### In v1 (by 31 Dec 2026)
-- Home with subjects (3 open, 3 locked)
+- Home that starts with your own papers; our subjects (3 open, 3 locked) are on `/subjects`
 - Subject radar: topic × year heatmap, marks weight, repeat offenders, question style
 - Wrapped: tap-through story of a subject's radar
 - Receipt: printable radar + story share card
@@ -21,8 +21,9 @@ Positioning: know the pattern, then cover the syllabus.
 - Privacy page, delete-my-data, leave-squad
 
 ### Later (after results, 9 Jan 2027)
-Model answers, YouTube links per topic, more games, real accounts,
-college-level leaderboards, more universities.
+Model answers, YouTube links per topic, more games,
+college-level leaderboards, more universities. Accounts came earlier than planned:
+they are built (§4), and `docs/PLAN-ACCOUNTS.md` has the parts still to come.
 
 ## 2. Subjects
 
@@ -148,9 +149,25 @@ question texts side by side; Prince confirms by hand. "Explain stack" and
   normalises number-for-letter swaps (0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a) and
   removes `_` before checking a blocklist of offensive words (`server/lib/aliasFilter.ts`).
   Short words that also sit inside normal words and names only count on their own.
+- **Accounts are optional.** Everything works with an anonymous device. "log in" on the passport and
+  the alias page opens `/account`: Google login (our server asks Google, Supabase keeps the user), then one form with alias, college
+  (search, or add yours), who sets the exam paper (a university, or the college itself if it is
+  autonomous), course, branch, semester and an optional phone number.
+- Logging in keeps what the browser did: a first login turns the anonymous device into the account,
+  and a login to an existing account joins the two without counting anything twice. The same account
+  works on up to 10 browsers.
+- The semester is asked again when a new term starts (January and July, IST).
+- **Your own subjects** (`/subjects`, needs a login): any subject, any university. A name and a topic list, typed or
+  sorted from a syllabus by the AI and confirmed by the student. Students with the same exam body, course,
+  branch and semester find it and can join. It gets the same radar, repeats, mock, practice, Wrapped and receipt, plus
+  a papers page. Papers are shared with the course unless kept private; others see pages, questions and topics,
+  never who added them, and can say "it's the real paper" or report it. Rules: `docs/PLAN-ACCOUNTS.md`.
+- Without the two `SUPABASE_*` and two `GOOGLE_CLIENT_*` variables no login shows anywhere. When Supabase is down,
+  only the account page stops working.
 - `/privacy`: what we store (alias, device id hash, study activity, squad
-  membership, uploaded papers), what we don't (no phone, email or real name unless
-  you type it), how to delete. `DELETE /api/me` deletes everything for the device.
+  membership, uploaded papers, and for a login what Google sends, the course and the phone number if
+  given), what we never ask, how to delete. `DELETE /api/me` deletes everything for the device or the
+  account, the Supabase login first: if that fails, nothing is deleted.
   The page lists only what the app stores today: add a line when a phase stores more.
   Also: "déjà q is a student project, not affiliated with MSU Baroda. Papers are
   shared by students for revision."
@@ -183,7 +200,7 @@ stays in `DATA_DIR/uploads` (download it from `/admin`) and goes through the off
 tools in `scripts/` like every other paper. At most 3 papers waiting per device, and the
 same file is taken once. An unlock earned by an invite is spent before one from a paper.
 
-Locked subjects on Home show as "classified" redaction bars with a **declassify** button.
+`/subjects` lists the locked subjects in one row with a **declassify** button that opens `/unlock`.
 
 ## 6. Feature details
 
@@ -316,7 +333,7 @@ to America/New_York to prove dates don't shift.
 
 ### Aura (lifetime points, never reset)
 Aura is a student's lifetime score for real study work. It is shown everywhere a
-student sees themselves: the Home header chip, the passport data page (with tier),
+student sees themselves: the header chip on the PC home, the passport data page (with tier),
 the squad board and share cards. It only ever goes up. Farming is the point:
 the more you practise, the more you earn.
 
@@ -375,6 +392,8 @@ doesn't restart the clock. Without a pointer, left and right arrows aim and spac
 
 ## 7. Data model (SQLite)
 
+Profiles, colleges, and the subjects and papers students add live in Supabase Postgres instead: `supabase/migrations/`.
+
 ```sql
 CREATE TABLE devices (
   id TEXT PRIMARY KEY,              -- random 16-byte hex
@@ -384,6 +403,12 @@ CREATE TABLE devices (
   uses_real_name INTEGER NOT NULL DEFAULT 0,
   invite_code TEXT NOT NULL UNIQUE,
   invited_by TEXT REFERENCES devices(id) ON DELETE SET NULL,
+  created_at INTEGER NOT NULL,
+  account_id TEXT                   -- Supabase user id, unique, null when anonymous (006_accounts)
+);
+CREATE TABLE account_sessions (     -- one row per logged-in browser (006_accounts)
+  session_hash TEXT PRIMARY KEY,
+  device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
   created_at INTEGER NOT NULL
 );
 CREATE TABLE unlocks (
@@ -469,8 +494,15 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | POST | /session | create or refresh the device session |
 | GET | /me | alias, invites, unlocks, invite code, aura (lifetime and this week), focus today, streak, stamps and progress, passport number |
 | PUT | /me/alias | { alias, usesRealName } |
-| DELETE | /me | delete everything for this device |
-| GET | /subjects | list + locked state, alias and lifetime aura for this device |
+| DELETE | /me | delete everything for this device, or for the whole account when logged in |
+| POST | /auth/google | { next } → the Google login address. No session needed |
+| GET | /auth/callback | where Google sends the browser back; logs in and redirects |
+| POST | /auth/logout | logs out this browser only (409 when anonymous) |
+| GET | /account | logged in or not, the profile, and whether to ask the semester again |
+| PUT | /account | save the profile (logged in only) |
+| GET | /colleges?q= | search, at most 8 results (logged in only) |
+| POST | /colleges | { name, city, universityId }: add a missing one, checked on /admin (logged in only) |
+| GET | /subjects | list + locked state, alias and lifetime aura for this device, and whether accounts are on |
 | GET | /subjects/:code | subject JSON (403 if locked) |
 | POST | /invites/claim | { code }, called when `/i/:code` opens; creates the session of a new device |
 | POST | /unlocks | { subject }: spend an earned unlock on a locked subject that has papers |
@@ -499,16 +531,19 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | GET | /admin/uploads/:id/file | download a contributed paper |
 | POST | /admin/uploads/:id | { decision: approve or reject } |
 | POST | /admin/reports/:id | { decision: dismiss or reset-alias } |
+| GET | /admin/colleges | colleges students added, waiting for review |
+| POST | /admin/colleges/:id | { sameAs }: list it, or move its students to a listed one |
 
 ## 9. Routes (client)
 
-`/` home · `/start` alias onboarding · `/s/:code` radar ·
+`/` home · `/subjects` your subjects and ours · `/start` alias onboarding · `/account` login and profile · `/s/:code` radar ·
 `/s/:code/wrapped` · `/s/:code/receipt` · `/s/:code/mock` · `/s/:code/practice` ·
 `/upload` · `/upload/:id` · `/admin` · `/unlock` · `/i/:code` invite landing · `/squad` ·
 `/squad/join/:code` · `/focus` · `/passport` · `/passport/stamps` · `/break` · `/privacy`
 
 ## 10. Demo-readiness (judges open the link on a phone)
-- No login wall. First screen is Home with the big wordmark and a "try DS" path.
+- No login wall. First screen is Home with the wordmark, "add my papers" and "no papers on you? try an example",
+  which opens the Data Structures radar.
   The alias step can be skipped ("roll one for me").
 - DS, OOPJ and AM3 are fully usable without inviting anyone.
 - Works offline after first load for the open subjects (radar, repeat offenders, mock,

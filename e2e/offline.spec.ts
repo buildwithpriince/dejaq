@@ -1,8 +1,10 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
+import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 
 // The proof behind "works offline": load the app once, shut the server down, go offline,
 // reload. It starts its own server from the built app (npm run build first), because it
@@ -14,8 +16,17 @@ let server: ChildProcess;
 let dataDir: string;
 let base: string;
 
-test.beforeEach(async ({}, info) => {
-  const port = 3200 + info.parallelIndex;
+/** A port nobody uses. With a fixed one, two test runs side by side answered for each other. */
+const freePort = () =>
+  new Promise<number>((done) => {
+    const probe = createServer().listen(0, () => {
+      const { port } = probe.address() as AddressInfo;
+      probe.close(() => done(port));
+    });
+  });
+
+test.beforeEach(async () => {
+  const port = await freePort();
   base = `http://localhost:${port}`;
   dataDir = mkdtempSync(join(tmpdir(), "dejaq-offline-"));
   server = spawn(process.execPath, ["server-dist/server/index.js"], {
@@ -54,7 +65,7 @@ test("after one visit to home, the open subject works with the server gone and n
 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "déjà q" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Data Structures/ })).toBeAttached();
+  await expect(page.getByRole("link", { name: /an example/ })).toBeAttached();
 
   await page.goto(`${base}/s/ds`);
   await expect(page.getByRole("table")).toBeVisible();

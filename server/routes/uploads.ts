@@ -34,7 +34,6 @@ export const UPLOADS_PER_HOUR = 5; // per device
 export const UPLOADS_PER_HOUR_PER_IP = 40;
 const WAITING_MAX = 3; // contributed papers per device that nobody has looked at yet
 const LISTED_MAX = 20;
-const IN_FLIGHT_MAX = 4; // files being received at once, each up to 10 MB of memory
 
 const Body = z.strictObject({
   subject: z.string().regex(SUBJECT_CODE),
@@ -57,9 +56,9 @@ const STATUS: Record<UploadRefusal, number> = {
   busy: 503,
 };
 
-type Deps = { db: DB; files: UploadFiles; subjects: SubjectStore; reader: UploadReader };
+type Deps = { db: DB; files: UploadFiles; subjects: SubjectStore; reader: UploadReader; receiving: RequestHandler };
 
-export function uploadsRouter({ db, files, subjects, reader }: Deps): Router {
+export function uploadsRouter({ db, files, subjects, reader, receiving }: Deps): Router {
   const router = Router();
 
   const hourly = (limit: number, keyByDevice: boolean) =>
@@ -73,17 +72,6 @@ export function uploadsRouter({ db, files, subjects, reader }: Deps): Router {
         res.status(429).json({ error: "too many requests, slow down" });
       },
     });
-
-  let inFlight = 0;
-  const oneOfAFew: RequestHandler = (_req, res, next) => {
-    if (inFlight >= IN_FLIGHT_MAX) {
-      res.status(503).json({ error: "busy" satisfies UploadRefusal });
-      return;
-    }
-    inFlight++;
-    res.once("close", () => inFlight--);
-    next();
-  };
 
   const receive = multer({
     storage: multer.memoryStorage(), // nothing touches the disk before it is checked
@@ -100,7 +88,7 @@ export function uploadsRouter({ db, files, subjects, reader }: Deps): Router {
     });
   };
 
-  router.post("/upload", requireSession, hourly(UPLOADS_PER_HOUR_PER_IP, false), hourly(UPLOADS_PER_HOUR, true), oneOfAFew, receiveFile, async (req, res) => {
+  router.post("/upload", requireSession, hourly(UPLOADS_PER_HOUR_PER_IP, false), hourly(UPLOADS_PER_HOUR, true), receiving, receiveFile, async (req, res) => {
     const refuse = (why: UploadRefusal) => res.status(STATUS[why]).json({ error: why });
 
     const parsed = Body.safeParse(req.body);
@@ -208,7 +196,7 @@ export function uploadsRouter({ db, files, subjects, reader }: Deps): Router {
   return router;
 }
 
-function view(row: UploadRow): UploadView {
+export function view(row: UploadRow): UploadView {
   const stored = storedPaper(row);
   return {
     id: row.id,

@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./test";
 
-// The one walk a judge takes, at 390px: home → DS radar → Wrapped → share card → mock paper.
+// The one walk a judge takes, at 390px: home → the example's radar → Wrapped → share card → mock paper.
 // It reads only, so it is safe to run against the live site:
 //   $env:E2E_BASE_URL="https://dejaq.embarko.app"; npm run smoke
 // The app sleeps when idle, so the first page gets a long wait.
@@ -21,7 +22,7 @@ test("home → DS radar → Wrapped → share card → mock paper", async ({ pag
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "déjà q" })).toBeVisible();
 
-  await page.getByRole("link", { name: /Data Structures/ }).first().click();
+  await page.getByRole("link", { name: "try an example" }).click();
   await expect(page).toHaveURL(/\/s\/ds$/);
   await expect(page.getByRole("table")).toBeVisible();
   await expect(page.getByText(DISCLAIMER).first()).toBeVisible();

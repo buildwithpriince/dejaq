@@ -16,6 +16,8 @@ export const AURA = {
 
 /** Focus minutes that count per IST day. */
 export const FOCUS_MAX_PER_DAY = 300;
+/** Cards a day that earn aura in subjects students add: anybody can upload as many questions as they like there. */
+export const OWN_PRACTICE_MAX_PER_DAY = 40;
 /** Focus minutes that make an IST day part of a streak. */
 export const STREAK_MINUTES = 25;
 

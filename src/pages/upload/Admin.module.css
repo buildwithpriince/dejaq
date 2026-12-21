@@ -105,3 +105,9 @@
 .queue button:nth-child(2) {
   background: var(--lime);
 }
+
+.queue img {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}

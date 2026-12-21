@@ -7,6 +7,7 @@ import type { MeResponse } from "@shared/types";
 import { cx } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
 import { useMe } from "../../lib/me";
+import { useAccountsOn } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
@@ -18,6 +19,7 @@ const num = (n: number) => n.toLocaleString("en-IN");
 export default function Passport() {
   const [me, reload] = useMe();
   const pc = useMedia(PC);
+  const accounts = useAccountsOn();
   const [tapped, setTapped] = useState(false);
   const open = pc || tapped;
   const failed = me.state === "error";
@@ -27,7 +29,13 @@ export default function Passport() {
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop>
-        <span className={styles.gate}>GATE 3 · IMMIGRATION</span>
+        {accounts && data ? (
+          <Link to="/account" className={cx(you.quiet, styles.account)}>
+            {data.signedIn ? "my account" : "log in"}
+          </Link>
+        ) : (
+          <span className={styles.gate}>GATE 3 · IMMIGRATION</span>
+        )}
       </PageTop>
       <h1 className="dq-sr">your study passport</h1>
 

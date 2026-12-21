@@ -279,7 +279,7 @@ describe("what can go wrong while reading", () => {
     const agent = await student(t);
     const device = t.db.prepare("SELECT id FROM devices").pluck().get();
     const put = (id: string, purpose: string) =>
-      t.db.prepare("INSERT INTO uploads VALUES (?, ?, 'ds', 2021, ?, 'application/pdf', ?, 'processing', NULL, 1, NULL, NULL, NULL)").run(id.repeat(32), device, id.repeat(32), purpose);
+      t.db.prepare("INSERT INTO uploads VALUES (?, ?, 'ds', 2021, ?, 'application/pdf', ?, 'processing', NULL, 1, NULL, NULL, NULL, NULL, 0)").run(id.repeat(32), device, id.repeat(32), purpose);
     put("a", "personal");
     put("b", "contribution");
     for (const f of ["a", "b", "c"]) writeFileSync(join(t.env.DATA_DIR, "uploads", f.repeat(32)), "x");

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { CATALOG } from "@shared/catalog";
 import type { Radar } from "@shared/radar";
 import { ChevronLeft, ShareIcon } from "../components/Icons";
 import { CardFrame } from "../components/share/CardFrame";
@@ -8,7 +7,7 @@ import { ShareSheet } from "../components/share/ShareSheet";
 import { InkStamp } from "../components/stamp";
 import { deg, vars } from "../components/stamp/style";
 import { pct, plural } from "../lib/format";
-import { useSubject } from "../lib/subjects";
+import { useSubjectPage } from "../lib/subjects";
 import { PC, useMedia } from "../lib/useMedia";
 import NotFound from "./NotFound";
 import { printedMonth, unitLines } from "./receipt/model";
@@ -17,11 +16,11 @@ import styles from "./receipt/Receipt.module.css";
 
 export default function Receipt() {
   const { code } = useParams();
-  const entry = CATALOG.find((c) => c.code === code);
-  const view = useSubject(entry ? code : undefined);
+  const { entry, view, isOwn } = useSubjectPage(code);
   const [sharing, setSharing] = useState(false);
   const pc = useMedia(PC);
   if (!entry) return <NotFound />;
+  const campus = isOwn ? "" : " · MSU";
   const radarPath = `/s/${entry.code}`;
 
   return (
@@ -41,7 +40,7 @@ export default function Receipt() {
       {view.state === "ready" && (
         <>
           <div className={styles.slot} aria-hidden="true" />
-          <ReceiptPaper radar={view.data.radar} entry={entry} ink="live" />
+          <ReceiptPaper radar={view.data.radar} entry={entry} campus={campus} ink="live" />
 
           <div className={styles.actions}>
             <button type="button" className={styles.primary} onClick={() => setSharing(true)}>
@@ -58,7 +57,7 @@ export default function Receipt() {
             filename={`dejaq-${entry.code}-receipt.png`}
             title={`my ${entry.shortName} receipt`}
             card={
-              <CardFrame theme="red" kicker={`${entry.shortName} · MSU · ${printedMonth()}`} cta="get your receipt">
+              <CardFrame theme="red" kicker={`${entry.shortName}${campus} · ${printedMonth()}`} cta="get your receipt">
                 <ShareReceipt radar={view.data.radar} shortName={entry.shortName} />
               </CardFrame>
             }

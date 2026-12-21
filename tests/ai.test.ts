@@ -40,7 +40,7 @@ const ask = { rules: "our rules", task: "our task", schema };
 describe("Gemini", () => {
   it("sends the file as its own part, the rules separately and the key only in a header", async () => {
     const { ai, seen } = await standIn(200, done('{"ok":true}'));
-    expect(await ai({ ...ask, file: { mime: "application/pdf", data: Buffer.from("%PDF") } })).toEqual({ ok: true });
+    expect(await ai({ ...ask, files: [{ mime: "application/pdf", data: Buffer.from("%PDF") }] })).toEqual({ ok: true });
     const [{ url, headers, body }] = seen as [Seen];
     expect(url).toBe("/v1beta/interactions");
     expect(headers["x-goog-api-key"]).toBe("secret-key");
@@ -53,7 +53,7 @@ describe("Gemini", () => {
 
   it("sends photos as images", async () => {
     const { ai, seen } = await standIn(200, done('{"ok":true}'));
-    await ai({ ...ask, file: { mime: "image/png", data: Buffer.from("x") } });
+    await ai({ ...ask, files: [{ mime: "image/png", data: Buffer.from("x") }] });
     expect(seen[0]!.body.input[1]).toMatchObject({ type: "image", mime_type: "image/png" });
   });
 

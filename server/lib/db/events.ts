@@ -63,6 +63,13 @@ export function practiceCount(db: DB, deviceId: string): number {
 }
 
 /** Books one focus minute, and the streak bonus when it completes the day. False at the daily cap. */
+/** Subjects this device has practised or written a mock paper in. */
+export const startedSubjects = (db: DB, deviceId: string): string[] =>
+  db
+    .prepare("SELECT DISTINCT subject FROM events WHERE device_id = ? AND type IN ('practice', 'mock') AND subject IS NOT NULL")
+    .pluck()
+    .all(deviceId) as string[];
+
 export function addFocusMinute(db: DB, deviceId: string, subject: string | null, now: number): boolean {
   return db.transaction((): boolean => {
     const today = focusMinutesSince(db, deviceId, istDayStart(now));

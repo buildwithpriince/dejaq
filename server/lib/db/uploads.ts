@@ -1,5 +1,6 @@
 // Uploaded papers: one row per upload. The file itself is on disk (lib/uploadFiles.ts).
 
+import type { Session } from "../../../shared/own.js";
 import type { UploadProblem, UploadPurpose, UploadStatus } from "../../../shared/upload.js";
 import { awardStamp } from "./events.js";
 import type { DB } from "./index.js";
@@ -25,12 +26,12 @@ const COLUMNS = `id, device_id AS deviceId, subject, year, file_path AS file, mi
 
 export function createUpload(
   db: DB,
-  u: Pick<UploadRow, "id" | "subject" | "year" | "file" | "mime" | "purpose" | "createdAt"> & { deviceId: string; hash: string },
+  u: Pick<UploadRow, "id" | "subject" | "year" | "file" | "mime" | "purpose" | "createdAt"> & { deviceId: string; hash: string; session?: Session; shared?: boolean },
 ): void {
   db.prepare(
-    `INSERT INTO uploads (id, device_id, subject, year, file_path, file_hash, mime, purpose, status, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'processing', ?)`,
-  ).run(u.id, u.deviceId, u.subject, u.year, u.file, u.hash, u.mime, u.purpose, u.createdAt);
+    `INSERT INTO uploads (id, device_id, subject, year, file_path, file_hash, mime, purpose, status, created_at, session, shared)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'processing', ?, ?, ?)`,
+  ).run(u.id, u.deviceId, u.subject, u.year, u.file, u.hash, u.mime, u.purpose, u.createdAt, u.session ?? null, u.shared ? 1 : 0);
 }
 
 /** An upload, but only for the device it belongs to. */
@@ -38,11 +39,26 @@ export function getOwnUpload(db: DB, deviceId: string, id: string): UploadRow | 
   return db.prepare(`SELECT ${COLUMNS} FROM uploads WHERE id = ? AND device_id = ?`).get(id, deviceId) as UploadRow | undefined;
 }
 
-/** This device's uploads, newest first. */
+/** This device's uploads for our own subjects, newest first. */
 export function listOwnUploads(db: DB, deviceId: string, limit: number): UploadRow[] {
   return db
-    .prepare(`SELECT ${COLUMNS} FROM uploads WHERE device_id = ? ORDER BY created_at DESC, id LIMIT ?`)
+    .prepare(`SELECT ${COLUMNS} FROM uploads WHERE device_id = ? AND session IS NULL ORDER BY created_at DESC, id LIMIT ?`)
     .all(deviceId, limit) as UploadRow[];
+}
+
+/** Papers for a subject this student is in that aren't read yet, or couldn't be. */
+export function listJobs(db: DB, deviceId: string, subject: string): UploadRow[] {
+  return db
+    .prepare(`SELECT ${COLUMNS} FROM uploads WHERE device_id = ? AND subject = ? AND status <> 'ready' ORDER BY created_at DESC, id LIMIT 20`)
+    .all(deviceId, subject) as UploadRow[];
+}
+
+/** What this device has left of a subject it is done with. A paper being read then has nowhere to go. */
+export function forgetSubject(db: DB, deviceId: string, subject: string): void {
+  db.transaction(() => {
+    db.prepare("DELETE FROM uploads WHERE device_id = ? AND subject = ?").run(deviceId, subject);
+    db.prepare("DELETE FROM practice_state WHERE device_id = ? AND question_id LIKE ?").run(deviceId, `${subject}-%`);
+  })();
 }
 
 export function getUpload(db: DB, id: string): UploadRow | undefined {

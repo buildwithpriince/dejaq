@@ -34,11 +34,7 @@ export default function Break() {
   if (!onBreak && !ending)
     return (
       <main className={cx(you.page, styles.page)}>
-        <PageTop>
-          <Link to="/focus" className={you.textLink}>
-            focus
-          </Link>
-        </PageTop>
+        <PageTop />
         <p className={styles.kicker}>BRAIN BREAK</p>
         <h1 className={styles.title}>paper toss</h1>
         <p className={you.lead}>
@@ -67,7 +63,7 @@ export default function Break() {
     );
 
   return (
-    <main className={cx(you.page, styles.page, styles.playing)}>
+    <main className={cx(you.page, styles.page, styles.playing)} data-one-task="">
       <PageTop>
         <span className={styles.pill}>{over ? "break's over" : `break · ${clock(left).slice(2)} left`}</span>
       </PageTop>

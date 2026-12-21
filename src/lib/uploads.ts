@@ -61,17 +61,22 @@ export async function uploadPaper(p: { file: File; subject: string; year: number
   form.set("purpose", p.purpose);
   form.set("file", file, "paper"); // the real name stays here
 
+  return sendForm<UploadView>("/api/upload", form);
+}
+
+/** Sends files. Throws an UploadError with words for the student; `words` replaces some of them. */
+export async function sendForm<T>(url: string, form: FormData, words: Partial<Record<UploadRefusal, string>> = {}): Promise<T> {
   let res: Response;
   try {
     await ensureSession();
-    res = await fetch("/api/upload", { method: "POST", body: form, credentials: "same-origin", headers: { Accept: "application/json" } });
+    res = await fetch(url, { method: "POST", body: form, credentials: "same-origin", headers: { Accept: "application/json" } });
   } catch {
     throw new UploadError(NO_NETWORK);
   }
-  const body = (await res.json().catch(() => null)) as (UploadView & { error?: string }) | null;
+  const body = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
   if (res.ok && body) return body;
   const why = body?.error ?? "";
-  throw new UploadError(why in REFUSED ? REFUSED[why as UploadRefusal] : res.status === 429 ? SLOW_DOWN : NO_NETWORK);
+  throw new UploadError(why in REFUSED ? (words[why as UploadRefusal] ?? REFUSED[why as UploadRefusal]) : res.status === 429 ? SLOW_DOWN : NO_NETWORK);
 }
 
 export async function pickTopic(id: string, questionId: string, topic: string): Promise<UploadView> {

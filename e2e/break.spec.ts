@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 import { expectLayout } from "./layout";
 
 // Paper Toss. A real break takes 45 focus minutes to earn, so the focus answers are

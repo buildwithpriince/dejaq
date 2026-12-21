@@ -1,6 +1,7 @@
 // API response shapes shared by client and server.
 
 import type { StampId } from "./aura.js";
+import type { OwnSubject, Topic } from "./own.js";
 import type { BoardStatus } from "./focus.js";
 import type { PracticeState } from "./practice.js";
 import type { ReportReason } from "./squad.js";
@@ -25,12 +26,14 @@ export type SubjectSummary = {
   questions?: number;
   /** "Clock it" topic: the main character of the radar. */
   clockIt?: string;
-  /** Years the most-repeated question was asked in (e.g. 3 for "3× repeats"). */
-  topRepeatCount?: number;
+  /** Questions that were asked in more than one year. */
+  repeats?: number;
+  /** This device has practised it or written a mock paper in it. */
+  started?: boolean;
 };
 
-/** alias and aura = this device's: null when it has no alias (or no session yet). */
-export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null; aura: number };
+/** alias and aura = this device's: null when it has no alias (or no session yet). accounts = students can log in, signedIn = this one is. */
+export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null; aura: number; accounts: boolean; signedIn: boolean };
 
 /** Comes back with everything that can earn aura: what it brought and where that leaves you. */
 export type AuraGain = { gained: number; total: number; stamps: StampId[] };
@@ -44,6 +47,8 @@ export type PracticeRateResponse = { state: PracticeState; aura: AuraGain };
 
 /** GET /api/me: everything this device sees about itself. */
 export type MeResponse = {
+  /** Logged in with Google, so this opens on other devices too. */
+  signedIn: boolean;
   alias: string | null;
   usesRealName: boolean;
   /** Code for this device's own /i/<code> link. */
@@ -159,6 +164,12 @@ export type UploadView = {
 
 /** GET /api/uploads. canRead = personal papers can be read right now. */
 export type UploadsResponse = { uploads: UploadView[]; canRead: boolean };
+
+/** GET /api/my/subjects/:code. jobs = this student's papers that are being read, or couldn't be. */
+export type OwnSubjectResponse = { subject: OwnSubject; jobs: UploadView[]; canRead: boolean };
+/** POST /api/my/subjects and POST /api/my/syllabus. */
+export type AddSubjectResponse = { code: string };
+export type SuggestTopicsResponse = { topics: Topic[] };
 
 /** Why POST /api/upload said no, as { error }. The client has the words for each. */
 export type UploadRefusal =

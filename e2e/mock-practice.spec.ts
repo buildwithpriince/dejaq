@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 import { expectLayout } from "./layout";
 
 const DISCLAIMER = "patterns from past papers, not a prediction. study the full syllabus.";
@@ -121,5 +122,6 @@ test("practice: a rating that fails to save says so and keeps the card", async (
   await expect(question).toHaveText(first);
   await page.unroute("**/api/practice/rate");
   await go(page, "kinda");
-  await expect(page.getByRole("status")).toContainText("back tomorrow");
+  // It comes back at 00:00 Indian time, so in the last hour of the day the page counts the minutes.
+  await expect(page.getByRole("status")).toContainText(/back (tomorrow|in \d+ min)/);
 });

@@ -60,26 +60,26 @@
   text-wrap: pretty;
 }
 
-.again {
+.start {
+  display: inline-flex;
+  align-items: center;
   flex: none;
-  min-height: 48px;
-  padding: 0 24px;
-  border: 2.5px solid var(--ink);
+  min-height: 56px;
+  padding: 0 28px 2px;
   border-radius: 999px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  cursor: pointer;
+  background: var(--ink);
+  color: var(--white);
+  font-size: clamp(19px, 1.5cqw, 25px);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.035em;
+  text-decoration: none;
   transition:
     background-color 200ms,
     color 200ms;
 }
 
-.again:hover {
-  background: var(--ink);
+.start:hover {
+  background: var(--stamp-red-fill);
   color: var(--white);
 }
 

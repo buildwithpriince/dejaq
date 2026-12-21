@@ -8,6 +8,8 @@ import { makeAi, type Ai } from "./lib/ai.js";
 import type { DB } from "./lib/db/index.js";
 import type { Env } from "./lib/env.js";
 import { SPA_DIR } from "./lib/paths.js";
+import { aFewAtOnce } from "./lib/limits.js";
+import { ownSubjects } from "./lib/ownSubjects.js";
 import { precompressed } from "./lib/precompressed.js";
 import { purgeNetworkCounts } from "./lib/db/invites.js";
 import { loadNetworkSalt, networkHasher } from "./lib/network.js";
@@ -16,11 +18,15 @@ import { newDeviceLimiter, sessionMiddleware } from "./lib/session.js";
 import { loadSubjects, type SubjectStore } from "./lib/subjects.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
 import { uploadReader } from "./lib/uploadReader.js";
+import { makeSupabase } from "./lib/db/supabase.js";
+import { googleKeys } from "./lib/login.js";
+import { accountRouter, supabaseDown } from "./routes/account.js";
 import { adminRouter } from "./routes/admin.js";
 import { focusRouter } from "./routes/focus.js";
 import { healthRouter } from "./routes/health.js";
 import { invitesRouter } from "./routes/invites.js";
 import { meRouter } from "./routes/me.js";
+import { ownRouter } from "./routes/own.js";
 import { practiceRouter } from "./routes/practice.js";
 import { reportsRouter } from "./routes/reports.js";
 import { sessionRouter } from "./routes/session.js";
@@ -46,6 +52,9 @@ export type AppDeps = {
  * (1 would give the edge's IP, so every user would share one rate limit.)
  */
 export const TRUST_PROXY_HOPS = 2;
+
+/** Uploads being received at the same time, each up to about 18 MB of memory. */
+const FILES_AT_ONCE = 4;
 
 /** The focus heartbeat (every 30 s) and the squad board (every 15 s). */
 const POLLING = /^(POST \/focus\/beat|GET \/squads\/[0-9a-f]{32}\/live)$/;
@@ -107,9 +116,15 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
 
   const networkHash = networkHasher(loadNetworkSalt(env.DATA_DIR));
   purgeNetworkCounts(db, Date.now());
+  const supabase = googleKeys(env) ? makeSupabase(env) : null;
+  if (!supabase && (env.SUPABASE_URL || env.GOOGLE_CLIENT_ID)) {
+    console.warn("[env] accounts are off: they need SUPABASE_URL, SUPABASE_SECRET_KEY, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET");
+  }
   const newDeviceLimit = newDeviceLimiter();
   const files = uploadFiles(env.DATA_DIR);
-  const reader = uploadReader({ db, env, files, subjects, ai });
+  const reader = uploadReader({ db, env, files, subjects, ai, supabase });
+  const own = ownSubjects(supabase);
+  const receiving = aFewAtOnce(FILES_AT_ONCE);
 
   const api = express.Router();
   api.use(pollLimit, globalLimit);
@@ -119,18 +134,21 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   api.use(sessionMiddleware(db, env));
   api.use(healthRouter(db));
   api.use(sessionRouter(db, env, newDeviceLimit));
-  api.use(meRouter(db, env, networkHash, files, subjects));
+  api.use(meRouter(db, env, networkHash, files, subjects, supabase));
+  api.use(accountRouter(db, env, supabase));
   api.use(invitesRouter(db, env, subjects, newDeviceLimit));
-  api.use(subjectsRouter(db, subjects, networkHash));
-  api.use(practiceRouter(db, subjects, networkHash));
-  api.use(focusRouter(db, subjects));
+  api.use(subjectsRouter(db, subjects, networkHash, supabase !== null));
+  api.use(practiceRouter(db, subjects, networkHash, own));
+  api.use(focusRouter(db, subjects, own));
   api.use(squadsRouter(db));
   api.use(reportsRouter(db, subjects));
-  api.use(uploadsRouter({ db, files, subjects, reader }));
-  api.use(adminRouter({ db, env, files, reader, subjects }));
+  api.use(uploadsRouter({ db, files, subjects, reader, receiving }));
+  api.use(ownRouter({ db, files, reader, supabase, own, receiving }));
+  api.use(adminRouter({ db, env, files, reader, subjects, supabase }));
   api.use((_req, res) => {
     res.status(404).json({ error: "not found" });
   });
+  api.use(supabaseDown);
   app.use("/api", api);
 
   // Built SPA: hashed assets are immutable; index.html must always revalidate.

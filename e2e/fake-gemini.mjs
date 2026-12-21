@@ -1,5 +1,6 @@
 // Stands in for Gemini in the browser tests (e2e/server.env points AI_BASE_URL here).
-// Playwright starts it. It answers every upload with the same 70-mark DS paper.
+// Playwright starts it. It answers every upload with the same 70-mark DS paper, and
+// every syllabus with the same topics.
 import { createServer } from "node:http";
 
 const DELAY_MS = 1500; // long enough to see the "reading it" screen
@@ -33,6 +34,14 @@ const matches = {
     topics: second ? [{ topic, confidence: 0.62 }, { topic: second, confidence: 0.58 }] : [{ topic, confidence: 0.96 }],
   })),
 };
+// What a student's syllabus is turned into (e2e/own.spec.ts): the topics the questions above are about.
+const syllabus = {
+  units: [
+    { name: "Linear structures", topics: ["Data structure basics and operations", "Applications of stacks", "Expression conversion (infix, prefix, postfix)", "Circular queues"] },
+    { name: "Trees and graphs", topics: ["AVL trees", "B-trees and B+ trees", "Graph terminology and representation"] },
+    { name: "Sorting and searching", topics: ["Quick sort", "Radix sort", "Collision resolution", "Indexing and multi-key access", "Hash tables and hash functions", "Threaded binary trees"] },
+  ],
+};
 const heading = { isQuestionPaper: true, subject: "cm", year: 2019 };
 
 createServer((req, res) => {
@@ -45,7 +54,8 @@ createServer((req, res) => {
     const { input } = JSON.parse(raw);
     const file = input.find((part) => part.type === "document" || part.type === "image");
     const task = input.at(-1).text;
-    const answer = !file ? matches : task.startsWith("Look only at the heading") ? heading : paper;
+    const own = task.includes("the subject named in the data block"); // a subject a student added
+    const answer = task.startsWith("Turn the syllabus") ? syllabus : own ? { ...paper, subject: "match" } : !file ? matches : task.startsWith("Look only at the heading") ? heading : paper;
     setTimeout(() => send(200, { status: "completed", steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify(answer) }] }] }), DELAY_MS);
   });
 }).listen(3101, "127.0.0.1");

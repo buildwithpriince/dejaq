@@ -1,0 +1,102 @@
+/* ---------- phones and tablets: a full-width bar. Its foot is the strip the Embarko badge
+   covers (98×36px, 12px from the corner) */
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 5px 8px 52px;
+  background: var(--ink);
+}
+
+.bar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 50px;
+  border-radius: 14px;
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bar a[aria-current] {
+  color: var(--lime);
+}
+
+.bar a:focus-visible {
+  outline-color: var(--sky);
+  outline-offset: -3px;
+}
+
+/* A running mock, a break game: the page is one task until it is over. */
+:global(body):has([data-one-task]) .bar {
+  display: none;
+}
+
+/* Everything that keeps clear of the badge now keeps clear of the bar. */
+@media screen {
+  :global(html):has(.bar):not(:has([data-one-task])) {
+    --badge-clear: 107px;
+    scroll-padding-bottom: 115px;
+  }
+}
+
+/* wide enough for the badge next to the links */
+@media screen and (min-width: 700px) {
+  .bar {
+    justify-content: center;
+    grid-template-columns: repeat(4, 104px);
+    padding: 7px 0;
+  }
+
+  :global(html):has(.bar):not(:has([data-one-task])) {
+    --badge-clear: 64px;
+    scroll-padding-bottom: 72px;
+  }
+}
+
+/* ---------- PC: plain links in the page's own colour */
+.links {
+  display: flex;
+  gap: 4px;
+}
+
+.links a,
+:global(header) > .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 16px 2px;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+
+.links a:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.links a[aria-current] {
+  text-decoration: underline 3px;
+  text-underline-offset: 7px;
+}
+
+@media print {
+  .bar,
+  .links {
+    display: none;
+  }
+}

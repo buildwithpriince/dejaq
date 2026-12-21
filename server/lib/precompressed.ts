@@ -5,7 +5,7 @@ import type { RequestHandler } from "express";
 
 // Embarko's proxy sends files as it gets them, so the app's script and styles went to
 // phones at full size. They never change once built: compress them once, at start.
-const TEXT = new Set([".js", ".css", ".svg"]);
+const TEXT = new Set([".js", ".mjs", ".css", ".svg"]);
 
 export function precompressed(dir: string): RequestHandler {
   const files = new Map<string, { br: Buffer; gzip: Buffer }>();

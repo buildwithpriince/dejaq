@@ -1,0 +1,415 @@
+/* Home on phones and tablets: flat colour, big type. See PhoneHome.tsx. */
+
+.page {
+  padding-bottom: var(--badge-clear); /* the bar */
+}
+
+/* Everything you need fits one screen, above the bar. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--page-max);
+  min-height: calc(100dvh - var(--badge-clear));
+  margin: 0 auto;
+  padding: 18px var(--gutter) 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mark {
+  margin: 0;
+  font-size: 60px;
+  line-height: 0.9;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+
+.mark span span {
+  color: var(--stamp-red);
+}
+
+.status {
+  margin: 28px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 16px var(--gutter) 10px;
+}
+
+.foot p {
+  flex: 1 0 100%;
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- first visit */
+.first {
+  --side: max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter)));
+  background: var(--violet);
+}
+
+.first .screen {
+  max-width: none;
+  padding: 18px 0 0;
+  color: var(--white);
+}
+
+.first :is(.head, .title) {
+  padding: 0 var(--side);
+}
+
+.first .mark {
+  font-size: 76px;
+}
+
+.first .mark span span {
+  color: #ff8a78; /* the stamp red is too dark on violet */
+}
+
+.title {
+  margin: 20px 0 0;
+  font-size: 47px;
+  line-height: 0.94;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.06em;
+}
+
+.fan {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  overflow: hidden;
+}
+
+.fan > div {
+  position: absolute;
+  top: 34px;
+  bottom: -70px;
+  left: 50%;
+  width: 178px;
+  margin-left: -89px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--sky);
+  color: var(--ink);
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 340px;
+  animation: deal 700ms calc(var(--i) * 90ms) cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+
+.fan > div:nth-child(2) {
+  background: var(--lime);
+}
+
+.fan > div:nth-child(3) {
+  background: var(--pink);
+}
+
+.fan > div:nth-child(4) {
+  background: var(--white);
+}
+
+@keyframes deal {
+  from {
+    transform: translateY(320px);
+  }
+}
+
+.fan strong {
+  display: block;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.05em;
+}
+
+.fan i {
+  display: block;
+  width: 90%;
+  height: 7px;
+  margin-top: 12px;
+  border-radius: 9px;
+  background: rgba(18, 18, 18, 0.2);
+}
+
+.fan i:nth-of-type(2n) {
+  width: 68%;
+}
+
+.fan em {
+  display: block;
+  width: max-content;
+  margin: 12px 0 0 -4px;
+  padding: 1px 12px 3px;
+  border-radius: 99px;
+  background: var(--stamp-red-fill);
+  color: var(--white);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: var(--weight-black);
+}
+
+.drop {
+  position: relative; /* over the fan */
+  display: flex;
+  flex-direction: column;
+  padding: 18px var(--side) 6px;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.drop p {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 20px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.go:hover {
+  color: var(--white);
+}
+
+.example {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 48px;
+  padding: 0 10px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.first .foot {
+  max-width: none;
+  padding-inline: var(--side);
+  background: var(--lime);
+}
+
+/* ---------- after that: the stack of cards */
+.add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 18px 1px;
+  border-radius: 99px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lost button {
+  flex: none;
+  min-height: var(--touch-min);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.wallet {
+  position: relative;
+  flex: 1;
+  min-height: var(--tall);
+  margin: 18px -8px 0;
+  overflow: hidden;
+  overflow: clip; /* nothing inside may scroll, also not when a card gets the focus */
+  border-radius: 28px 28px 0 0;
+}
+
+.card {
+  position: absolute;
+  inset: 0 0 var(--y);
+  z-index: calc(var(--place) + 1);
+  padding: 11px 20px;
+  border-radius: 28px 28px 0 0;
+  background: var(--pink);
+  color: var(--ink);
+  transform: translateY(var(--y));
+  transition: transform 500ms cubic-bezier(0.2, 0.9, 0.3, 1.08);
+}
+
+.card[data-colour="1"] {
+  background: var(--sky);
+}
+
+.card[data-colour="2"] {
+  background: var(--violet);
+  color: var(--white);
+}
+
+.card[data-colour="3"] {
+  background: var(--lime);
+}
+
+.card h3 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.card button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 29px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-align: start;
+  cursor: pointer;
+}
+
+.card button.long {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+
+.card button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card small {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.card :focus-visible {
+  outline-color: currentColor;
+}
+
+.card p {
+  min-height: 84px;
+  margin: 8px 0 14px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.card p b {
+  margin-right: 4px;
+  font-size: 68px;
+  line-height: 0.8;
+  letter-spacing: -0.07em;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ways a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 2.5px solid currentColor;
+  border-radius: 99px;
+  color: inherit;
+  font-size: 17px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.ways a:first-child {
+  grid-column: 1 / -1;
+  min-height: 56px;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 19px;
+}
+
+/* ---------- tablet: the same page, larger */
+@media screen and (min-width: 700px) {
+  .page {
+    --page-max: var(--page-tablet);
+  }
+
+  .mark {
+    font-size: 84px;
+  }
+
+  .first .mark {
+    font-size: 150px;
+  }
+
+  .title {
+    font-size: 78px;
+  }
+
+  .fan > div {
+    width: 260px;
+    margin-left: -130px;
+    padding: 22px;
+    transform-origin: 50% 560px;
+  }
+}

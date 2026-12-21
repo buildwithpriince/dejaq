@@ -63,11 +63,7 @@ export default function Focus() {
 
   return (
     <main className={cx(you.page, styles.page)} data-mode={run?.kind ?? "idle"}>
-      <PageTop>
-        <Link to="/squad" className={you.textLink}>
-          squad
-        </Link>
-      </PageTop>
+      <PageTop />
       <div className={styles.head}>
         <h1 className={cx(you.title, styles.title)}>
           {onBreak ? "touch grass" : focusing ? "locked in" : "lock in"}

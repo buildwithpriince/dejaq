@@ -23,6 +23,7 @@ export async function expectLayout(page: Page, where: string) {
     const style = (el: Element) => getComputedStyle(el);
     /** Drawn on screen: not hidden, not faded out, not the 1px text for screen readers. */
     const shown = (el: Element) => {
+      if (!el.checkVisibility()) return false; // inside a closed <details>, which still has a size
       const r = el.getBoundingClientRect();
       if (r.width <= 1 || r.height <= 1) return false;
       for (let at: Element | null = el; at; at = at.parentElement) {

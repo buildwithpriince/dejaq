@@ -10,7 +10,7 @@ import type { UploadView } from "@shared/types";
 import { CONTRIBUTION_LAST_YEAR, UPLOAD_FIRST_YEAR, UPLOAD_MIMES, type UploadPurpose } from "@shared/upload";
 import { cx } from "../../components/stamp/style";
 import { yy } from "../../lib/format";
-import { useSubjects } from "../../lib/subjects";
+import { useAccountsOn, useSubjects } from "../../lib/subjects";
 import { removeUpload, UploadError, uploadPaper, useUploads } from "../../lib/uploads";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
@@ -52,6 +52,7 @@ type FormProps = { purpose: UploadPurpose; onPurpose: (p: UploadPurpose) => void
 function Form({ purpose, onPurpose, paused }: FormProps) {
   const contributing = purpose === "contribution";
   const subjects = useSubjects();
+  const accountsOn = useAccountsOn();
   const ready = subjects.state === "ready" ? subjects.data.filter((s) => s.status === "open") : [];
   const choices = contributing ? CATALOG : ready;
   const years = yearsDown(contributing ? CONTRIBUTION_LAST_YEAR : THIS_YEAR);
@@ -164,6 +165,11 @@ function Form({ purpose, onPurpose, paused }: FormProps) {
         {contributing ? "We keep it until it's reviewed, and after that only if it's approved." : "The file is deleted as soon as it's read."}{" "}
         <Link to="/privacy" className={you.inText}>what we keep</Link>
       </p>
+      {accountsOn && !contributing && (
+        <p className={styles.fine}>
+          Is it for a subject that isn't here? <Link to="/subjects" className={you.inText}>add your own subject</Link>
+        </p>
+      )}
     </form>
   );
 }
