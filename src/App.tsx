@@ -4,7 +4,15 @@ import { Aura } from "./components/aura/Aura";
 import { Shell } from "./components/nav/Nav";
 import { InkFilter } from "./components/stamp";
 import Home from "./pages/Home";
+import LoadFailed from "./pages/LoadFailed";
 import NotFound from "./pages/NotFound";
+
+declare global {
+  interface Window {
+    /** public/recover.js. True when a fresh load is on its way. */
+    dqRecover?: (to?: string) => boolean;
+  }
+}
 
 /**
  * Every page except home downloads when it is first opened, so the first visit carries only what
@@ -12,7 +20,17 @@ import NotFound from "./pages/NotFound";
  * The service worker keeps all of them for offline.
  */
 const page = <M,>(load: () => Promise<M>, pick: (m: M) => ComponentType): Pick<RouteObject, "lazy"> => ({
-  lazy: async () => ({ Component: pick(await load()) }),
+  lazy: async () => {
+    try {
+      return { Component: pick(await load()) };
+    } catch (err) {
+      // The file is gone after a deploy: load the page fresh, at the place that was tapped. While that
+      // is on its way this never answers, so the current page stays instead of an error.
+      const to = router.state.navigation.location;
+      if (window.dqRecover?.(to && to.pathname + to.search + to.hash)) return new Promise<never>(() => undefined);
+      throw err;
+    }
+  },
 });
 const subject = () => import("./pages/subject/parts");
 const own = () => import("./pages/own/parts");
@@ -41,6 +59,7 @@ else window.addEventListener("load", warmUp, { once: true });
 const router = createBrowserRouter([
   {
     element: <Shell />,
+    errorElement: <LoadFailed />,
     children: [
       { path: "/", element: <Home /> },
       {

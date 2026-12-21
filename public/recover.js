@@ -1,0 +1,97 @@
+// Gets the page back when a file from another version is missing. For a minute or two during a
+// deploy Embarko serves the old and the new version together, so the page can come from one and
+// ask the other for its files: a 404, and a blank page (seen live on 22 Dec 2026). The same happens
+// in a tab that was open since before the deploy. Loading the page again fixes both.
+//
+// A plain file before everything else, because it has to work when the app itself didn't arrive.
+// Not inline: our policy allows no inline scripts. The app calls dqRecover too (src/App.tsx).
+(function () {
+  var KEY = "dq-recover";
+  var WAITS = [500, 1000, 2000, 4000, 8000, 15000];
+  var FORGET_MS = 180000;
+  var scheduled = false;
+
+  /** Is there nothing to read yet? Then a reload takes nothing away. */
+  function blank() {
+    var root = document.getElementById("root");
+    return !root || !(root.textContent || "").trim();
+  }
+
+  function say(text, button) {
+    var box = document.getElementById("recover") || document.createElement("div");
+    box.id = "recover";
+    box.setAttribute("role", "status");
+    box.textContent = "";
+    // Set one by one: a style attribute would be refused, and our CSS may be what is missing.
+    box.style.position = "fixed";
+    box.style.top = "0";
+    box.style.left = "0";
+    box.style.padding = "32px 18px";
+    box.style.color = "#121212";
+    box.style.font = "800 24px/1.3 system-ui, sans-serif";
+    var line = document.createElement("p");
+    line.textContent = text;
+    line.style.margin = "0 0 20px";
+    box.appendChild(line);
+    if (button) {
+      var again = document.createElement("button");
+      again.type = "button";
+      again.textContent = "try again";
+      again.style.minHeight = "52px";
+      again.style.padding = "0 26px";
+      again.style.border = "0";
+      again.style.borderRadius = "999px";
+      again.style.background = "#121212";
+      again.style.color = "#ECE9E1";
+      again.style.font = "inherit";
+      again.style.fontSize = "18px";
+      again.style.cursor = "pointer";
+      again.onclick = function () {
+        location.reload();
+      };
+      box.appendChild(again);
+    }
+    document.body.appendChild(box);
+  }
+
+  /**
+   * Loads the page (or `to`) again after a short wait. False when it won't: the phone is offline, or
+   * this tab already tried six times in three minutes. The count is what stops an endless loop, so
+   * without a place to keep it there is no reload at all.
+   */
+  function recover(to) {
+    if (scheduled) return true;
+    if (navigator.onLine === false) return false;
+    var tries;
+    try {
+      tries = JSON.parse(sessionStorage.getItem(KEY) || "[]").filter(function (t) {
+        return Date.now() - t < FORGET_MS;
+      });
+      if (tries.length >= WAITS.length) return false;
+      sessionStorage.setItem(KEY, JSON.stringify(tries.concat(Date.now())));
+    } catch (e) {
+      return false;
+    }
+    scheduled = true;
+    if (tries.length > 0 && document.body && blank()) say("one sec, getting the newest version.");
+    setTimeout(function () {
+      if (to) location.assign(to);
+      else location.reload();
+    }, WAITS[tries.length]);
+    return true;
+  }
+  window.dqRecover = recover;
+
+  // A file of the page itself didn't arrive. Only while the page is still empty: later on it can be a
+  // page fetched ahead of time, and nobody should lose what they are reading or typing for that.
+  window.addEventListener(
+    "error",
+    function (event) {
+      var el = event.target;
+      if (!el || (el.tagName !== "SCRIPT" && !(el.tagName === "LINK" && el.rel === "stylesheet"))) return;
+      if (String(el.src || el.href).indexOf(location.origin + "/assets/") !== 0 || !blank()) return;
+      if (!recover() && document.body) say("this page didn't load. check your connection.", true);
+    },
+    true,
+  );
+})();
