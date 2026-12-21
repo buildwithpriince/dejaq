@@ -4,6 +4,7 @@ import { Router, type Response } from "express";
 import { z } from "zod";
 import { CATALOG, SUBJECT_CODE } from "../../shared/catalog.js";
 import { FOCUS_ID } from "../../shared/focus.js";
+import { OWN_CODE } from "../../shared/own.js";
 import { MOCK_MARKS } from "../../shared/mock.js";
 import type { AuraGain, FocusResponse, MockFinishResponse, MockStartResponse } from "../../shared/types.js";
 import { canOpen } from "../lib/access.js";
@@ -13,6 +14,7 @@ import { beat, minutesSinceBreak, startSession, type FocusRow } from "../lib/db/
 import type { DB } from "../lib/db/index.js";
 import { finishMock, startMock } from "../lib/db/mocks.js";
 import { HOUR, MINUTE, perDevice } from "../lib/limits.js";
+import type { OwnSubjects } from "../lib/ownSubjects.js";
 import { requireSession } from "../lib/session.js";
 import type { SubjectStore } from "../lib/subjects.js";
 
@@ -23,7 +25,7 @@ const StartBody = z.strictObject({
   phoneDown: z.boolean().optional(),
 });
 const BeatBody = z.strictObject({ sessionId: z.string().regex(FOCUS_ID), activeMs: z.number().int().min(0).max(24 * HOUR) });
-const MockStartBody = z.strictObject({ subject: Subject });
+const MockStartBody = z.strictObject({ subject: z.union([Subject, z.string().regex(OWN_CODE)]) });
 const MockFinishBody = z
   .strictObject({
     mockId: z.string().regex(FOCUS_ID),
@@ -32,7 +34,7 @@ const MockFinishBody = z
   })
   .refine((b) => b.marksObtained <= b.marksTotal);
 
-export function focusRouter(db: DB, store: SubjectStore): Router {
+export function focusRouter(db: DB, store: SubjectStore, own: OwnSubjects): Router {
   const router = Router();
 
   /** A subject this device may open. If not, the answer is already sent. */
@@ -93,15 +95,16 @@ export function focusRouter(db: DB, store: SubjectStore): Router {
     });
   }
 
-  router.post("/mock/start", requireSession, perDevice(60, HOUR), (req, res) => {
+  router.post("/mock/start", requireSession, perDevice(60, HOUR), async (req, res) => {
     const parsed = MockStartBody.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "bad request" });
       return;
     }
     const { subject } = parsed.data;
-    if (!allowed(res, req.device, subject)) return;
-    if (!store.json.has(subject)) {
+    const isOwn = OWN_CODE.test(subject);
+    if (!isOwn && !allowed(res, req.device, subject)) return;
+    if (isOwn ? !(await own.isMine(req.device!.accountId, subject)) : !store.json.has(subject)) {
       res.status(404).json({ error: "not ready yet" });
       return;
     }

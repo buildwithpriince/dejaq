@@ -10,9 +10,11 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { istDay } from "../../shared/time.js";
 import { COLLEGE_ID, type AdminCollegesResponse } from "../../shared/account.js";
+import { PAGES_MAX_BYTES, type AdminPapersResponse } from "../../shared/own.js";
 import type { AdminQueueResponse } from "../../shared/types.js";
 import { UPLOAD_ID } from "../../shared/upload.js";
 import { backupDb, type DB } from "../lib/db/index.js";
+import { decidePaper, reportedPage, reportedPapers } from "../lib/db/own.js";
 import { collegeQueue, decideCollege } from "../lib/db/profiles.js";
 import { closeReport, openReports } from "../lib/db/reports.js";
 import type { Supabase } from "../lib/db/supabase.js";
@@ -31,6 +33,8 @@ const ReportBody = z.strictObject({ decision: z.enum(["dismiss", "reset-alias"])
 const CollegeParams = z.strictObject({ id: z.string().regex(COLLEGE_ID) });
 /** null = put it on the list, an id = it is the same college as that one. */
 const CollegeBody = z.strictObject({ sameAs: z.string().regex(COLLEGE_ID).nullable() });
+const PageParams = Params.extend({ page: z.string().regex(/^(?:[1-9]|1[0-2])$/).transform(Number) });
+const PaperBody = z.strictObject({ decision: z.enum(["keep", "take-down"]) });
 const EXTENSION: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
@@ -151,6 +155,38 @@ export function adminRouter({ db, env, files, reader, subjects, supabase }: Deps
       return;
     }
     if (!supabase || !(await decideCollege(supabase, params.data.id, body.data.sameAs))) {
+      res.status(404).json({ error: "not found" });
+      return;
+    }
+    res.status(204).end();
+  });
+
+  // Shared papers somebody reported, with the reasons and never with who sent or reported them.
+  router.get("/admin/papers", async (_req, res) => {
+    const body: AdminPapersResponse = supabase
+      ? { on: true, ...(await reportedPapers(supabase)) }
+      : { on: false, bytes: 0, maxBytes: PAGES_MAX_BYTES, papers: [] };
+    res.json(body);
+  });
+
+  router.get("/admin/papers/:id/pages/:page", async (req, res) => {
+    const params = PageParams.safeParse(req.params);
+    const image = supabase && params.success ? await reportedPage(supabase, params.data.id, params.data.page) : null;
+    if (!image) {
+      res.status(404).json({ error: "not found" });
+      return;
+    }
+    res.type("image/jpeg").send(image);
+  });
+
+  router.post("/admin/papers/:id", async (req, res) => {
+    const params = Params.safeParse(req.params);
+    const body = PaperBody.safeParse(req.body);
+    if (!params.success || !body.success) {
+      res.status(400).json({ error: "bad request" });
+      return;
+    }
+    if (!supabase || !(await decidePaper(supabase, params.data.id, body.data.decision === "keep"))) {
       res.status(404).json({ error: "not found" });
       return;
     }

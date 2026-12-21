@@ -34,7 +34,7 @@ describe("database", () => {
 
   it("applies migrations once and records them", () => {
     fresh();
-    expect(migrate(db)).toEqual(["001_init.sql", "002_practice_queue.sql", "003_invites.sql", "004_uploads.sql", "005_focus_squads.sql", "006_accounts.sql"]);
+    expect(migrate(db)).toEqual(["001_init.sql", "002_practice_queue.sql", "003_invites.sql", "004_uploads.sql", "005_focus_squads.sql", "006_accounts.sql", "007_own_papers.sql"]);
     expect(migrate(db)).toEqual([]);
     const tables = db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")

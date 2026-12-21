@@ -1,6 +1,7 @@
 // API response shapes shared by client and server.
 
 import type { StampId } from "./aura.js";
+import type { OwnSubject, Topic } from "./own.js";
 import type { BoardStatus } from "./focus.js";
 import type { PracticeState } from "./practice.js";
 import type { ReportReason } from "./squad.js";
@@ -161,6 +162,12 @@ export type UploadView = {
 
 /** GET /api/uploads. canRead = personal papers can be read right now. */
 export type UploadsResponse = { uploads: UploadView[]; canRead: boolean };
+
+/** GET /api/my/subjects/:code. jobs = this student's papers that are being read, or couldn't be. */
+export type OwnSubjectResponse = { subject: OwnSubject; jobs: UploadView[]; canRead: boolean };
+/** POST /api/my/subjects and POST /api/my/syllabus. */
+export type AddSubjectResponse = { code: string };
+export type SuggestTopicsResponse = { topics: Topic[] };
 
 /** Why POST /api/upload said no, as { error }. The client has the words for each. */
 export type UploadRefusal =

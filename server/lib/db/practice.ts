@@ -1,5 +1,7 @@
-import { AURA } from "../../../shared/aura.js";
+import { AURA, OWN_PRACTICE_MAX_PER_DAY } from "../../../shared/aura.js";
 import { schedule, type PracticeState, type Rating } from "../../../shared/practice.js";
+import { OWN_CODE } from "../../../shared/own.js";
+import { DAY_MS, istDayStart } from "../../../shared/time.js";
 import { addEvent } from "./events.js";
 import type { DB } from "./index.js";
 
@@ -33,10 +35,17 @@ export function ratePracticeQuestion(
        ON CONFLICT (device_id, question_id) DO UPDATE SET
          rating = excluded.rating, due_at = excluded.due_at, tries = excluded.tries, streak = excluded.streak`,
     ).run(deviceId, questionId, rating, dueAt, tries, streak);
-    if (!prev || prev.dueAt <= now) {
+    if ((!prev || prev.dueAt <= now) && !(OWN_CODE.test(subject) && ownPracticeToday(db, deviceId, now) >= OWN_PRACTICE_MAX_PER_DAY)) {
       const bonus = tries === 2 && rating === "nailed" ? AURA.secondTry : 0;
       addEvent(db, { deviceId, type: "practice", subject, value: AURA.practice + bonus, at: now });
     }
     return { questionId, rating, dueAt, tries, streak };
   })();
 }
+
+/** Aura earned today with questions of subjects students added: ours have codes of 8 characters at most. */
+const ownPracticeToday = (db: DB, deviceId: string, now: number) =>
+  db
+    .prepare("SELECT COUNT(*) FROM events WHERE device_id = ? AND type = 'practice' AND created_at >= ? AND created_at < ? AND LENGTH(subject) > 8")
+    .pluck()
+    .get(deviceId, istDayStart(now), istDayStart(now) + DAY_MS) as number;
