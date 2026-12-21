@@ -74,7 +74,7 @@ export default function SubjectLayout() {
   const extras = [
     { to: `/s/${entry.code}/wrapped`, label: "play wrapped", what: "this pattern as a story, five slides" },
     { to: `/s/${entry.code}/receipt`, label: "print receipt", what: "one page of it to keep or share" },
-    { to: "/focus", label: focusNow, what: "a study timer that earns aura", state: { subject: entry.code } },
+    { to: "/focus", label: focusNow, what: run ? "your timer is running" : "a study timer that earns aura", state: { subject: entry.code } },
   ];
 
   const at = tabList.indexOf(tab);
