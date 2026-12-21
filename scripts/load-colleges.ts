@@ -1,7 +1,7 @@
 // Puts the government's list of universities and colleges into Supabase.
 //
 // Source: AISHE institution directory, Ministry of Education, on AIKosh, under the Open
-// Government License - India. The app has to name the source (on /privacy) once this is loaded:
+// Government License - India. /privacy names the source:
 //   https://aikosh.indiaai.gov.in/home/datasets/details/all_universities_as_per_aishe_dashboard.html
 //   https://aikosh.indiaai.gov.in/home/datasets/details/all_colleges_as_per_aishe_dashboard_3.html
 // Both are Excel files. Open each one and save it as "CSV UTF-8" in raw-papers/ (git-ignored).

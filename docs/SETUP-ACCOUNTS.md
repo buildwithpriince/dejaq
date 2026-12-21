@@ -41,7 +41,7 @@ Anyone with the secret key can read every profile. If it ever leaks, delete it i
 ## 4. The college list
 
 The list is the AISHE directory of the Ministry of Education, under the Open Government License - India. That
-licence asks us to name the source, so `/privacy` must do that before the list goes live.
+licence asks us to name the source: `/privacy` does that as soon as accounts are on, so load the list soon after.
 
 1. On AIKosh, download [all universities](https://aikosh.indiaai.gov.in/home/datasets/details/all_universities_as_per_aishe_dashboard.html)
    (93 KB) and [all colleges](https://aikosh.indiaai.gov.in/home/datasets/details/all_colleges_as_per_aishe_dashboard_3.html) (4.35 MB).

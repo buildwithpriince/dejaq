@@ -6,11 +6,16 @@ import { Link } from "react-router";
 import { AI_READER } from "@shared/brand";
 import { cx } from "../../components/stamp/style";
 import { deleteMyData } from "../../lib/me";
+import { useAccountsOn } from "../../lib/subjects";
 import { PageTop } from "./PageTop";
 import you from "./You.module.css";
 import styles from "./Privacy.module.css";
 
+/** Where the college list comes from. Its licence asks us to name the source and link to it. */
+const COLLEGE_LIST = "https://aikosh.indiaai.gov.in/home/datasets/details/all_colleges_as_per_aishe_dashboard_3.html";
+
 export default function Privacy() {
+  const accountsOn = useAccountsOn();
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop />
@@ -115,6 +120,16 @@ export default function Privacy() {
 
       <p className={styles.about}>
         déjà q is a student project, not affiliated with MSU Baroda. Papers are shared by students for revision.
+        {accountsOn && (
+          <>
+            {" "}
+            College names come from the{" "}
+            <a className={you.inText} href={COLLEGE_LIST} target="_blank" rel="noreferrer">
+              AISHE directory
+            </a>{" "}
+            of the Ministry of Education, under the Open Government License - India. Students add the ones it misses.
+          </>
+        )}
       </p>
     </main>
   );
