@@ -465,6 +465,16 @@ Part 1, sync and home:
       headline, and the PC's sentence on three big cards that act it out as the q lands. Its story has the PC's order
 - [ ] Prince has looked at the finished PC opening and the phone's first screen
 
+Review before deploy (21 Dec, Prince asked for a quality check of every page; batch 1 on branch `qa-batch-1`):
+- [x] "add my papers" login says why ("log in to add your papers."), and the way to a first radar is counted: step 1 of 3 to 3 of 3
+- [x] Phone subject pages say what each tab is for; a failed subject or list load has a "try again" button
+- [x] A running focus shows its time in the bottom bar on every page; every page names itself in the browser tab
+- [x] Speed: every page except home downloads when first opened (first visit 610 to 415 KB of script, 192 to 137 KB gzipped),
+      the likely next pages are fetched while the phone is idle, the device session is ready before "practice" is tapped
+      (0.41 s to 0.23 s), the headline font is preloaded (home layout shift 0.14 to 0)
+- [ ] Batch 2: explain aura, NPC, declassify, wrapped, receipt; one way to add a paper (`/upload` vs `/s/<code>/add`);
+      "practise these" on the phone's repeats page; text under 12 px; press feedback on buttons; `/s/DS` in capitals
+
 Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
 - [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
 - [ ] "Data Structures … still work" on the pages for own subjects (`NotNow`) names a subject most students don't have
