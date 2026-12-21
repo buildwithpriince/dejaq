@@ -54,7 +54,7 @@ test("phone home: a first visit has one thing to do, and all of it fits the firs
   await expect(page.getByRole("heading", { name: "seen this q before?" })).toBeInViewport({ ratio: 1 });
   expect(await page.locator("main").textContent()).not.toMatch(/data structures|msu|baroda/i); // it is for students anywhere
   const bar = (await main(page).boundingBox())!;
-  for (const [name, url] of [["add my papers", /\/(account\?next=\/subjects|upload)$/], ["no papers on you? try an example", /\/s\/ds$/]] as const) {
+  for (const [name, url] of [["add my papers", /\/(account\?next=\/subjects|upload)$/], ["try an example", /\/s\/ds$/]] as const) {
     const link = page.getByRole("link", { name });
     await expect(link).toBeInViewport({ ratio: 1 });
     const l = (await link.boundingBox())!;
@@ -96,7 +96,8 @@ test("phone home: the q plays once, cheaply, and then everything rests", async (
   await expect(stage).toHaveAttribute("data-phase", "done", { timeout: 5000 }); // the flight has begun
   const moving = () =>
     page.evaluate(() =>
-      document.getAnimations().map((a) => ({
+      // not the rows that follow your finger: those move only while you scroll
+      document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline).map((a) => ({
         props: (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)),
         endless: a.effect!.getComputedTiming().iterations === Infinity,
       })),
@@ -112,11 +113,34 @@ test("phone home: the q plays once, cheaply, and then everything rests", async (
     const chips = [...el.querySelectorAll("[data-chip]")].map((c) => c.getBoundingClientRect());
     const [a, b] = [line.getPointAtLength(0), line.getPointAtLength(line.getTotalLength())];
     const off = (p: DOMPoint, c: DOMRect) => Math.hypot(p.x + top.left - c.x - c.width / 2, p.y + top.top - c.y - c.height / 2);
-    const panel = document.querySelector("main a")!.parentElement!.getBoundingClientRect().top;
+    const panel = document.querySelector("section[aria-label='How it works']")!.getBoundingClientRect().top;
     return { ends: Math.max(off(a, chips[0]!), off(b, chips[3]!)), shown: chips.every((c) => c.bottom <= panel) };
   });
   expect(at.ends).toBeLessThan(1.5);
   expect(at.shown).toBe(true);
+});
+
+test("phone home: scrolling tells how it works, panel by panel", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/");
+  const how = page.getByRole("button", { name: "how it works" });
+  await expect(how).toBeInViewport({ ratio: 1 }); // it peeks over the bar, so you see there is more
+  await how.click();
+  await expect(page.getByRole("heading", { name: "every question, read." })).toBeInViewport({ ratio: 1 });
+  for (const name of ["same question. three different years.", "now zoom out. that's the pattern.", "your turn."]) {
+    const heading = page.getByRole("heading", { name });
+    for (let i = 0; i < 12 && !(await heading.evaluate((h) => h.getBoundingClientRect().top < innerHeight * 0.35)); i++) {
+      await page.evaluate(() => scrollBy({ top: innerHeight / 4, behavior: "instant" }));
+      await page.waitForTimeout(60);
+    }
+    await expect(heading).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.locator("[data-seen=false]")).toHaveCount(0);
+  await expectLayout(page, "the story");
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  await page.getByRole("link", { name: "start with one paper" }).click();
+  await expect(page).toHaveURL(/\/(account\?next=\/subjects|upload)$/);
 });
 
 test("phone home: with less motion asked for, the end is there at once", async ({ page, isMobile }) => {

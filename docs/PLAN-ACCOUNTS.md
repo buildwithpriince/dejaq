@@ -129,6 +129,7 @@ Each part is its own session and branch.
 
 ### Home, as built in part 3
 
+- **The phone front page was redone on 21 Dec** (Phase 8.6 in `BUILD-PROMPTS.md`): it scrolls now.
 - **Phone, first visit** (`src/pages/home/PhoneHome.tsx`): "seen this q before?", drawn papers, "add my papers", and "try an
   example" for the Data Structures radar. "add my papers" goes to the login, to `/subjects` when logged in, or to
   `/upload` while logins are off.

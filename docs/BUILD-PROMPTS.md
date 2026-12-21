@@ -449,7 +449,11 @@ Part 1, sync and home:
 - [x] Phone home moves (`PhoneOpening.tsx`, `QuestionBack.tsx`, `hops.ts`): the q jumps from the headline over the papers,
       the cards rise, and a q lands on the number of repeats. Once, then it rests; transform and opacity style moves only,
       no code per frame. Measured with the CPU slowed 6x at 360x640 and 390x844: 60 frames a second, worst frame 18 ms
-- [ ] Prince has looked at the phone home
+- [x] Prince looked (21 Dec): wanted a new front page, scrolling like on a PC, and a much smaller "add your papers" box.
+      Now: big headline on paper, two buttons in one row, the papers behind a violet panel that peeks over the bar, and
+      below it the story (`PhoneStory.tsx`): every question read, same question in three years, the pattern, your turn.
+      It is also under the subject cards. The browser scrolls it, no scroll code of ours: 60 frames a second at 6x slower
+- [ ] Prince has looked at the scrolling phone home
 
 Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
 - [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
