@@ -229,3 +229,15 @@ a.dq-sticker:hover {
   white-space: nowrap;
   border: 0;
 }
+
+/* Every button gives a little under the finger, so a tap never feels ignored. Pointer-fine and coarse alike. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a[class*="primary"], a[class*="secondary"], a[class*="go"]):not(:disabled, [aria-disabled="true"]) {
+    transition: scale 90ms ease-out, opacity 90ms ease-out;
+  }
+}
+
+:is(button, a[class*="primary"], a[class*="secondary"], a[class*="go"]):not(:disabled, [aria-disabled="true"]):active {
+  scale: 0.97;
+  opacity: 0.88;
+}
