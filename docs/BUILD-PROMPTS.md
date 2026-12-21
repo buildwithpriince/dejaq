@@ -480,10 +480,12 @@ and papers, plus the pop-ups for aura, a new tier and a finished scan. The PC pa
 - [x] One way in for papers: `/upload` lists the student's own subjects too and leads to `/s/<code>/add`
 - [x] The "on a break" page for own subjects (`NotNow`) no longer names Data Structures
 - [x] A subject opened with an unlock goes on the student's list by itself
-- [ ] After part 3: walk every phone page as a logged-in student with one own subject plus DS, and add what doesn't match
+- [x] Every phone page walked with a script for old leftovers (mono, shadows, tilt, dashes, tiny text): only the passport book is left,
+      on purpose. The logged-in pages of an own subject are walked by `own.spec.ts`
 
-Part 3: squad, focus, break, passport frame, login, alias, unlock, invited, not found and privacy (they still have the mono
-labels, stickers and tilt), then every page at 360 and 390 px. One deploy after it, for PR 18, part 2 and part 3 (Prince, 21 Dec).
+Part 3 (branch `phone-other-pages`): squad, focus, phone-down, break, passport frame, login, alias, unlock, invited, not found and
+privacy: one flat colour per page, no mono labels, stickers or tilt. One deploy after it, for PR 18, part 2 and part 3 (Prince, 21 Dec).
+- [ ] Prince has looked at every phone page in the new look
 Not old on purpose, ask Prince first: passport, printed mock paper, receipt, share cards.
 
 ## Phase 9 — Ship + submit (27–31 Dec)
