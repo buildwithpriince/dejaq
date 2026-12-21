@@ -80,44 +80,108 @@
   }
 }
 
-/* ---- not sure: X or Y? */
+/* ---- which topic is this? One question at a time */
 .picks {
-  margin-top: 22px;
+  margin-top: 20px;
+  padding: 18px 16px 16px;
+  border-radius: 22px;
+  background: var(--white);
+}
+
+.picks header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
 }
 
 .picks h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 27px;
   font-weight: var(--weight-black);
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.05em;
 }
 
-.picks ul {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
+.picks h2:focus {
+  outline: none; /* it only gets the focus from us, so a screen reader starts here */
 }
 
-.picks li {
-  padding: 14px;
-  background: var(--white);
+.picks header p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.picks progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--paper);
+  overflow: hidden;
+  appearance: none;
+}
+
+.picks progress::-webkit-progress-bar {
+  background: var(--paper);
+}
+
+.picks progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--ink);
+  transition: width 300ms var(--out);
+}
+
+.picks progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--ink);
+}
+
+.unsaved {
+  margin: 10px 0 0;
+  color: var(--stamp-red-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.unsaved:empty {
+  display: none;
 }
 
 .question {
+  margin-top: 16px;
+  animation: turn 320ms var(--out);
+}
+
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+.question p,
+.over {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 21px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
+.over {
+  margin-top: 16px;
+}
+
 .ask {
-  margin: 12px 0 6px;
-  font-size: 14px;
+  margin: 16px 0 8px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -127,27 +191,69 @@
   gap: 8px;
 }
 
-.options button,
-.select {
-  min-height: 48px;
-  padding: 6px 14px;
+.options > button:not([aria-haspopup]) {
+  min-height: 50px;
+  padding: 7px 14px;
   border: 2px solid var(--ink);
   border-radius: 14px;
   background: var(--lime);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.15;
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.select {
-  width: 100%;
-  background: var(--white);
-  font-weight: 600;
-  text-overflow: ellipsis;
+.options > button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.turn {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.turn > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 18px 1px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.turn > :first-child {
+  padding-left: 12px;
+}
+
+.turn > button:disabled {
+  visibility: hidden;
+}
+
+.turn > .on,
+.turn > a {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.turn > :hover {
+  background: var(--lime);
+  color: var(--ink);
 }
 
 /* ---- next to the heatmap */
@@ -313,66 +419,88 @@
 
   .picks {
     margin-top: clamp(16px, 3vh, 34px);
-    padding: clamp(18px, 1.9vw, 34px);
+    padding: clamp(22px, 1.9vw, 36px);
     border-radius: var(--panel);
+  }
+
+  /* next to the radar: the page behind it is white-on-paper there already */
+  .page > .picks {
     background: var(--sky);
   }
 
+  .page > .picks progress,
+  .page > .picks progress::-webkit-progress-bar {
+    background: var(--white);
+  }
+
+  .page > .picks .options > [aria-haspopup],
+  .page > .picks .turn > button:not(.on) {
+    background: var(--white);
+  }
+
   .picks h2 {
-    font-size: clamp(30px, 2.8vw, 54px);
+    font-size: clamp(30px, 2.4vw, 46px);
     letter-spacing: -0.055em;
   }
 
-  .picks ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
-    gap: 14px;
-    margin-top: 18px;
+  .picks header p,
+  .ask {
+    font-size: 18px;
   }
 
-  .picks li {
-    display: flex;
-    flex-direction: column;
-    padding: 20px 24px 24px;
-    border-radius: 22px;
+  .picks progress {
+    height: 10px;
+    margin-top: 16px;
   }
 
-  .question {
-    font-size: clamp(19px, 1.4vw, 26px);
-    line-height: 1.28;
+  .question p,
+  .over {
+    font-size: clamp(21px, 1.45vw, 28px);
+    line-height: 1.3;
     letter-spacing: -0.02em;
   }
 
+  .question {
+    margin-top: 22px;
+  }
+
   .ask {
-    margin-top: auto;
-    padding-top: 18px;
-    font-size: 18px;
+    margin: 24px 0 10px;
   }
 
   .options {
     flex-flow: row wrap;
+    gap: 10px;
   }
 
-  .options button,
-  .options .select {
-    flex: 1 1 180px;
+  .options > button,
+  .options > button:not([aria-haspopup]) {
+    flex: 1 1 210px;
     width: auto;
     min-width: 0;
-    min-height: 56px;
+    min-height: 64px;
     padding: 8px 20px 10px;
     border: 0;
     border-radius: 18px;
-    font-size: 19px;
+    font-size: 20px;
     letter-spacing: -0.02em;
-    transition: scale 300ms var(--spring);
+    transition: background-color 200ms, color 200ms;
   }
 
-  .options .select {
-    background: var(--paper);
+  .options > button:not([aria-haspopup]):hover {
+    background: var(--ink);
+    color: var(--white);
   }
 
-  .options button:hover {
-    scale: 1.04;
+  .turn {
+    margin-top: 22px;
+  }
+
+  .turn > * {
+    min-height: 54px;
+    padding: 0 26px 2px;
+    font-size: 19px;
+    transition: background-color 200ms;
   }
 
   .small {

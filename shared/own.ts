@@ -143,6 +143,9 @@ export const PAGE_MAX_BYTES = 1.5 * 1024 * 1024;
 /** Longest side of a page picture, in pixels. */
 export const PAGE_MAX_SIDE = 3000;
 
+/** "end sem 2025" */
+export const examName = (p: Pick<OwnPaper, "content">) => `${SESSION_NAMES[p.content.paper.session]} ${p.content.paper.year}`;
+
 // ---------------------------------------------------------------- as a subject like ours
 
 /** The same exam can be there twice: from two students. Yours counts, then a checked one, then the oldest. */

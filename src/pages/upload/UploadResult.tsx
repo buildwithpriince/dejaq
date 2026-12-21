@@ -37,7 +37,7 @@ function Result({ id }: { id: string }) {
   const reading = view?.status === "processing";
   return (
     <main className={cx(you.page, styles.page, styles.note)} aria-busy={upload.state === "loading" || reading}>
-      <PageTop />
+      <PageTop back={{ to: "/upload", label: "all my papers" }} />
       <div className={styles.message}>
         {upload.state === "error" && (
           <Message title="that didn't load" text="check your connection and refresh. your paper is still there." />
@@ -124,11 +124,7 @@ function Ready({ view, paper, onChange }: ReadyProps) {
   const kicker = `${entry.shortName} ${yy(view.year)} · ${plural(paper.questions.length, "question")} · ${paper.paper.maxMarks} marks`;
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop>
-        <Link to="/upload" className={you.textLink}>
-          all my papers
-        </Link>
-      </PageTop>
+      <PageTop back={{ to: "/upload", label: "all my papers" }} />
       <p className={cx(you.kicker, styles.kicker)}>{kicker}</p>
       <h1 className={you.title}>
         your paper, stamped<span>.</span>
@@ -165,17 +161,16 @@ function PersonalRadar({ view, paper, subject, onChange }: ReadyProps & { subjec
   );
 
   const pick = async (q: UploadedQuestion, topic: string) => {
+    onChange(await pickTopic(view.id, q.id, topic));
+  };
+  const change = (q: UploadedQuestion, topic: string) => {
     setProblem("");
-    try {
-      onChange(await pickTopic(view.id, q.id, topic));
-    } catch {
-      setProblem("that pick didn't save. check your connection and tap it again.");
-    }
+    pick(q, topic).catch(() => setProblem("that pick didn't save. check your connection and pick it again."));
   };
 
   return (
     <>
-      <OpenPicks paper={paper} topics={topics} onPick={(q, t) => void pick(q, t)} />
+      <OpenPicks paper={paper} topics={topics} onPick={pick} />
       <p className={you.problem} role="status">
         {problem}
       </p>
@@ -212,7 +207,7 @@ function PersonalRadar({ view, paper, subject, onChange }: ReadyProps & { subjec
         </div>
       </section>
 
-      <AllQuestions paper={paper} topics={topics} onPick={(q, t) => void pick(q, t)} />
+      <AllQuestions paper={paper} topics={topics} onPick={change} />
     </>
   );
 }
