@@ -456,7 +456,7 @@ Part 1, sync and home:
 - [x] Prince looked again (21 Dec): the four thin papers with the red line were unattractive, he wanted a hook. Now four big
       tilted year cards, the same q turning up on each ("new here" to "main character"), and a tab that asks "okay, who is
       this q?". The first panel below answers it, and the cards slide apart as you scroll
-- [ ] Prince has looked at the year cards
+- [x] Prince has looked at the year cards ("so cool")
 
 Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
 - [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
