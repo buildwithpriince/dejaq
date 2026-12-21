@@ -438,6 +438,28 @@ Why: Prince found the phone home cluttered, and from most pages the only way on 
 - Checked by `e2e/nav.spec.ts`
 - [ ] Prince has looked at home and `/s/ds` on a phone and on a PC
 
+## Phase 8.6 — The phone redesign (from 21 Dec)
+
+Why: the app is judged on phones, where only home had the new look and stood still, and "my subjects" differed per page.
+
+Part 1, sync and home:
+- [x] One list of my subjects (`src/lib/mine.ts`) for home, `/subjects` and the focus timer: the student's own, then ours.
+      One of ours gets on it with a tap ("add to mine"), by practising or by finishing a mock, and can be taken off again
+- [x] The focus timer takes the student's own subjects. Their squad sees no subject for those
+- [x] Phone home moves (`PhoneOpening.tsx`, `QuestionBack.tsx`, `hops.ts`): the q jumps from the headline over the papers,
+      the cards rise, and a q lands on the number of repeats. Once, then it rests; transform and opacity style moves only,
+      no code per frame. Measured with the CPU slowed 6x at 360x640 and 390x844: 60 frames a second, worst frame 18 ms
+- [ ] Prince has looked at the phone home
+
+Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
+- [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
+- [ ] "Data Structures … still work" on the pages for own subjects (`NotNow`) names a subject most students don't have
+- [ ] A subject opened with an unlock should go on the student's list by itself
+- [ ] Walk every phone page as a logged-in student with one own subject plus DS, and add what doesn't match
+
+Part 3: squad, focus, break, passport frame, login, alias, unlock and privacy, then every page at 360 and 390 px.
+Not old on purpose, ask Prince first: passport, printed mock paper, receipt, share cards.
+
 ## Phase 9 — Ship + submit (27–31 Dec)
 
 - Deploy the final build to the same Embarko app and test the live link on 2 phones.
