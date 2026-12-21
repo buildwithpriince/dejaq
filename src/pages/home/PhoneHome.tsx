@@ -102,7 +102,7 @@ export function Wallet({ cards, onRetry }: { cards: MySubject[]; onRetry: (() =>
             const place = isOut ? 0 : i < picked ? i + 1 : i; // 0 = out, the others wait below it in their order
             const papers = c.papers === 0 ? "no papers yet" : plural(c.papers, "paper");
             return (
-              <article key={c.code} className={styles.card} data-colour={i % 4} style={vars({ y: isOut ? "0px" : `${OPEN + (place - 1) * STEP}px`, place })}>
+              <article key={c.code} className={styles.card} data-colour={i % 4} data-solo={cards.length === 1 || undefined} style={vars({ y: isOut ? "0px" : `${OPEN + (place - 1) * STEP}px`, place })}>
                 <h3>
                   <button
                     type="button"
@@ -122,6 +122,11 @@ export function Wallet({ cards, onRetry }: { cards: MySubject[]; onRetry: (() =>
               </article>
             );
           })}
+          {cards.length === 1 && (
+            <Link to="/subjects" className={styles.another}>
+              + add another subject
+            </Link>
+          )}
         </div>
       </div>
       <PhoneStory start={null} />

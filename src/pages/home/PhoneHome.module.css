@@ -451,6 +451,35 @@
   background: var(--lime);
 }
 
+/* one subject: text on top, buttons at the foot, and a strip under it that says you can add more */
+.card[data-solo] {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 92px;
+}
+
+.card[data-solo] .ways {
+  margin-top: auto;
+}
+
+.another {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  border-top: 2.5px dashed var(--ink);
+  border-radius: 28px 28px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
 .card h3 {
   margin: 0;
   font-size: inherit;

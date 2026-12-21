@@ -75,6 +75,25 @@
   cursor: pointer;
 }
 
+/* the arrow nudges down now and then: there is more below */
+@media (prefers-reduced-motion: no-preference) {
+  .arrow {
+    animation: nudge 1.4s ease-in-out 0.6s 2;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+
+  80% {
+    transform: translateY(5px);
+  }
+}
+
 .wall {
   display: flex;
   flex: 1;

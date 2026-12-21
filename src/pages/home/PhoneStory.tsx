@@ -21,8 +21,8 @@ export function PhoneStory({ start, how }: { start: string | null; how?: RefObje
     <section ref={story} className={styles.story} aria-label="How it works">
       <Scene className={styles.read}>
         <button ref={how} type="button" className={styles.how} onClick={() => story.current?.scrollIntoView()}>
-          {how ? "see how it works" : "how it works"}
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          see how it works
+          <svg className={styles.arrow} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 4v16M5 13l7 7 7-7" />
           </svg>
         </button>
