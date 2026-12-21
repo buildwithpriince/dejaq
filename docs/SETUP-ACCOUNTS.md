@@ -7,7 +7,7 @@ shows anywhere. Never paste a key in chat, in a file that git sees, or in the br
 
 1. Create a project at supabase.com. Pick the region **Mumbai (ap-south-1)**.
 2. **SQL Editor** > new query > paste all of `supabase/migrations/001_accounts.sql` > Run. It should say
-   "Success". Run it once only.
+   "Success". Then the same with `002_subjects.sql`. Each one once only, in this order.
 3. **Authentication > URL Configuration**
    - Site URL: `https://dejaq.embarko.app`
    - Redirect URLs, add both: `https://dejaq.embarko.app/api/auth/callback**` and `http://localhost:3000/**`
@@ -64,7 +64,12 @@ student has to add their college by hand.
 1. Log in on your phone and on a PC with the same Google account: both show the same alias and aura.
 2. Delete a test account on `/privacy`, then look in Supabase: no user in **Authentication**, no row in `profiles`.
 
+3. Add a subject, share a paper in it, and log in with a second Google account that has the same college, course and
+   semester: it finds the subject under "from your course" and sees the paper. With another course it doesn't.
+
 ## Good to know
+
+- Reported papers wait on `/admin` too, with how much room the page pictures take (350 of the free 500 MB at most).
 
 - The free Supabase plan pauses a project after about a week without use. The login then says it is on a break
   and the rest of the app keeps working. Wake it up in the Supabase dashboard.

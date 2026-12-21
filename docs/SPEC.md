@@ -157,8 +157,11 @@ question texts side by side; Prince confirms by hand. "Explain stack" and
   and a login to an existing account joins the two without counting anything twice. The same account
   works on up to 10 browsers.
 - The semester is asked again when a new term starts (January and July, IST).
-- Papers from the same exam are matched on exam body + course + branch + semester (used from part 2
-  of `docs/PLAN-ACCOUNTS.md`).
+- **Your own subjects** (`/subjects`, needs a login): any subject, any university. A name and a topic list, typed or
+  sorted from a syllabus by the AI and confirmed by the student. Students with the same exam body, course,
+  branch and semester find it and can join. It gets the same radar, repeats, mock, practice, Wrapped and receipt, plus
+  a papers page. Papers are shared with the course unless kept private; others see pages, questions and topics,
+  never who added them, and can say "it's the real paper" or report it. Rules: `docs/PLAN-ACCOUNTS.md`.
 - Without `SUPABASE_URL` and `SUPABASE_SECRET_KEY` no login shows anywhere. When Supabase is down,
   only the account page stops working.
 - `/privacy`: what we store (alias, device id hash, study activity, squad
@@ -389,7 +392,7 @@ doesn't restart the clock. Without a pointer, left and right arrows aim and spac
 
 ## 7. Data model (SQLite)
 
-Profiles and colleges live in Supabase Postgres instead: `supabase/migrations/001_accounts.sql`.
+Profiles, colleges, and the subjects and papers students add live in Supabase Postgres instead: `supabase/migrations/`.
 
 ```sql
 CREATE TABLE devices (

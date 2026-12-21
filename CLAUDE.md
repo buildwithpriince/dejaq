@@ -19,7 +19,8 @@ approved mockups) before building any screen. Build in the phase order in
    the name, email and picture Google sends, their college, course, branch and semester, and a phone
    number only if they type one. Our code uses only the account id from Google's data. Email,
    phone and Google name are never logged, sent to the AI, or shown to other students.
-   Squad data is visible only to squad members.
+   Squad data is visible only to squad members. Papers in a subject a student added are shared with their course
+   unless they keep them private; nobody is ever told who added one.
 3. **Security is part of every feature**, not a final step (see Security below).
 4. **Mobile first.** Design at 390 px wide; must also work at 360 px and on desktop.
 5. **Gen-Z copy, clean.** Allowed: cooked / not cooked, lock in, lore, clock it,
@@ -41,7 +42,7 @@ So: a single Node app where Express serves both `/api/*` and the built Vite SPA.
   `@shared`. `shared/` must not import from `src/` or `server/`.
 - DB: SQLite via `better-sqlite3`, file at `${DATA_DIR}/dejaq.db`.
   Never write data next to the code; it is wiped on redeploy.
-- Accounts: Supabase (Google login, plus Postgres for `profiles` and `colleges`). Only our server
+- Accounts: Supabase (Google login, plus Postgres for `profiles`, `colleges`, and the subjects and papers students add). Only our server
   calls it, with plain `fetch` (`server/lib/db/supabase.ts`); no Supabase code or key in the
   browser. Env vars `SUPABASE_URL` and `SUPABASE_SECRET_KEY`; without them login is off and
   hidden. Alias, squads, focus, aura and unlocks stay in SQLite, so they work when Supabase is
@@ -156,6 +157,8 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
 - Google login is the PKCE flow on our server (`server/lib/login.ts`): state and verifier live in a
   10-minute `httpOnly` cookie, the way back is built from `APP_URL` or our own host, never from the
   Host header, and Supabase's tokens are dropped at once, never stored or sent to the browser.
+- Who may see a student's subject or paper is decided in one place, `supabase/migrations/002_subjects.sql`. No answer ever
+  says who added a paper, and one a student may not see answers 404 like one that doesn't exist.
 - Supabase tables: row level security on, no policies, and only `service_role` may run our
   functions. Deleting an account deletes the Supabase user first; if that fails nothing is deleted.
 - For the same reason as the `__Host-` prefix, `server/lib/sameOrigin.ts` refuses every change whose `Sec-Fetch-Site`
@@ -193,7 +196,9 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   any AI route 10 / hour per device and a daily global cap (`AI_DAILY_CAP`).
 - Uploads: PDF/JPEG/PNG/WebP only, checked by magic bytes, max 10 MB, max 12
   pages. Checking a file must take linear time: one slow file stops the app for everyone. Store under `${DATA_DIR}/uploads/` with a random file name. Never serve
-  uploads publicly, never execute them, never trust the original file name.
+  uploads publicly, never execute them, never trust the original file name. One exception to serving: page pictures of
+  shared papers (`/api/my/papers/:id/pages/:page`), to logged-in students of that course only, checked each time.
+  They are made in the student's browser, and `server/lib/pages.ts` takes nothing but plain JPEGs and strips their notes.
 - AI input is untrusted data. Paper text goes in a clearly delimited data block;
   the model must return JSON matching a zod schema or the result is discarded.
 - Invite and squad codes: `crypto.randomBytes`, at least 8 chars of base32 for

@@ -46,7 +46,8 @@ Many colleges belong to one university and sit the same paper, so matching on th
 would split students who share an exam. The profile keeps the college, and the match uses the
 `exam_body`: the university, or the college itself if it is autonomous.
 
-Match key: `exam_body + course + branch + semester + subject`.
+Match key: `exam_body + course + branch + semester + subject`. Joining a subject needs all of it. Who has joined
+keeps seeing its papers while exam body, course and branch still match, so moving to the next semester closes nothing.
 
 - The year on a paper is the year of the exam. It is never part of the match, because older
   papers are exactly what a student wants.
@@ -67,48 +68,45 @@ Match key: `exam_body + course + branch + semester + subject`.
 
 ## Sharing papers
 
-Decided: shared with the same course by default.
+Decided: shared with the same course by default. As built in part 2:
 
-- The upload page says it before sending: "students on your course will see this paper", with
-  a "keep it private" switch. Papers uploaded before this change stay private.
-- **Same release, not later:** today the app promises "only you see them" and "the file is deleted once it's read". That wording in the app, the
-  privacy page and the privacy rules in CLAUDE.md must change in the release that turns sharing on.
-  Sharing never goes live while any of them still says uploads are private.
-
-How it works:
-
-- Share the paper's pages, its questions, marks, topics and year. Who sent it stays hidden **(proposed)**.
-
-Showing the paper safely **(proposed, for part 2)**:
-
-- Keep page images, never the original file: they can't carry scripts, and hidden details such as the
-  author or the place of a photo are gone. The student's browser turns a PDF into images before
-  sending, because the server has only 256 MB of memory.
-- Before sending, the student looks at the pages and confirms there is no name, seat number or
-  handwriting on them, and can cover a part of a page. Covering happens in their browser, so we
-  never receive what is under it.
-- Images live in a private Supabase bucket. Our server checks the login and the match key on every
-  request and sends the image itself. No public links, and no page for search engines.
-- CLAUDE.md now says "never serve uploads publicly". That still holds: only logged-in students on the
-  same course can open a paper. Part 2 writes this exception into the upload rules.
-- Some universities may object to their papers being passed on. "report this paper" includes "this
-  shouldn't be shared", and a takedown removes the images at once.
-- Free storage is limited: shrink each page image, and show Prince how much is used.
+- The page that sends a paper says who will see it, with a "keep it private" switch. Papers uploaded for our
+  own subjects (`/upload`) stay private as before: sharing is only in subjects students add.
+- **Same release, not later:** the wording in the app, on `/privacy` and in CLAUDE.md changed on the same branch.
+- Shared: the pages, questions, marks, topics and year. Nobody is ever told who added a paper.
+- The student's browser turns a PDF or photos into JPEG pages (`src/lib/pages.ts`), shows every page, and lets them
+  cover parts or leave a page out. What is covered is black in the picture before it is sent. The server takes only
+  JPEGs, removes camera notes and anything hidden after the picture (`server/lib/pages.ts`), and never sees the original file.
+- The pictures are in the table `paper_pages`, not in a storage bucket: they go in the same step as the paper, the
+  same check guards both, and the tests run against the real rules. A private paper keeps none.
+- Our server checks the login and the match on every picture. No public links.
+- The free database holds 500 MB. Pictures stop at 350 MB, about 1,000 papers; `/admin` shows how much is used.
 
 What others see about trust:
 
-- A wrong or fake paper would mislead a whole class: show "added by 1 student, not checked yet"
-  until a second student uploads the same paper or confirms it, and give everyone "report this paper".
-  Enough reports hide it until we review it.
-- The same paper uploaded twice is counted once (file hash, and exam body + subject + year + session).
-- Deleting an account removes the profile. Shared papers stay without any link to the person;
-  the privacy page and the delete screen say so.
+- "not checked yet" until another student says "it's the real paper" or sends the same one. Same = most of its
+  questions match (`shared/repeats.ts`), not just the same year.
+- One report about a name on it, or two reports of any kind, hide a paper from everyone but its student until `/admin`
+  decides. "it's fine" brings it back, and the same students can't hide it again. "take it down" deletes the pictures.
+- The same exam sent twice counts once.
+- Deleting an account, or leaving the subject, deletes its private papers. Shared ones stay without any link to
+  the person; the privacy page, the delete button and the leave question say so.
+
+Limits: 12 subjects per student, 20 papers per student and subject, 10 papers and 10 syllabuses an hour, and own
+subjects earn practice aura for at most 40 cards a day (their questions can be made up).
+
+Open: a paper can be reported, but the name and the topics of a subject can't yet. The course and semester are what a
+student says they are, so "shared with your course" keeps honest people apart, not a determined one.
+
+Known and accepted: repeats are found by comparing words, without AI. Against our hand-marked papers it found 5 of 12
+real repeats and no wrong ones, so a student's radar misses some. PDFs with JPEG 2000 pictures can come out empty,
+because our security policy blocks that decoder (expected, not tried); the page says to take a photo then.
 
 ## Where it lives
 
-Supabase Postgres: `profiles` and `colleges` (part 1), then `subjects`, `topics`, `papers`, `questions`,
-`paper_pages`, `paper_confirmations`, `paper_reports` (part 2). The alias, squads, focus, aura and unlocks stay in
-SQLite, tied to the account id.
+Supabase Postgres: `profiles` and `colleges` (part 1, `001_accounts.sql`), then `subjects` (with their topics),
+`subject_members`, `papers` (with their questions), `paper_pages`, `paper_confirmations` and `paper_reports`
+(part 2, `002_subjects.sql`). The alias, squads, focus, aura and unlocks stay in SQLite, tied to the account id.
 
 - Only our server talks to Supabase. The secret key lives in Embarko's App setup tab, never in the
   browser bundle. Row level security is on for every table, with no public policies.
@@ -125,7 +123,7 @@ Each part is its own session and branch.
 1. **Accounts** (built, 21 Dec): Supabase tables, Google login, sign-up page, college search, moving an
    anonymous device's data into the account, log out, delete my data. Update CLAUDE.md (privacy rule 2, stack,
    identity) and the privacy page.
-2. **Subjects and sharing** (Opus 5.5, high): add a subject, topics from a syllabus, uploads for any subject,
+2. **Subjects and sharing** (built, 21 Dec, branch `own-subjects`): add a subject, topics from a syllabus, uploads for any subject,
    matching, sharing, confirm and report. Changes the "only you see them" wording in the app, the privacy page
    and CLAUDE.md in the same release.
 3. **Screens** (Sonnet 5.5, medium): option 1 home with the full-width bar, subject cards, then the PC
@@ -155,7 +153,7 @@ private paper or a paper from another match key, and two accounts on the same co
 
 ## Prince has to do
 
-- [ ] Create the Supabase project
+- [ ] Create the Supabase project and run both SQL files (`001`, then `002`)
 - [ ] Create the Google login key in Google Cloud and turn on Google in Supabase
 - [ ] Put the keys in Embarko's App setup tab and in the local `.env`. Never in chat or git
 - [ ] Download the college list and load it (`docs/SETUP-ACCOUNTS.md`, step 4)
