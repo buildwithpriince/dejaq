@@ -176,7 +176,7 @@ test("privacy: deleting asks first, then the alias, the practice and the session
   await expect(page.getByRole("heading", { name: "gone." })).toBeVisible();
   expect((await context.cookies()).filter((c) => c.name.endsWith("dq_sid"))).toEqual([]);
 
-  await page.getByRole("link", { name: "back to home", exact: true }).click();
+  await page.locator("section").getByRole("link", { name: "back to home", exact: true }).click();
   if (isMobile) await page.goto("/passport");
   await expect(page.getByRole("link", { name: isMobile ? "pick an alias" : "pick your alias" })).toBeVisible();
   await page.goto("/s/ds/practice");
