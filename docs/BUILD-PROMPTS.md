@@ -488,6 +488,15 @@ privacy: one flat colour per page, no mono labels, stickers or tilt. One deploy 
 - [ ] Prince has looked at every phone page in the new look
 Not old on purpose, ask Prince first: passport, printed mock paper, receipt, share cards.
 
+## Phase 8.7 — The owner's numbers (22 Dec)
+
+Visits and taps as anonymous totals, so Prince can see what is used without following anybody.
+- [x] Part 1: `daily_counts`, `POST /api/count` (no session, own limit), `GET /api/admin/numbers?days=7|30|90`, counting in the app
+      (`src/lib/count.ts`: "first time today" is decided in the browser; off for Do Not Track, Global Privacy Control and scripted browsers),
+      and the text on /privacy
+- [ ] Part 2: a "numbers" tab on /admin: visitors per day, pages, subjects, hours, phone or PC, actions, where people stop.
+      Opening it stops that browser from being counted
+
 ## Phase 9 — Ship + submit (27–31 Dec)
 
 - Deploy the final build to the same Embarko app and test the live link on 2 phones.
