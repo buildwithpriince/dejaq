@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCsv, readLists, tidy } from "../scripts/load-colleges.js";
+import { alsoKnownAs, parseCsv, readLists, siteWords, tidy } from "../scripts/load-colleges.js";
 
 describe("the government college list", () => {
   it("reads quoted commas, quotes and line breaks", () => {
@@ -8,6 +8,9 @@ describe("the government college list", () => {
 
   it("tidies names written in capitals and leaves the others", () => {
     expect(tidy("GOVERNMENT COLLEGE OF ARTS  (Id: C-123)")).toBe("Government College of Arts");
+    expect(tidy("SRM INSTITUTE,CHENNAI")).toBe("SRM Institute, Chennai");
+    expect(tidy("DR. K.N.S. COLLEGE OF ST. MARY")).toBe("Dr. K.N.S. College of St. Mary");
+    expect(tidy("BADLA VIVEKANANDA B.Ed COLLEGE")).toBe("Badla Vivekananda B.Ed College");
     expect(tidy("The M.S. University of Baroda")).toBe("The M.S. University of Baroda");
   });
 
@@ -27,6 +30,28 @@ describe("the government college list", () => {
       ["C-2", "college", "Lone College", "Surat", null],
     ]);
     expect([skipped, noUniversity]).toEqual([1, 2]);
+  });
+
+  it("reads the columns AIKosh uses, and trusts the university's code over its name", () => {
+    const { rows, noUniversity } = readLists(
+      "Aishe Code,Name,State,District,Website,Year Of Establishment,Location\nU-1,Dr. A.P.J. Abdul Kalam Technical University,Uttar Pradesh,Lucknow,https://aktu.ac.in/,2000,Urban\n",
+      "Aishe Code,Name,State,District,Website,College Type,University Aishe Code,University Name\nC-1,Hill College,Uttar Pradesh,Agra,-,Affiliated College,U-1,APJAKTU\n",
+    );
+    expect(rows.map((r) => [r.code, r.name, r.university_code])).toEqual([["U-1", "Dr. A.P.J. Abdul Kalam Technical University", null], ["C-1", "Hill College", "U-1"]]);
+    expect(rows[0]!.search.split(" ")).toContain("aktu");
+    expect(noUniversity).toBe(0);
+  });
+
+  it("takes the short name out of a website, and nothing out of a missing one", () => {
+    expect(siteWords("WWW.du.ac.in ")).toEqual(["du"]);
+    expect(siteWords("http://ims.svnit.ac.in/x?y=1")).toEqual(["ims", "svnit"]);
+    for (const none of ["", "-", "NA", "not available"]) expect(siteWords(none)).toEqual([]);
+  });
+
+  it("knows the short names and old city names students type", () => {
+    expect(alsoKnownAs("Indian Institute of Technology, Mumbai", "Mumbai")).toEqual(["iit", "bombay"]);
+    expect(alsoKnownAs("Sardar Vallabhbhai National Institute of Technology", "Surat")).toEqual(["nit"]);
+    expect(alsoKnownAs("Hill College", "Nashik")).toEqual([]);
   });
 
   it("says which columns it looked for when the file is another one", () => {

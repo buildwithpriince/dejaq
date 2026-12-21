@@ -57,23 +57,59 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-/** The rows as objects. The header is the first row that has every wanted column. */
-function table(csv: string, wanted: Record<string, RegExp>): Record<string, string>[] {
+/** The rows as objects. The header is the first row that has every wanted column. A column in `extra` may be missing. */
+function table(csv: string, wanted: Record<string, RegExp>, extra: Record<string, RegExp>): Record<string, string>[] {
   const rows = parseCsv(csv);
   const at = rows.findIndex((r) => Object.values(wanted).every((w) => r.some((c) => w.test(c))));
   if (at < 0) throw new Error(`no header row with: ${Object.keys(wanted).join(", ")}. First row: ${rows[0]?.join(" | ")}`);
-  const columns = Object.entries(wanted).map(([key, w]) => [key, rows[at]!.findIndex((c) => w.test(c))] as const);
+  const columns = Object.entries({ ...wanted, ...extra }).map(([key, w]) => [key, rows[at]!.findIndex((c) => w.test(c))] as const);
   return rows.slice(at + 1).map((r) => Object.fromEntries(columns.map(([key, i]) => [key, r[i] ?? ""])));
 }
 
 /** "GOVERNMENT COLLEGE OF ARTS (Id: C-123)" -> "Government College of Arts". Names in mixed case stay. */
 export function tidy(name: string): string {
-  const plain = name.replace(/\(\s*id\s*:[^)]*\)/gi, "").replace(/[<>]/g, "").replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
-  if (/[a-z]/.test(plain)) return plain;
+  const plain = name.replace(/\(\s*id\s*:[^)]*\)/gi, "").replace(/[<>]/g, "").replace(/\s+/g, " ").replace(/\s*,\s*(?=\S)/g, ", ").trim();
+  // "BADLA VIVEKANANDA B.Ed COLLEGE" counts as capitals too.
+  if ((plain.match(/\p{Ll}/gu)?.length ?? 0) > (plain.match(/\p{L}/gu)?.length ?? 0) / 5) return plain;
   return plain
     .toLowerCase()
     .replace(/(^|[\s(./&-])(\p{L})/gu, (_m, before: string, letter: string) => before + letter.toUpperCase())
-    .replace(/\b(Of|And|For|The|In|At)\b/g, (w, _g, i: number) => (i === 0 ? w : w.toLowerCase()));
+    .replace(/\b(Of|And|For|The|In|At)\b/g, (w, _g, i: number) => (i === 0 ? w : w.toLowerCase()))
+    .replace(/(?<![\p{L}'’])[B-DF-HJ-NP-TV-XZ][b-df-hj-np-tv-xz]{1,4}(?!\p{L})/gu, (w) => (TITLES.test(w) ? w : w.toUpperCase()));
+}
+/** A word without vowels is an abbreviation ("SRM", "JSS"), except these. */
+const TITLES = /^(Dr|Mr|Mrs|Sr|Jr|St|Smt|Sri|Mt|Pt|Ltd|Pvt|Dt|Dist)$/;
+
+/** "https://www.aktu.ac.in/home" -> ["aktu"]: often the short name everyone uses, which the full name doesn't have. */
+export function siteWords(website: string): string[] {
+  const host = /^(?:https?:\/\/)?([a-z0-9.-]+)/i.exec(website.trim())?.[1]?.toLowerCase() ?? "";
+  if (!host.includes(".")) return [];
+  return host.split(/[.-]/).filter((w) => w.length > 1 && w.length <= 30 && !/^(www\d?|ac|co|com|edu|gov|govt|in|info|net|nic|org|res|site|sites|google|blogspot|wordpress|weebly)$/.test(w));
+}
+
+// What students type that the ministry's list doesn't say.
+const SHORT: [RegExp, string][] = [
+  [/\bindian institute of technology\b/, "iit"],
+  [/\bnational institute of technology\b/, "nit"],
+  [/\binstitute of information technology\b/, "iiit"],
+  [/\bindian institute of management\b/, "iim"],
+  [/\ball india institute of medical sciences?\b/, "aiims"],
+  [/\bmaharaja sayajirao university\b/, "msu"],
+];
+const OTHER_NAMES = [
+  ["mumbai", "bombay"], ["bengaluru", "bangalore"], ["chennai", "madras"], ["kolkata", "calcutta"], ["vadodara", "baroda"],
+  ["pune", "poona"], ["mysuru", "mysore"], ["prayagraj", "allahabad"], ["varanasi", "banaras", "benares"], ["gurugram", "gurgaon"],
+  ["thiruvananthapuram", "trivandrum"], ["kochi", "ernakulam", "cochin"], ["kozhikode", "calicut"], ["mangaluru", "mangalore"],
+  ["puducherry", "pondicherry"], ["visakhapatnam", "vizag"], ["odisha", "orissa"], ["belagavi", "belgaum"], ["tiruchirappalli", "trichy"],
+];
+/** Short names for what the name says, and the other name of the city. */
+export function alsoKnownAs(...parts: string[]): string[] {
+  const words = keyOf(parts.join(" "));
+  const has = new Set(words.split(" "));
+  return [
+    ...SHORT.filter(([said]) => said.test(words)).map(([, short]) => short),
+    ...OTHER_NAMES.filter((names) => names.some((n) => has.has(n))).flat().filter((n) => !has.has(n)),
+  ];
 }
 
 const NAME = /^(name|name of (the )?(institution|university|college)|(institution|university|college) name)$/i;
@@ -84,6 +120,7 @@ export function readLists(universitiesCsv: string, collegesCsv: string): { rows:
   const byName = new Map<string, string>();
   let skipped = 0;
   let noUniversity = 0;
+  const codes = new Set<string>();
   const add = (kind: Row["kind"], r: Record<string, string>, universityCode: string | null) => {
     const name = tidy(r.name!).slice(0, 200);
     const code = r.code!.toUpperCase();
@@ -91,14 +128,18 @@ export function readLists(universitiesCsv: string, collegesCsv: string): { rows:
     const [city, state] = [tidy(r.city!), tidy(r.state!)];
     rows.set(code, {
       kind, name, name_key: keyOf(name), city, city_key: keyOf(city), state, code,
-      university_code: universityCode, search: searchText(name, city, state),
+      university_code: universityCode, search: searchText(name, city, state, [...siteWords(r.website!), ...alsoKnownAs(name, city, state)]),
     });
-    if (kind === "university") byName.set(keyOf(name), code);
+    if (kind === "university") byName.set(keyOf(name), code), codes.add(code);
   };
   const place = { name: NAME, code: CODE, city: /^district$/i, state: /^state$/i };
-  for (const r of table(universitiesCsv, place)) add("university", r, null);
-  for (const r of table(collegesCsv, { ...place, university: /^(affiliated|affiliating) university( name)?$/i })) {
-    const code = byName.get(keyOf(tidy(r.university!))) ?? null;
+  const website = /^web ?(site|url)$/i;
+  for (const r of table(universitiesCsv, place, { website })) add("university", r, null);
+  const university = /^((affiliated|affiliating) university( name)?|university name)$/i;
+  for (const r of table(collegesCsv, { ...place, university }, { website, universityCode: /^(affiliated )?university aishe code$/i })) {
+    // The code is certain; names are written differently in the two lists.
+    const given = r.universityCode!.toUpperCase();
+    const code = codes.has(given) ? given : (byName.get(keyOf(tidy(r.university!))) ?? null);
     if (!code) noUniversity += 1;
     add("college", r, code);
   }

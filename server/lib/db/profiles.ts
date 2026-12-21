@@ -73,9 +73,9 @@ export const decideCollege = async (sb: Supabase, collegeId: string, sameAs: str
   z.boolean().parse(await sb.rpc("college_decide", { p_id: collegeId, p_same_as: sameAs }));
 
 const SMALL = new Set(["of", "the", "and", "for", "in", "at"]);
-/** What a search looks through: the name, its initials (with and without "of"), the place. */
-export function searchText(name: string, city: string, state: string): string {
+/** What a search looks through: the name, its initials (with and without "of"), the place, and other short names. */
+export function searchText(name: string, city: string, state: string, more: string[] = []): string {
   const words = keyOf(name).split(" ");
   const initials = (list: string[]) => (list.length > 1 ? list.map((w) => [...w][0]).join("") : "");
-  return [...new Set([...words, initials(words), initials(words.filter((w) => !SMALL.has(w))), ...keyOf(`${city} ${state}`).split(" ")])].filter(Boolean).join(" ");
+  return [...new Set([...words, initials(words), initials(words.filter((w) => !SMALL.has(w))), ...keyOf([city, state, ...more].join(" ")).split(" ")])].filter(Boolean).join(" ");
 }
