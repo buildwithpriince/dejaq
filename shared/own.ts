@@ -169,10 +169,25 @@ export function withTopics(paper: UploadedPaper, topics: readonly Topic[]): Uplo
   return { ...paper, matches };
 }
 
+/** The papers that count, with the topics as they are now. */
+export const papersNow = (own: OwnSubject) => countedPapers(own.papers).map((p) => withTopics(p.content, own.topics));
+
 /** Null while there is no paper to count: a radar of nothing would only be a list of zeros. */
 export function asSubjectFile(own: OwnSubject): SubjectFile | null {
-  const papers = countedPapers(own.papers).map((p) => withTopics(p.content, own.topics));
-  if (papers.length === 0) return null;
+  const papers = papersNow(own);
+  return papers.length === 0 ? null : fileOf(own, papers);
+}
+
+/**
+ * The subject as a mock paper needs it, made from the papers alone. A mock keeps the papers it was
+ * started with, so what the course adds or changes meanwhile can't change the paper you're writing.
+ */
+export function mockFile(own: Pick<OwnSubject, "code" | "name">, papers: readonly UploadedPaper[]): SubjectFile {
+  const topics = new Set(papers.flatMap((p) => p.questions.flatMap((q) => topicOf(p, q.id) ?? [])));
+  return fileOf({ ...own, topics: asSyllabus([...topics].map((topic) => ({ unit: NO_UNIT, topic }))) }, papers);
+}
+
+function fileOf(own: Pick<OwnSubject, "code" | "name" | "topics">, papers: readonly UploadedPaper[]): SubjectFile {
   const unitOf = new Map(own.topics.map((t) => [t.topic, t.unit]));
   const questions = papers.flatMap((p) =>
     p.questions.flatMap((q): Question[] => {

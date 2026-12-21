@@ -59,9 +59,12 @@ type TemplateSlot = { section: string; main: string; marks: number; attempt: num
 function template(subject: SubjectFile): { paper: Paper; slots: TemplateSlot[] } {
   // The structure always comes from a paper we checked by hand, never from an upload.
   const uploaded = new Set(subject.questions.filter((q) => q.source === "upload").map((q) => q.paperId));
-  const paper = subject.papers.filter((p) => !uploaded.has(p.paperId)).sort(
+  // One without a single sorted question has no structure to copy (it can happen with students' papers).
+  const sorted = new Set(subject.questions.map((q) => q.paperId));
+  const paper = subject.papers.filter((p) => !uploaded.has(p.paperId) && sorted.has(p.paperId)).sort(
     (a, b) => b.year - a.year || Number(b.session === "endsem") - Number(a.session === "endsem"),
-  )[0]!;
+  )[0];
+  if (!paper) throw new NotEnough("no paper to copy");
   const slots: TemplateSlot[] = [];
   const seen = new Set<string>();
   for (const q of subject.questions) {
@@ -135,13 +138,30 @@ function fitSection(slots: TemplateSlot[], target: number, common: Set<number>, 
       if (fitted) return fitted;
     }
   }
-  throw new Error(`can't fit ${target} marks into this section`);
+  throw new NotEnough(`can't fit ${target} marks into this section`);
 }
 
 // ---------------------------------------------------------------- filling with questions
 
 type Candidate = MockOption & { weight: number; repeats: number };
 type Unit = { slot: number; marks: number; required: number; compulsory: boolean };
+
+/** This subject has too few questions for a paper like this. Never happens with ours. */
+export class NotEnough extends Error {}
+
+const TRIES = 8;
+/** buildMock for a subject that may be small: null when no paper of these marks can be made from it. */
+export function tryMock(subject: SubjectFile, radar: Radar, opts: { marks: MockMarks; seed: string }): Mock | null {
+  // Which questions are picked first decides if the rest still fits, so another seed can work.
+  for (let i = 0; i < TRIES; i++) {
+    try {
+      return { ...buildMock(subject, radar, { ...opts, seed: i === 0 ? opts.seed : `${opts.seed}-${i}` }), seed: opts.seed };
+    } catch (err) {
+      if (!(err instanceof NotEnough)) throw err;
+    }
+  }
+  return null;
+}
 
 export function canUseInMock(q: Question): boolean {
   return !q.unclear && (!q.hasFigure || !!q.figureCrop);
@@ -262,7 +282,7 @@ export function buildMock(subject: SubjectFile, radar: Radar, opts: { marks: Moc
     if (!open.has(unit)) continue;
     const c =
       choose(pyq, unit) ?? choose([...ai, ...side], unit) ?? choose(pyq, unit, true) ?? choose([...ai, ...side], unit, true);
-    if (!c) throw new Error("not enough questions for this paper");
+    if (!c) throw new NotEnough("not enough questions for this paper");
     place(c, unit);
   }
 
