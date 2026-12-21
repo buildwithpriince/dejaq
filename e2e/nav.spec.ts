@@ -106,28 +106,26 @@ test("phone home: the q plays once, cheaply, and then everything rests", async (
   expect(now.length).toBeGreaterThan(5);
   expect(now.filter((a) => a.endless || a.props.some((p) => !/^(transform|opacity|translate|scale)$/.test(p)))).toEqual([]);
   await expect.poll(async () => (await moving()).length, { timeout: 6000 }).toBe(0);
-  // Every q is on its own paper, and the line goes through all four.
-  const at = await stage.evaluate((el) => {
-    const top = el.getBoundingClientRect();
-    const line = el.querySelector("path")!;
-    const chips = [...el.querySelectorAll("[data-chip]")].map((c) => c.getBoundingClientRect());
-    const [a, b] = [line.getPointAtLength(0), line.getPointAtLength(line.getTotalLength())];
-    const off = (p: DOMPoint, c: DOMRect) => Math.hypot(p.x + top.left - c.x - c.width / 2, p.y + top.top - c.y - c.height / 2);
-    const panel = document.querySelector("section[aria-label='How it works']")!.getBoundingClientRect().top;
-    return { ends: Math.max(off(a, chips[0]!), off(b, chips[3]!)), shown: chips.every((c) => c.bottom <= panel) };
+  // Every year and what it says about the q can be read: on the screen, above the tab, and not under the next card.
+  const cards = await stage.evaluate((el) => {
+    const tab = document.querySelector("section[aria-label='How it works']")!.getBoundingClientRect().top;
+    return [...el.querySelectorAll("strong, [data-says]")].filter((t) => {
+      const r = t.getBoundingClientRect();
+      const on = [0.06, 0.94].every((x) => t.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * 0.75)));
+      return !on || r.left < 8 || r.right > innerWidth - 8 || r.bottom > tab;
+    }).map((t) => t.textContent);
   });
-  expect(at.ends).toBeLessThan(1.5);
-  expect(at.shown).toBe(true);
+  expect(cards).toEqual([]);
 });
 
 test("phone home: scrolling tells how it works, panel by panel", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout");
   await page.goto("/");
-  const how = page.getByRole("button", { name: "how it works" });
+  const how = page.getByRole("button", { name: "okay, who is this q?" });
   await expect(how).toBeInViewport({ ratio: 1 }); // it peeks over the bar, so you see there is more
   await how.click();
-  await expect(page.getByRole("heading", { name: "every question, read." })).toBeInViewport({ ratio: 1 });
-  for (const name of ["same question. three different years.", "now zoom out. that's the pattern.", "your turn."]) {
+  await expect(page.getByRole("heading", { name: "same question. three different years." })).toBeInViewport({ ratio: 1 });
+  for (const name of ["every question, read.", "now zoom out. that's the pattern.", "your turn."]) {
     const heading = page.getByRole("heading", { name });
     for (let i = 0; i < 12 && !(await heading.evaluate((h) => h.getBoundingClientRect().top < innerHeight * 0.35)); i++) {
       await page.evaluate(() => scrollBy({ top: innerHeight / 4, behavior: "instant" }));

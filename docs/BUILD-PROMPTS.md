@@ -450,10 +450,13 @@ Part 1, sync and home:
       the cards rise, and a q lands on the number of repeats. Once, then it rests; transform and opacity style moves only,
       no code per frame. Measured with the CPU slowed 6x at 360x640 and 390x844: 60 frames a second, worst frame 18 ms
 - [x] Prince looked (21 Dec): wanted a new front page, scrolling like on a PC, and a much smaller "add your papers" box.
-      Now: big headline on paper, two buttons in one row, the papers behind a violet panel that peeks over the bar, and
-      below it the story (`PhoneStory.tsx`): every question read, same question in three years, the pattern, your turn.
+      Now: big headline on paper, two buttons in one row, the papers behind a panel that peeks over the bar, and
+      below it the story (`PhoneStory.tsx`): same question in three years, every question read, the pattern, your turn.
       It is also under the subject cards. The browser scrolls it, no scroll code of ours: 60 frames a second at 6x slower
-- [ ] Prince has looked at the scrolling phone home
+- [x] Prince looked again (21 Dec): the four thin papers with the red line were unattractive, he wanted a hook. Now four big
+      tilted year cards, the same q turning up on each ("new here" to "main character"), and a tab that asks "okay, who is
+      this q?". The first panel below answers it, and the cards slide apart as you scroll
+- [ ] Prince has looked at the year cards
 
 Part 2, study pages in the new look: radar, repeats, mock, practice, Wrapped, own subjects and papers. Also:
 - [ ] `/upload` only offers our subjects; a student's own subject has its paper form at `/s/<code>/add`. One way in for both
