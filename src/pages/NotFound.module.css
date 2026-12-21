@@ -26,6 +26,10 @@
   letter-spacing: -0.06em;
 }
 
+.failed {
+  margin-top: auto;
+}
+
 .accent {
   color: var(--white);
 }
@@ -35,6 +39,9 @@
   align-items: center;
   min-height: 58px;
   padding: 0 30px 2px;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
@@ -125,6 +132,10 @@
     font-size: min(7.6vw, 14vh, 150px);
     line-height: 0.94;
     letter-spacing: -0.06em;
+  }
+
+  .page .failed {
+    margin-top: auto;
   }
 
   .page .home {
