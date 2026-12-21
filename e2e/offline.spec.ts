@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
+import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -14,8 +15,17 @@ let server: ChildProcess;
 let dataDir: string;
 let base: string;
 
-test.beforeEach(async ({}, info) => {
-  const port = 3200 + info.parallelIndex;
+/** A port nobody uses. With a fixed one, two test runs side by side answered for each other. */
+const freePort = () =>
+  new Promise<number>((done) => {
+    const probe = createServer().listen(0, () => {
+      const { port } = probe.address() as AddressInfo;
+      probe.close(() => done(port));
+    });
+  });
+
+test.beforeEach(async () => {
+  const port = await freePort();
   base = `http://localhost:${port}`;
   dataDir = mkdtempSync(join(tmpdir(), "dejaq-offline-"));
   server = spawn(process.execPath, ["server-dist/server/index.js"], {
