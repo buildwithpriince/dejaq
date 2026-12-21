@@ -14,18 +14,19 @@
 // Everything in the story is made up (example.ts), so it fits any subject at any university.
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { APP_NAME } from "@shared/brand";
 import { EXAMPLE_CODE } from "@shared/catalog";
 import { Disclaimer } from "../../components/Disclaimer";
 import { ArrowRight } from "../../components/Icons";
 import { TopLinks } from "../../components/nav/Nav";
 import { cx, vars } from "../../components/stamp/style";
-import { marks, plural, yy } from "../../lib/format";
+import { marks, plural } from "../../lib/format";
 import type { MySubject } from "../../lib/mine";
 import { useMedia } from "../../lib/useMedia";
 import { EXAMPLE, WALL } from "./example";
 import { HOLE, headlineAt, LETTERS, Q } from "./headline";
+import { Looks, LookSwitch } from "./Looks";
 import { Opening } from "./Opening";
 import styles from "./DesktopHome.module.css";
 
@@ -51,6 +52,7 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
   const stage = useRef<HTMLDivElement>(null);
   const still = useMedia(REDUCED);
   const scene = useStage(track, stage, still);
+  const look = useSearchParams()[0].get("look") ?? "1"; // PREVIEW
 
   const toStory = () => {
     const el = track.current;
@@ -69,7 +71,11 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
         <div ref={stage} className={styles.stage} data-scene={scene}>
           <Story scene={scene} />
           <Cover />
-          <Opening active={scene === 0} still={still} start={start} returning={cards.length > 0} onHow={toStory} />
+          {look === "old" ? (
+            <Opening active={scene === 0} still={still} start={start} returning={cards.length > 0} onHow={toStory} />
+          ) : (
+            <Looks look={look} active={scene === 0} still={still} start={start} returning={cards.length > 0} onHow={toStory} />
+          )}
 
           <h1 className={styles.logo} aria-label={APP_NAME}>
             <span aria-hidden="true">
@@ -89,6 +95,7 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
       </section>
 
       <Subjects cards={cards} start={start} onRetry={onRetry} />
+      <LookSwitch look={look} />
     </main>
   );
 }
@@ -305,7 +312,7 @@ function Story({ scene }: { scene: number }) {
 
       <div className={copy(2)}>
         <h2 className={styles.title}>
-          <Words>same question. three different years.</Words>
+          <Words>same question. three different papers.</Words>
         </h2>
         <p className={styles.sub}>The wording changes, the question doesn't. We call these repeat offenders.</p>
       </div>
@@ -315,7 +322,7 @@ function Story({ scene }: { scene: number }) {
       <ol className={styles.twins} aria-hidden={scene !== 2}>
         {askings.map(({ year, text: [before, shared, after] }, i) => (
           <li key={year} style={vars({ i, side: i % 2 ? 1 : -1 })}>
-            <b>{year}</b>
+            <b>Q{[2, 5, 1][i]}</b>
             <p>
               <span>{before}</span>
               <span data-words={`${topic}|${year}`}>{shared}</span>
@@ -329,7 +336,7 @@ function Story({ scene }: { scene: number }) {
         <h2 className={styles.title}>
           <Words>now zoom out. that's the pattern.</Words>
         </h2>
-        <p className={styles.sub}>Every topic, every year, with its marks. The greener the square, the more marks it got.</p>
+        <p className={styles.sub}>Every topic, every paper, with its marks. The greener the square, the more marks it got.</p>
         <Link to={`/s/${EXAMPLE_CODE}`} className={cx(styles.lockIn, styles.light)} viewTransition>
           try a real one
           <Arrow />
@@ -338,8 +345,8 @@ function Story({ scene }: { scene: number }) {
       </div>
       <div className={styles.pattern} aria-hidden="true">
         <span />
-        {years.map((y) => (
-          <b key={y}>{yy(y)}</b>
+        {years.map((y, i) => (
+          <b key={y}>{i + 1}</b>
         ))}
         {topics.map((t, r) => (
           <div key={t.topic} className={styles.row} style={vars({ r })}>
@@ -377,9 +384,9 @@ const Wall = () => (
   <div className={styles.wall} aria-hidden="true">
     {WALL.map((row, r) => (
       <p key={r} style={vars({ r, way: r % 2 ? 1 : -1 })}>
-        {row.map(([year, text]) => (
+        {row.map(([, text], i) => (
           <span key={text}>
-            <b>{yy(year)}</b>
+            <b>Q{((r * 3 + i * 2) % 7) + 1}</b>
             {text}
           </span>
         ))}
