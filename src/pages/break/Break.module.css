@@ -1,4 +1,4 @@
-/* Mockup B2-Break. The board takes whatever height is left, so the game and the
+/* The board takes whatever height is left, so the game and the
    end button fit on one screen without scrolling. */
 
 .playing {
@@ -7,12 +7,12 @@
 }
 
 .pill {
-  padding: 6px 12px;
-  border: 3px solid var(--white);
+  padding: 7px 15px 9px;
   border-radius: 999px;
-  background: var(--lime);
-  box-shadow: var(--sticker-shadow);
-  font-size: 13px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 16px;
+  letter-spacing: -0.02em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -26,9 +26,9 @@
 }
 
 .kicker {
-  margin: 14px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  margin: 14px 0 4px;
+  font-size: 16px;
+  letter-spacing: -0.02em;
   font-weight: 700;
 }
 
@@ -38,10 +38,10 @@
 
 .title {
   margin: 0;
-  font-size: clamp(36px, 11.8vw, 46px);
-  line-height: 0.96;
+  font-size: min(12.4vw, 84px);
+  line-height: 0.92;
   font-weight: var(--weight-black);
-  letter-spacing: -0.052em;
+  letter-spacing: -0.06em;
 }
 
 .streak {
@@ -51,14 +51,16 @@
 
 .streak b {
   display: block;
-  font-size: 40px;
-  line-height: 40px;
-  letter-spacing: -1.5px;
+  font-size: 58px;
+  font-weight: var(--weight-black);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
 }
 
 .streak span {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .wind {
@@ -67,9 +69,9 @@
   align-items: center;
   gap: 6px;
   margin: 10px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .wind svg {
@@ -84,7 +86,9 @@
   flex: 1;
   min-height: 0;
   width: 100%;
-  margin-top: 4px;
+  margin-top: 8px;
+  border-radius: 26px;
+  background: var(--paper);
   object-fit: contain;
   cursor: grab;
   touch-action: none;
@@ -93,10 +97,10 @@
 }
 
 .said {
-  margin: 4px 0 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  margin: 8px 0;
+  font-size: 18px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
   text-align: center;
 }
 
@@ -113,15 +117,26 @@
   font-weight: var(--weight-black);
   letter-spacing: -0.03em;
   text-align: center;
-  color: var(--stamp-red-ink);
 }
 
 .rule {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   text-align: center;
-  color: var(--ink-soft);
+}
+
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--sky);
+  }
+
+  .score {
+    margin-inline: 4px;
+  }
 }
 
 /* ---------- PC: the game gets its own tall panel, the score stands beside it */
@@ -165,19 +180,19 @@
   }
 
   .streak span {
-    font-size: 15px;
+    font-size: 19px;
   }
 
   .wind {
     grid-column: 1;
     justify-content: flex-start;
-    font-size: 15px;
+    font-size: 19px;
   }
 
   .said {
     grid-column: 1;
     margin-top: 2vh;
-    font-size: 15px;
+    font-size: 26px;
     text-align: left;
   }
 
@@ -188,7 +203,6 @@
     margin: 0;
     padding: 14px 0;
     border-radius: var(--panel);
-    background: var(--paper);
   }
 
   .foot {
@@ -202,7 +216,7 @@
   }
 
   .rule {
-    color: var(--ink);
+    font-size: 16px;
     text-align: left;
   }
 }

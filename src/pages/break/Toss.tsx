@@ -110,7 +110,7 @@ function draw(ctx: CanvasRenderingContext2D, shot: Shot | null, aim: number, fan
     ctx.lineTo(r * 0.5, -r * 0.45);
     ctx.stroke();
     ctx.fillStyle = "#6a665d";
-    ctx.font = `${Math.round(r * 0.3)}px "Space Mono", monospace`;
+    ctx.font = `${Math.round(r * 0.3)}px "Bricolage Grotesque Variable", sans-serif`;
     ctx.textAlign = "center";
     ctx.fillText("Q.4 (b)", 0, r * 0.55);
     ctx.restore();
@@ -257,7 +257,7 @@ export function Toss({ over }: { over: boolean }) {
     <>
       <div className={styles.score}>
         <div>
-          <p className={styles.kicker}>BRAIN BREAK</p>
+          <p className={styles.kicker}>brain break</p>
           <h1 className={styles.title}>paper toss</h1>
         </div>
         <p className={styles.streak}>
