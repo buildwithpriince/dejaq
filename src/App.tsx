@@ -17,6 +17,26 @@ const page = <M,>(load: () => Promise<M>, pick: (m: M) => ComponentType): Pick<R
 const subject = () => import("./pages/subject/parts");
 const own = () => import("./pages/own/parts");
 const you = () => import("./pages/you/parts");
+const focus = () => import("./pages/focus/Focus");
+const squad = () => import("./pages/squad/Squad");
+const passport = () => import("./pages/passport/Passport");
+
+/**
+ * The places a first-time visitor taps next are fetched while the phone is idle, one at a time,
+ * so the first tap there doesn't wait for a download. Not on Data Saver, and never before home has loaded.
+ */
+function warmUp() {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const queue = [subject, focus, squad, passport];
+  const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+  const next = () => {
+    const load = queue.shift();
+    if (load) void load().catch(() => undefined).then(() => idle(next, { timeout: 8000 }));
+  };
+  idle(next, { timeout: 8000 });
+}
+if (document.readyState === "complete") warmUp();
+else window.addEventListener("load", warmUp, { once: true });
 
 const router = createBrowserRouter([
   {
@@ -41,11 +61,11 @@ const router = createBrowserRouter([
       { path: "/s/:code/topics", ...page(own, (m) => m.EditTopics) },
       { path: "/subjects", ...page(own, (m) => m.Subjects) },
       { path: "/subjects/new", ...page(own, (m) => m.NewSubject) },
-      { path: "/focus", ...page(() => import("./pages/focus/Focus"), (m) => m.default) },
+      { path: "/focus", ...page(focus, (m) => m.default) },
       { path: "/break", ...page(() => import("./pages/break/Break"), (m) => m.default) },
-      { path: "/squad", ...page(() => import("./pages/squad/Squad"), (m) => m.default) },
+      { path: "/squad", ...page(squad, (m) => m.default) },
       { path: "/squad/join/:code", ...page(() => import("./pages/squad/Join"), (m) => m.default) },
-      { path: "/passport", ...page(() => import("./pages/passport/Passport"), (m) => m.default) },
+      { path: "/passport", ...page(passport, (m) => m.default) },
       { path: "/passport/stamps", ...page(() => import("./pages/passport/Stamps"), (m) => m.default) },
       { path: "/start", ...page(you, (m) => m.Start) },
       { path: "/account", ...page(you, (m) => m.Account) },
