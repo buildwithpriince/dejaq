@@ -96,10 +96,22 @@ export default function Privacy() {
               <dt>papers you add</dt>
               <dd>
                 An AI service, {AI_READER}, reads the file, so it goes to them too. For your radar we keep the questions, the year and your topic
-                picks. Only you see them, and the file is deleted once it's read. An old paper you send for an unlock is kept until we've reviewed
+                picks. Only you see them, and the file is deleted once it's read. Papers in a subject you added yourself are shared, see below. An old paper you send for an unlock is kept until we've reviewed
                 it, and stays if it's approved. Photos are redrawn on your device first, so the place they were taken isn't sent.
               </dd>
             </div>
+            {accountsOn && (
+              <div>
+                <dt>subjects you add, and papers you share</dt>
+                <dd>
+                  The subject's name, its topics, and the papers in it. A paper is shared with students of the same university, course and branch who have
+                  that subject, unless you tick "keep it private". They see pictures of its pages, the questions and the topics, never who added it.
+                  You see every page first and can cover parts of it: what you cover is gone before it is sent. Of a private paper no picture is
+                  kept. You can stop sharing one or delete it any time. We also keep who said a paper is real or reported it, and show only how many.
+                  The syllabus you send goes to {AI_READER} and isn't kept. All of this is stored at Supabase.
+                </dd>
+              </div>
+            )}
             <div>
               <dt>your network, briefly</dt>
               <dd>
@@ -119,7 +131,7 @@ export default function Privacy() {
       </div>
 
       <p className={styles.about}>
-        déjà q is a student project, not affiliated with MSU Baroda. Papers are shared by students for revision.
+        déjà q is a student project, not affiliated with MSU Baroda or any other university. Papers are shared by students for revision.
         {accountsOn && (
           <>
             {" "}
@@ -137,7 +149,10 @@ export default function Privacy() {
 
 type State = "idle" | "sure" | "busy" | "gone" | "nothing" | "failed";
 
+const KEPT = " Papers you shared with your course stay there without any link to you. Don't want that? Delete them first, on their own page.";
+
 function Delete() {
+  const accountsOn = useAccountsOn();
   const [state, setState] = useState<State>("idle");
   const run = async () => {
     setState("busy");
@@ -159,8 +174,8 @@ function Delete() {
             : state === "failed"
               ? "that didn't work, nothing was deleted. check your connection and try again."
               : state === "idle"
-                ? "Login, course, phone number, alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go."
-                : "This can't be undone, and it counts for every device you're logged in on. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting."}
+                ? `Login, course, phone number, alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go.${accountsOn ? KEPT : ""}`
+                : `This can't be undone, and it counts for every device you're logged in on. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting.${accountsOn ? KEPT : ""}`}
       </p>
       <div className={styles.choices}>
         {over ? (
