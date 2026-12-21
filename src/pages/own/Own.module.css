@@ -28,7 +28,12 @@
   margin-top: 24px;
 }
 
-.lists h2 {
+.ours {
+  margin-top: 34px;
+}
+
+.lists h2,
+.ours h2 {
   margin: 0;
   font-size: 22px;
   font-weight: var(--weight-black);
@@ -431,7 +436,7 @@
 
   .gate {
     max-width: 760px;
-    margin: 4vh 0 auto;
+    margin: 4vh 0 0;
   }
 
   .gate p {
@@ -456,7 +461,22 @@
     margin-top: clamp(22px, 4vh, 44px);
   }
 
-  .lists h2 {
+  .ours {
+    margin-top: clamp(30px, 6vh, 64px);
+  }
+
+  .ours .rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 12px;
+  }
+
+  .ours .rows li > a {
+    height: 100%;
+  }
+
+  .lists h2,
+  .ours h2 {
     font-size: clamp(26px, 2vw, 38px);
   }
 

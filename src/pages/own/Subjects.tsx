@@ -1,31 +1,107 @@
-// /subjects: the subjects this student added or joined, and the ones their course has.
+// /subjects: the subjects this student added or joined, the ones their course has, and ours.
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import type { OwnSubjectRow } from "@shared/own";
+import type { SubjectSummary } from "@shared/types";
 import { ChevronRight } from "../../components/Icons";
 import { cx } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
 import { joinSubject, useOwnList } from "../../lib/own";
-import { HttpError } from "../../lib/subjects";
+import { HttpError, useAccountsOn, useSubjects } from "../../lib/subjects";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
 import styles from "./Own.module.css";
 
 export default function Subjects() {
-  const [list, reload] = useOwnList();
+  const subjects = useSubjects();
+  const accountsOn = useAccountsOn();
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop />
       <h1 className={you.title}>
         your subjects<span>.</span>
       </h1>
-      <p className={you.lead}>Any subject, any university. Add it once, and students in the same course and semester can use it too.</p>
+      {subjects.state === "loading" && <p role="status">finding your subjects…</p>}
+      {accountsOn && (
+        <>
+          <p className={you.lead}>Any subject, any university. Add it once, and students in the same course and semester can use it too.</p>
+          <Own />
+        </>
+      )}
+      {subjects.state === "error" && <p role="status">That didn't load. Check your connection and refresh.</p>}
+      {subjects.state === "ready" && <Ours list={subjects.data} />}
+    </main>
+  );
+}
+
+function Own() {
+  const [list, reload] = useOwnList();
+  return (
+    <>
       {list.state === "loading" && <p role="status">finding your subjects…</p>}
       {list.state === "error" && <NotNow status={list.status} next="/subjects" onRetry={reload} />}
       {list.state === "ready" && !list.data.ready && <TellUsFirst next="/subjects" />}
       {list.state === "ready" && list.data.ready && <Lists mine={list.data.mine} course={list.data.course} onChange={reload} />}
-    </main>
+    </>
+  );
+}
+
+/** The subjects we made ourselves. They work without a login. */
+function Ours({ list }: { list: SubjectSummary[] }) {
+  const locked = list.filter((s) => s.status === "locked").length;
+  return (
+    <section aria-labelledby="ours" className={styles.ours}>
+      <h2 id="ours">ready to use</h2>
+      <p className={styles.none}>Made by us from MSU Baroda papers. No login needed.</p>
+      <ul className={styles.rows}>
+        {list
+          .filter((s) => s.status === "open")
+          .map((s) => (
+            <li key={s.code}>
+              <Link to={`/s/${s.code}`}>
+                <span>
+                  <b>{s.name}</b>
+                  <small>
+                    {plural(s.papers ?? 0, "paper")} · {plural(s.questions ?? 0, "question")}
+                  </small>
+                </span>
+                <ChevronRight />
+              </Link>
+            </li>
+          ))}
+        {locked > 0 && (
+          <li>
+            <Link to="/unlock">
+              <span>
+                <b>{plural(locked, "locked subject")}</b>
+                <small>bring 2 friends or an old paper</small>
+              </span>
+              <span className={styles.go}>declassify</span>
+            </Link>
+          </li>
+        )}
+        <li>
+          <Link to="/upload">
+            <span>
+              <b>got a paper for one of these?</b>
+              <small>get a radar made from it, only for you</small>
+            </span>
+            <ChevronRight />
+          </Link>
+        </li>
+      </ul>
+      {list.some((s) => s.status === "soon") && (
+        <p className={styles.none}>
+          Papers landing soon:{" "}
+          {list
+            .filter((s) => s.status === "soon")
+            .map((s) => s.shortName)
+            .join(", ")}
+          .
+        </p>
+      )}
+    </section>
   );
 }
 
