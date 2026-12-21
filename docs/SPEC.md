@@ -150,7 +150,7 @@ question texts side by side; Prince confirms by hand. "Explain stack" and
   removes `_` before checking a blocklist of offensive words (`server/lib/aliasFilter.ts`).
   Short words that also sit inside normal words and names only count on their own.
 - **Accounts are optional.** Everything works with an anonymous device. "log in" on the passport and
-  the alias page opens `/account`: Google login through Supabase, then one form with alias, college
+  the alias page opens `/account`: Google login (our server asks Google, Supabase keeps the user), then one form with alias, college
   (search, or add yours), who sets the exam paper (a university, or the college itself if it is
   autonomous), course, branch, semester and an optional phone number.
 - Logging in keeps what the browser did: a first login turns the anonymous device into the account,
@@ -162,7 +162,7 @@ question texts side by side; Prince confirms by hand. "Explain stack" and
   branch and semester find it and can join. It gets the same radar, repeats, mock, practice, Wrapped and receipt, plus
   a papers page. Papers are shared with the course unless kept private; others see pages, questions and topics,
   never who added them, and can say "it's the real paper" or report it. Rules: `docs/PLAN-ACCOUNTS.md`.
-- Without `SUPABASE_URL` and `SUPABASE_SECRET_KEY` no login shows anywhere. When Supabase is down,
+- Without the two `SUPABASE_*` and two `GOOGLE_CLIENT_*` variables no login shows anywhere. When Supabase is down,
   only the account page stops working.
 - `/privacy`: what we store (alias, device id hash, study activity, squad
   membership, uploaded papers, and for a login what Google sends, the course and the phone number if

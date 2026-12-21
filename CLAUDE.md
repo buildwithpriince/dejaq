@@ -44,7 +44,7 @@ So: a single Node app where Express serves both `/api/*` and the built Vite SPA.
   Never write data next to the code; it is wiped on redeploy.
 - Accounts: Supabase (Google login, plus Postgres for `profiles`, `colleges`, and the subjects and papers students add). Only our server
   calls it, with plain `fetch` (`server/lib/db/supabase.ts`); no Supabase code or key in the
-  browser. Env vars `SUPABASE_URL` and `SUPABASE_SECRET_KEY`; without them login is off and
+  browser. Env vars `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; without all four login is off and
   hidden. Alias, squads, focus, aura and unlocks stay in SQLite, so they work when Supabase is
   down. Setup steps: `docs/SETUP-ACCOUNTS.md`.
 - Validation: `zod` on every request body, query and AI response.
@@ -155,9 +155,10 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   Supabase user. Each logged-in browser has its own cookie and its own row in `account_sessions`
   (10 at most). Logging in joins the browser's anonymous data to the account (`mergeDevice`) and
   must never earn anything twice: a new table with a `device_id` needs its rule there.
-- Google login is the PKCE flow on our server (`server/lib/login.ts`): state and verifier live in a
+- Google login is the PKCE flow on our server (`server/lib/login.ts`), straight to Google so its page names our
+  address and not `<ref>.supabase.co`; Supabase then checks Google's signed note, nonce included. State and verifier live in a
   10-minute `httpOnly` cookie, the way back is built from `APP_URL` or our own host, never from the
-  Host header, and Supabase's tokens are dropped at once, never stored or sent to the browser.
+  Host header, and Google's and Supabase's tokens are dropped at once, never stored or sent to the browser.
 - Who may see a student's subject or paper is decided in one place, `supabase/migrations/002_subjects.sql`. No answer ever
   says who added a paper, and one a student may not see answers 404 like one that doesn't exist.
 - Supabase tables: row level security on, no policies, and only `service_role` may run our

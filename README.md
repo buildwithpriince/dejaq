@@ -43,7 +43,7 @@ npm start
 ```
 
 Settings are env vars, listed in [.env.example](.env.example). Uploading papers needs the
-three `AI_*` variables, and logging in needs the two `SUPABASE_*` ones
+three `AI_*` variables, and logging in needs the two `SUPABASE_*` and two `GOOGLE_*` ones
 ([docs/SETUP-ACCOUNTS.md](docs/SETUP-ACCOUNTS.md)). Everything else works without them.
 
 ## Check it

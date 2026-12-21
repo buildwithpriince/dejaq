@@ -8,9 +8,8 @@ shows anywhere. Never paste a key in chat, in a file that git sees, or in the br
 1. Create a project at supabase.com. Pick the region **Mumbai (ap-south-1)**.
 2. **SQL Editor** > new query > paste all of `supabase/migrations/001_accounts.sql` > Run. It should say
    "Success". Then the same with `002_subjects.sql`. Each one once only, in this order.
-3. **Authentication > URL Configuration**
-   - Site URL: `https://dejaq.embarko.app`
-   - Redirect URLs, add both: `https://dejaq.embarko.app/api/auth/callback**` and `http://localhost:3000/**`
+3. **Authentication > URL Configuration**: Site URL `https://dejaq.embarko.app`. No redirect URLs needed: Google
+   sends students straight back to us.
 4. **Authentication > Sign In / Providers**: turn **Email** off. Google comes next.
 
 ## 2. Google login
@@ -18,25 +17,31 @@ shows anywhere. Never paste a key in chat, in a file that git sees, or in the br
 1. In console.cloud.google.com make a project, then open **Google Auth Platform**.
 2. Branding: app name `déjà q`, your support email. Audience: **External**, then **Publish app**. While it
    says "Testing", only the test users you list can log in.
-3. Clients > create > **Web application**. Authorised redirect URI:
-   `https://<your project ref>.supabase.co/auth/v1/callback` (Supabase shows it on its Google page).
-4. Copy the client ID and the client secret into Supabase, **Sign In / Providers > Google**, and turn it on.
+3. Clients > create > **Web application**. Authorised redirect URIs, exactly these:
+   - `https://dejaq.embarko.app/api/auth/callback`
+   - `http://localhost:3000/api/auth/callback`
+   - `http://localhost:5173/api/auth/callback` (only for `npm run dev`)
+4. Copy the client ID and the client secret into Supabase, **Sign In / Providers > Google**, and turn it on. Supabase
+   uses the ID to check that a login was made for us. Leave "Skip nonce checks" off.
 
-Google's page will say "continue to <project ref>.supabase.co". Showing `déjà q` there needs a paid
-Supabase domain, so we leave it.
+Google's page names the domain it sends students back to, so ours and not `<project ref>.supabase.co`. It shows the
+name `déjà q` only after Google's brand check, and that needs a domain we own: `embarko.app` belongs to Embarko.
 
 ## 3. Keys
 
 From Supabase, **Project Settings**: the project URL, and under **API Keys** a **secret key** (`sb_secret_...`).
-Not the publishable one.
+Not the publishable one. From Google Cloud, **Clients**: the client ID and the client secret. Login needs all four.
 
 | Variable | Where | Value |
 |---|---|---|
 | `SUPABASE_URL` | Embarko's App setup tab, and the local `.env` | `https://<project ref>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | the same two places | the secret key |
-| `APP_URL` | only the local `.env`, only with `npm run dev` | `http://localhost:5173` (add `http://localhost:5173/**` to the Redirect URLs too) |
+| `GOOGLE_CLIENT_ID` | the same two places | ends in `.apps.googleusercontent.com` |
+| `GOOGLE_CLIENT_SECRET` | the same two places | starts with `GOCSPX-` |
+| `APP_URL` | only the local `.env`, only with `npm run dev` | `http://localhost:5173` |
 
-Anyone with the secret key can read every profile. If it ever leaks, delete it in Supabase and make a new one.
+Anyone with the secret key can read every profile. If it ever leaks, delete it in Supabase and make a new one. The same goes for the
+Google secret, in Google Cloud.
 
 ## 4. The college list
 
