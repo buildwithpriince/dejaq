@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { CATALOG } from "@shared/catalog";
 import { ChevronLeft, ChevronRight, CloseIcon, ShareIcon } from "../components/Icons";
 import { CardFrame } from "../components/share/CardFrame";
 import { ShareSheet } from "../components/share/ShareSheet";
+import { Campus } from "../components/stamp/PassportStamp";
 import { cx, vars } from "../components/stamp/style";
-import { useSubject } from "../lib/subjects";
+import { useSubjectPage } from "../lib/subjects";
 import { PC, useMedia } from "../lib/useMedia";
 import NotFound from "./NotFound";
 import { SLIDES, type WrappedData } from "./wrapped/content";
@@ -13,8 +13,7 @@ import styles from "./wrapped/Wrapped.module.css";
 
 export default function Wrapped() {
   const { code } = useParams();
-  const entry = CATALOG.find((c) => c.code === code);
-  const view = useSubject(entry ? code : undefined);
+  const { entry, view, isOwn } = useSubjectPage(code);
   if (!entry) return <NotFound />;
   if (view.state !== "ready") {
     return (
@@ -28,7 +27,11 @@ export default function Wrapped() {
       </main>
     );
   }
-  return <Story d={{ ...view.data, entry }} />;
+  return (
+    <Campus.Provider value={isOwn ? "PYQ" : "MSU"}>
+      <Story d={{ ...view.data, entry }} />
+    </Campus.Provider>
+  );
 }
 
 function Story({ d }: { d: WrappedData }) {

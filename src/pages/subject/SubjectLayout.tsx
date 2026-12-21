@@ -1,28 +1,34 @@
 import { useEffect, useRef } from "react";
-import { Link, NavLink, Outlet, useLocation, useParams } from "react-router";
-import { CATALOG } from "@shared/catalog";
+import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from "react-router";
 import { ChevronLeft } from "../../components/Icons";
 import { TopLinks } from "../../components/nav/Nav";
 import { Sticker } from "../../components/stamp";
+import { cx } from "../../components/stamp/style";
+import { Campus } from "../../components/stamp/PassportStamp";
 import { clock, useFocus } from "../../lib/focus";
-import { useSubject } from "../../lib/subjects";
+import { useOwn } from "../../lib/own";
+import { useSubjectPage } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
+import { NotNow } from "../own/Subjects";
 import { InviteStrip } from "../you/InviteStrip";
 import type { SubjectContext } from "./context";
 import styles from "./Subject.module.css";
 
-const TABS = [
+type Tab = { to: string; label: string; short?: string; end: boolean; title: string };
+const TABS: Tab[] = [
   { to: "", label: "radar", end: true, title: "what keeps coming back" },
   { to: "repeats", label: "repeat offenders", short: "repeats", end: false, title: "seen these q’s before" },
   { to: "mock", label: "mock paper", short: "mock", end: false, title: "your practice paper" },
   { to: "practice", label: "practice", end: false, title: "lock in" },
 ];
+/** Only a subject a student added has papers you can look at and add to. */
+const PAPERS: Tab = { to: "papers", label: "papers", end: false, title: "what it's built on" };
 
 export default function SubjectLayout() {
   const { code } = useParams();
-  const entry = CATALOG.find((c) => c.code === code);
-  const view = useSubject(entry ? code : undefined);
+  const { entry, view, isOwn } = useSubjectPage(code);
+  const own = useOwn(isOwn ? code : undefined);
   const tabs = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const pc = useMedia(PC);
@@ -35,14 +41,19 @@ export default function SubjectLayout() {
     if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
   }, [pathname, view.state]);
 
-  if (!entry) return <NotFound />;
+  const onPapers = pathname.endsWith("/papers");
+  if (!entry || (onPapers && !isOwn)) return <NotFound />;
+  // Nothing to count yet: its papers page is the only page it has.
+  const empty = isOwn && own.state === "ready" && view.state === "error";
+  if (empty && !onPapers) return <Navigate to={`/s/${entry.code}/papers`} replace />;
 
   // On a PC every tab has its own headline; phones keep the subject's name.
-  const tab = TABS.find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
+  const tabList = isOwn ? [...TABS, PAPERS] : TABS;
+  const tab = tabList.find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
 
   return (
-    <>
-      <InviteStrip code={entry.code} />
+    <Campus.Provider value={isOwn ? "PYQ" : "MSU"}>
+      {!isOwn && <InviteStrip code={entry.code} />}
       <main className={styles.page}>
         <div className={styles.topBar}>
           <Link to="/" aria-label="déjà q, back to home" className={styles.back}>
@@ -57,18 +68,20 @@ export default function SubjectLayout() {
           <TopLinks className={styles.places} />
           {pc && (
             <Sticker tone="ink" shape="tag" rotate={2} className={styles.badge}>
-              {entry.name}
+              {isOwn ? entry.shortName : entry.name}
             </Sticker>
           )}
         </div>
 
-        <h1 className={styles.title}>
-          {pc ? tab.title : entry.name}
+        <h1 className={cx(styles.title, empty && styles.wraps)}>
+          {pc && !empty ? tab.title : entry.name}
           <span className={styles.dot}>.</span>
         </h1>
 
         {view.state === "loading" && <p className={styles.status}>stamping the papers…</p>}
-        {view.state === "error" && (
+        {isOwn && own.state === "error" && <NotNow status={own.status} next={`/s/${entry.code}`} />}
+        {empty && <Outlet />}
+        {!isOwn && view.state === "error" && (
           <p className={styles.status}>
             {view.status === 403 ? (
               <>
@@ -91,13 +104,13 @@ export default function SubjectLayout() {
               <Sticker tone="white" mono rotate={1.5} to={`/s/${entry.code}/receipt`}>
                 PRINT RECEIPT
               </Sticker>
-              <Sticker tone="ink" mono rotate={-1} to="/focus" state={{ subject: entry.code }}>
+              <Sticker tone="ink" mono rotate={-1} to="/focus" state={isOwn ? null : { subject: entry.code }}>
                 {run?.kind === "focus" ? clock(run.shownMs) : run ? "ON BREAK" : "FOCUS"}
               </Sticker>
             </div>
 
             <nav ref={tabs} aria-label={`${entry.shortName} sections`} className={styles.tabs}>
-              {TABS.map((t) => (
+              {tabList.map((t) => (
                 <NavLink
                   key={t.label}
                   to={t.to ? `/s/${entry.code}/${t.to}` : `/s/${entry.code}`}
@@ -113,6 +126,6 @@ export default function SubjectLayout() {
           </>
         )}
       </main>
-    </>
+    </Campus.Provider>
   );
 }

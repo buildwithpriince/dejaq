@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { APP_HOST, APP_NAME } from "@shared/brand";
-import { buildMock, MOCK_MARKS, mockSlots, scoreMock, type Mock, type MockSlot } from "@shared/mock";
+import { MOCK_MARKS, mockSlots, scoreMock, tryMock, type Mock, type MockSlot } from "@shared/mock";
+import { mockFile, papersNow } from "@shared/own";
 import { computeRadar } from "@shared/radar";
 import type { MockFinishResponse, MockStartResponse } from "@shared/types";
 import { withUploads } from "@shared/upload";
@@ -19,23 +20,25 @@ import styles from "./Mock.module.css";
 import shared from "./Subject.module.css";
 
 export default function MockTab() {
-  const { subject, radar, entry } = useSubjectContext();
+  const { subject, radar, entry, own } = useSubjectContext();
   const [attempt, setAttempt] = useState<MockAttempt>(() => loadAttempt(entry.code));
   const { marks, seed, startedAt, endedAt, scored, scores } = attempt;
   // Your own papers join in. Once the clock runs, the ones it started with stay, whatever you upload meanwhile.
-  const [now] = useState(() => papersOf(entry.code));
+  // In a subject you added they are all the papers there are.
+  const [now] = useState(() => (own ? papersNow(own) : papersOf(entry.code)));
   const papers = startedAt === null ? now : attempt.papers;
   const pool = useMemo(() => {
-    const merged = withUploads(subject, papers, { sureOnly: true });
+    const merged = own ? mockFile(own, papers) : withUploads(subject, papers, { sureOnly: true });
     return merged === subject ? { subject, radar } : { subject: merged, radar: computeRadar(merged) };
-  }, [subject, radar, papers]);
-  const mock = useMemo(() => buildMock(pool.subject, pool.radar, { marks, seed }), [pool, marks, seed]);
+  }, [subject, radar, own, papers]);
+  const mock = useMemo(() => tryMock(pool.subject, pool.radar, { marks, seed }), [pool, marks, seed]);
   const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => saveAttempt(entry.code, attempt), [entry.code, attempt]);
 
-  const phase = startedAt === null ? "preview" : endedAt === null ? "running" : scored ? "result" : "marking";
-  const deadline = (startedAt ?? 0) + mock.minutes * 60_000;
+  // null: too few questions for these marks, which only happens in a subject you added.
+  const phase = startedAt === null || !mock ? "preview" : endedAt === null ? "running" : scored ? "result" : "marking";
+  const deadline = (startedAt ?? 0) + (mock?.minutes ?? 0) * 60_000;
 
   const update = (patch: Partial<MockAttempt>) => setAttempt((a) => ({ ...a, ...patch }));
 
@@ -52,7 +55,7 @@ export default function MockTab() {
   const begin = () => {
     const startedAt = Date.now();
     go({ startedAt, papers, runId: null, aura: null });
-    void startFocus({ kind: "focus", subject: entry.code });
+    void startFocus({ kind: "focus", subject: own ? null : entry.code });
     postMine<MockStartResponse>("/api/mock/start", { subject: entry.code }).then(
       // Only for this paper: you may have quit and started another meanwhile.
       ({ id }) => setAttempt((a) => (a.startedAt === startedAt ? { ...a, runId: id } : a)),
@@ -70,11 +73,11 @@ export default function MockTab() {
   };
 
   // Your first score of a paper goes in once. If that fails, it goes the next time you are here.
-  const score = scoreMock(mock, scores);
+  const score = mock ? scoreMock(mock, scores) : { obtained: 0, total: marks, percent: 0 };
   const sending = useRef<string | null>(null);
   const { runId } = attempt;
   useEffect(() => {
-    if (phase !== "result" || !runId || sending.current === runId) return;
+    if (!mock || phase !== "result" || !runId || sending.current === runId) return;
     sending.current = runId;
     postMine<MockFinishResponse>("/api/mock/finish", { mockId: runId, marksObtained: score.obtained, marksTotal: score.total }).then(
       (res) => {
@@ -86,7 +89,7 @@ export default function MockTab() {
         if (err instanceof HttpError && err.status === 404) setAttempt((a) => (a.runId === runId ? { ...a, runId: null } : a));
       },
     );
-  }, [phase, runId, score.obtained, score.total]);
+  }, [mock, phase, runId, score.obtained, score.total]);
 
   const setScore = (id: string, value: number | null) =>
     setAttempt((a) => {
@@ -125,20 +128,25 @@ export default function MockTab() {
                 shuffle
               </button>
             </div>
-            <div className={`${shared.actions} ${styles.noPrint}`}>
+            {!mock && (
+              <p role="status" className={shared.status}>
+                not enough questions for a paper of {marks} marks yet. try fewer marks, or <Link to={`/s/${entry.code}/add`}>add another paper</Link>.
+              </p>
+            )}
+            {mock && <div className={`${shared.actions} ${styles.noPrint}`}>
               <button type="button" className={shared.primary} onClick={begin}>
                 lock in · {hours(mock.minutes)}
               </button>
               <button type="button" className={shared.secondary} onClick={() => window.print()}>
                 print
               </button>
-            </div>
+            </div>}
           </div>
-          <Paper key={`${marks}-${seed}`} mock={mock} name={entry.name} />
+          {mock && <Paper key={`${marks}-${seed}`} mock={mock} name={entry.name} />}
         </div>
       )}
 
-      {phase === "running" && (
+      {mock && phase === "running" && (
         <div className={styles.layout} data-one-task="">
           <div className={styles.desk}>
             <Timer deadline={deadline} onEnd={() => finish(deadline)} />
@@ -155,7 +163,7 @@ export default function MockTab() {
         </div>
       )}
 
-      {phase === "marking" && (
+      {mock && phase === "marking" && (
         <Marking
           mock={mock}
           timeUp={endedAt !== null && endedAt >= deadline}
@@ -164,13 +172,13 @@ export default function MockTab() {
           onScore={setScore}
           onBack={() => {
             go({ endedAt: null });
-            void startFocus({ kind: "focus", subject: entry.code });
+            void startFocus({ kind: "focus", subject: own ? null : entry.code });
           }}
           onDone={() => go({ scored: true })}
         />
       )}
 
-      {phase === "result" && (
+      {mock && phase === "result" && (
         <Result
           mock={mock}
           scores={scores}

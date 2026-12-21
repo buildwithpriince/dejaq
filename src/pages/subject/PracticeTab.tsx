@@ -24,7 +24,7 @@ const BUTTONS: { rating: Rating; label: string; className: string | undefined }[
 type Save = { kind: "idle" | "busy" | "saved" | "error"; text?: string };
 
 export default function PracticeTab() {
-  const { subject, radar, entry } = useSubjectContext();
+  const { subject, radar, entry, own } = useSubjectContext();
   const deck = useMemo(() => buildDeck(subject, radar), [subject, radar]);
   const [states, setStates] = useState<ReadonlyMap<string, PracticeState> | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -141,7 +141,8 @@ export default function PracticeTab() {
       {card.question.unclear && <p className={styles.meta}>[?] means the scan was hard to read there.</p>}
       <p className={styles.meta}>
         {card.question.topic} · {card.question.marks} marks
-        <Report type="question" id={card.question.id} className={styles.flag} />
+        {/* in a student's subject the whole paper is reported, on its own page */}
+        {!own && <Report type="question" id={card.question.id} className={styles.flag} />}
       </p>
       {!pc && keyPoints}
     </article>

@@ -11,7 +11,9 @@ const STYLE_WORD = { theory: "theory", code: "code", numerical: "numericals", di
 const STYLE_SHORT = { theory: "THEORY", code: "CODE", numerical: "NUM", diagram: "DIAG" } as const;
 
 /** The full thermal receipt (B2-Receipt). */
-export function ReceiptPaper({ radar, entry, ink }: { radar: Radar; entry: CatalogEntry; ink: "live" | "print" }) {
+type Props = { radar: Radar; entry: CatalogEntry; campus: string; ink: "live" | "print" };
+
+export function ReceiptPaper({ radar, entry, campus, ink }: Props) {
   const lines = unitLines(radar);
   const split = [...radar.styleSplit].filter((s) => s.marks > 0).sort((a, b) => b.marks - a.marks);
   const top = split[0];
@@ -21,7 +23,7 @@ export function ReceiptPaper({ radar, entry, ink }: { radar: Radar; entry: Catal
     <div className={`dq-zigzag ${styles.paper}`} style={vars({ rot: deg(-1) })}>
       <p className={styles.brand}>déjà q</p>
       <p className={styles.center}>PYQ RECEIPT · {entry.name.toUpperCase()}</p>
-      <p className={styles.center}>PAPERS {radar.basedOn.years.join(" / ")} · MSU</p>
+      <p className={styles.center}>PAPERS {radar.basedOn.years.join(" / ")}{campus}</p>
 
       <hr className={styles.dash} />
       <table className={styles.table}>

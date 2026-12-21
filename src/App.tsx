@@ -6,6 +6,11 @@ import Break from "./pages/break/Break";
 import Focus from "./pages/focus/Focus";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import AddPaper from "./pages/own/AddPaper";
+import { EditTopics, NewSubject } from "./pages/own/EditSubject";
+import OwnPaperPage from "./pages/own/OwnPaperPage";
+import PapersTab from "./pages/own/PapersTab";
+import Subjects from "./pages/own/Subjects";
 import Passport from "./pages/passport/Passport";
 import Stamps from "./pages/passport/Stamps";
 import Receipt from "./pages/Receipt";
@@ -39,10 +44,16 @@ const router = createBrowserRouter([
           { path: "repeats", element: <RepeatsTab /> },
           { path: "mock", element: <MockTab /> },
           { path: "practice", element: <PracticeTab /> },
+          { path: "papers", element: <PapersTab /> },
         ],
       },
       { path: "/s/:code/wrapped", element: <Wrapped /> },
       { path: "/s/:code/receipt", element: <Receipt /> },
+      { path: "/s/:code/papers/:id", element: <OwnPaperPage /> },
+      { path: "/s/:code/add", element: <AddPaper /> },
+      { path: "/s/:code/topics", element: <EditTopics /> },
+      { path: "/subjects", element: <Subjects /> },
+      { path: "/subjects/new", element: <NewSubject /> },
       { path: "/focus", element: <Focus /> },
       { path: "/break", element: <Break /> },
       { path: "/squad", element: <Squad /> },

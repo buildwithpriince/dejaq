@@ -30,6 +30,7 @@
   font-size: 40px;
   line-height: 40px;
   text-wrap: balance;
+  overflow-wrap: anywhere; /* students name their own subjects */
   font-weight: var(--weight-black);
   letter-spacing: -2px;
 }
@@ -583,6 +584,13 @@
     letter-spacing: -0.055em;
     word-spacing: 0.04em;
     white-space: nowrap;
+  }
+
+  /* a student's own name for a subject, as long as they like */
+  .page .title.wraps {
+    grid-area: 2 / 1 / auto / 4;
+    font-size: min(5vw, 9vh, 96px);
+    white-space: normal;
   }
 
   .page .badge {

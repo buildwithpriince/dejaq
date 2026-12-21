@@ -11,7 +11,7 @@ import { OffenderCard } from "./OffenderCard";
 import styles from "./Subject.module.css";
 
 export default function RadarTab() {
-  const { radar, entry } = useSubjectContext();
+  const { radar, entry, own } = useSubjectContext();
   const pc = useMedia(PC);
   const years = radar.basedOn.years;
 
@@ -50,8 +50,8 @@ export default function RadarTab() {
 
         <Disclaimer className={styles.disclaimer} />
 
-        <Link to="/upload" className={cx(styles.textLink, styles.ownPaper)}>
-          got a paper of your own? add it
+        <Link to={own ? `/s/${entry.code}/add` : "/upload"} className={cx(styles.textLink, styles.ownPaper)}>
+          {own ? "got another paper? add it" : "got a paper of your own? add it"}
         </Link>
 
         <div className={cx(styles.actions, styles.next)}>

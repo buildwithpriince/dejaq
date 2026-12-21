@@ -10,7 +10,7 @@ import styles from "./Nav.module.css";
 
 const PLACES = [
   // On a PC the home page opens with the story, so this goes straight to the list.
-  { label: "subjects", to: "/", pcTo: "/#subjects", under: /^\/($|s\/|upload|unlock)/, Icon: PapersIcon },
+  { label: "subjects", to: "/", pcTo: "/#subjects", under: /^\/($|s\/|subjects|upload|unlock)/, Icon: PapersIcon },
   { label: "focus", to: "/focus", under: /^\/(focus|break)/, Icon: HourglassIcon },
   { label: "squad", to: "/squad", under: /^\/squad/, Icon: PeopleIcon },
   { label: "passport", to: "/passport", under: /^\/(passport|account)/, Icon: PassportIcon },

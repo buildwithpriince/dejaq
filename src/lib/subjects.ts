@@ -2,10 +2,13 @@
 // radar stats computed locally with the same shared code the server uses.
 
 import { useEffect, useMemo, useState } from "react";
+import { CATALOG, type CatalogEntry } from "@shared/catalog";
+import { asSubjectFile, OWN_CODE, type OwnSubject } from "@shared/own";
 import { computeRadar, type Radar } from "@shared/radar";
 import type { SubjectFile } from "@shared/subject";
 import type { SubjectsResponse, SubjectSummary } from "@shared/types";
 import { noteTotal, useAura } from "./aura";
+import { forgetOwn, useOwn } from "./own";
 
 export type Loadable<T> =
   | { state: "loading" }
@@ -31,7 +34,10 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 /** Drops everything loaded so far, so the next screen asks again (after an alias, an unlock or a delete). */
-export const forgetLoaded = () => cache.clear();
+export function forgetLoaded(): void {
+  cache.clear();
+  forgetOwn();
+}
 
 export class HttpError extends Error {
   constructor(public status: number) {
@@ -73,6 +79,12 @@ export function useAccountsOn(): boolean {
   return res.state === "ready" && res.data.accounts === true; // an offline copy from before has no such field
 }
 
+/** True when this browser is logged in. */
+export function useSignedIn(): boolean {
+  const res = useJson<SubjectsResponse>(LIST);
+  return res.state === "ready" && res.data.accounts === true && res.data.signedIn === true;
+}
+
 /** Lifetime aura as far as this device knows. */
 export function useAuraTotal(): number {
   const res = useJson<SubjectsResponse>(LIST);
@@ -80,7 +92,29 @@ export function useAuraTotal(): number {
   return total ?? (res.state === "ready" ? res.data.aura : 0);
 }
 
-export type SubjectView = { subject: SubjectFile; radar: Radar };
+/** own = set for a subject a student added. */
+export type SubjectView = { subject: SubjectFile; radar: Radar; own: OwnSubject | null };
+
+const NAME_SHORT = 24;
+/**
+ * What the pages of one subject need: ours or one a student added. No entry = no such subject.
+ * One without any papers yet is an error 404 here; its papers page still works.
+ */
+export function useSubjectPage(code: string | undefined): { entry: CatalogEntry | undefined; view: Loadable<SubjectView>; isOwn: boolean } {
+  const isOwn = OWN_CODE.test(code ?? "");
+  const listed = CATALOG.find((c) => c.code === code);
+  const ours = useSubject(listed ? code : undefined);
+  const own = useOwn(isOwn ? code : undefined);
+  const mine = useMemo((): Loadable<SubjectView> => {
+    if (own.state !== "ready") return own;
+    const subject = asSubjectFile(own.data.subject);
+    return subject ? { state: "ready", data: { subject, radar: computeRadar(subject), own: own.data.subject } } : { state: "error", status: 404 };
+  }, [own]);
+  if (!isOwn) return { entry: listed, view: ours, isOwn };
+  const name = own.state === "ready" ? own.data.subject.name : "your subject";
+  const shortName = name.length > NAME_SHORT ? `${name.slice(0, NAME_SHORT - 1).trim()}…` : name;
+  return { entry: { code: code!, name, shortName, access: "open" }, view: mine, isOwn };
+}
 
 export function useSubject(code: string | undefined): Loadable<SubjectView> {
   const valid = !!code && /^[a-z0-9]{2,8}$/.test(code);
@@ -88,5 +122,5 @@ export function useSubject(code: string | undefined): Loadable<SubjectView> {
   const radar = useMemo(() => (res.state === "ready" ? computeRadar(res.data) : null), [res]);
   if (!valid) return { state: "error", status: 404 };
   if (res.state !== "ready" || !radar) return res as Loadable<SubjectView>;
-  return { state: "ready", data: { subject: res.data, radar } };
+  return { state: "ready", data: { subject: res.data, radar, own: null } };
 }
