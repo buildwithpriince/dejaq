@@ -39,6 +39,9 @@ export function forgetLoaded(): void {
   forgetOwn();
 }
 
+/** After practising: home asks again which subjects you have started. */
+export const forgetList = (): void => void cache.delete(LIST);
+
 export class HttpError extends Error {
   constructor(public status: number) {
     super(`HTTP ${status}`);

@@ -1,41 +1,35 @@
 // The landing page on a PC (Phase 3.5). Phones and tablets get Home.tsx instead.
 //
 //   0 opening   "seen this q before?": the q bounces through the past papers (Opening.tsx)
-//   1 wall      you zoom through the hole of that q into a wall of real questions
+//   1 wall      you zoom through the hole of that q into a wall of questions
 //   2 repeat    the wall clears and the repeated question stays: its askings slide
 //               until the words they share line up
 //   3 pattern   those highlighted words shrink into the first squares of the radar
-//   then        the subject list slides over the stage
+//   then        your subjects slide over the stage
 //
 // One loop (useStage) turns the scroll position into a few CSS variables, the zoom
 // of the headline and the place of the highlights. Colours, layout and everything
 // that plays by itself are in DesktopHome.module.css.
 //
-// The copy never names a university: the subjects come from the data.
+// Everything in the story is made up (example.ts), so it fits any subject at any university.
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { Link, useLocation } from "react-router";
 import { APP_NAME } from "@shared/brand";
-import type { Question } from "@shared/subject";
-import type { SubjectSummary } from "@shared/types";
+import { EXAMPLE_CODE } from "@shared/catalog";
 import { Disclaimer } from "../../components/Disclaimer";
 import { ArrowRight } from "../../components/Icons";
 import { TopLinks } from "../../components/nav/Nav";
-import { Sticker } from "../../components/stamp";
 import { cx, vars } from "../../components/stamp/style";
 import { marks, plural, yy } from "../../lib/format";
-import { useSubject, type Loadable, type SubjectView } from "../../lib/subjects";
-import type { OwnSubjectRow } from "@shared/own";
 import { useMedia } from "../../lib/useMedia";
+import { EXAMPLE, WALL } from "./example";
 import { HOLE, headlineAt, LETTERS, Q } from "./headline";
 import { Opening } from "./Opening";
-import { sharedWords, splitAt } from "./sharedWords";
+import type { SubjectCard } from "./PhoneHome";
 import styles from "./DesktopHome.module.css";
 
 const SCENES = 3; // scroll distance after the hero, in scenes
-const ROWS = 7; // topics in the pattern
-const WALL_ROWS = 6;
-const NUMBER = ["no", "one", "two", "three", "four", "five", "six"];
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -43,46 +37,39 @@ const part = (t: number, from: number, length: number) => clamp01((t - from) / l
 const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
-type OwnProps = { mine: OwnSubjectRow[]; /** Students can log in here. */ ownOn: boolean };
-type Props = OwnProps & { subjects: Loadable<SubjectSummary[]>; alias: string | null | undefined; aura: number };
+type ListProps = {
+  cards: SubjectCard[];
+  /** Where adding papers begins for this student. */
+  start: string;
+  /** Set when the student's own subjects didn't load. */
+  onRetry: (() => void) | null;
+};
+type Props = ListProps & { alias: string | null | undefined; aura: number };
 
-export default function DesktopHome({ subjects, alias, aura, mine, ownOn }: Props) {
-  const list = subjects.state === "ready" ? subjects.data : [];
-  const first = list.find((s) => s.status === "open");
-  const view = useSubject(first?.code ?? "ds");
-  const story = first && view.state === "ready" && view.data.radar.repeatOffenders.length > 0 ? view.data : null;
-
+export default function DesktopHome({ cards, alias, aura, start, onRetry }: Props) {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const still = useMedia(REDUCED);
-  const scene = useStage(track, stage, story !== null, still);
-  const behavior = still ? "auto" : "smooth";
+  const scene = useStage(track, stage, still);
 
   const toStory = () => {
     const el = track.current;
-    if (el) window.scrollTo({ top: storyLength(el) / SCENES, behavior });
+    if (el) window.scrollTo({ top: storyLength(el) / SCENES, behavior: still ? "auto" : "smooth" });
   };
 
-  // The "subjects" link. Once the story is in, the list sits much lower, so this goes there again.
+  // The "subjects" link.
   const { hash, key } = useLocation();
-  const told = story !== null;
   useLayoutEffect(() => {
     if (hash === "#subjects") document.getElementById("subjects")?.scrollIntoView({ behavior: "instant" });
-  }, [hash, key, told]);
+  }, [hash, key]);
 
   return (
     <main className={styles.page}>
-      <section ref={track} className={story ? styles.track : undefined} aria-label="What déjà q does">
+      <section ref={track} className={styles.track} aria-label="What déjà q does">
         <div ref={stage} className={styles.stage} data-scene={scene}>
-          {story && first && <Story view={story} s={first} scene={scene} />}
+          <Story scene={scene} />
           <Cover />
-          <Opening
-            years={story?.radar.basedOn.years ?? []}
-            to={first ? `/s/${first.code}` : null}
-            active={scene === 0}
-            still={still}
-            onHow={story ? toStory : null}
-          />
+          <Opening active={scene === 0} still={still} start={start} returning={cards.length > 0} onHow={toStory} />
 
           <h1 className={styles.logo} aria-label={APP_NAME}>
             <span aria-hidden="true">
@@ -101,7 +88,7 @@ export default function DesktopHome({ subjects, alias, aura, mine, ownOn }: Prop
         </div>
       </section>
 
-      <Subjects subjects={subjects} mine={mine} ownOn={ownOn} />
+      <Subjects cards={cards} start={start} onRetry={onRetry} />
     </main>
   );
 }
@@ -131,7 +118,6 @@ function sceneAt(at: number, still: boolean): number {
 function useStage(
   track: RefObject<HTMLElement | null>,
   stage: RefObject<HTMLDivElement | null>,
-  on: boolean,
   still: boolean,
 ): number {
   const [scene, setScene] = useState(0);
@@ -148,7 +134,7 @@ function useStage(
 
     const target = () => {
       const length = storyLength(area);
-      const raw = on && length > 0 ? clamp01(-area.getBoundingClientRect().top / length) * SCENES : 0;
+      const raw = length > 0 ? clamp01(-area.getBoundingClientRect().top / length) * SCENES : 0;
       return still ? Math.round(raw) : raw;
     };
     const draw = (t: number) => {
@@ -192,7 +178,7 @@ function useStage(
       resized.disconnect();
       window.removeEventListener("scroll", wake);
     };
-  }, [track, stage, on, still]);
+  }, [track, stage, still]);
 
   return scene;
 }
@@ -299,62 +285,44 @@ class Chips {
 
 // ---------------------------------------------------------------- scenes 1 to 3
 
-function Story({ view, s, scene }: { view: SubjectView; s: SubjectSummary; scene: number }) {
-  const { subject, radar } = view;
-  const years = radar.basedOn.years.slice(-4);
-  const top = radar.repeatOffenders[0]!;
-  const yearOf = new Map(subject.papers.map((p) => [p.paperId, p.year]));
-  const twins = top.years
-    .slice(-4)
-    .map((year) => ({ year, q: subject.questions.find((q) => top.questionIds.includes(q.id) && yearOf.get(q.paperId) === year) }))
-    .filter((t): t is { year: number; q: Question } => t.q !== undefined);
-  const words = sharedWords(twins.map((t) => t.q.text));
-  const sorted = [...radar.topics].sort((a, b) => b.marks - a.marks || b.yearsAsked - a.yearsAsked);
-  const rows = sorted.slice(0, ROWS);
-  // the repeated question's topic is always in the picture: its highlights land there
-  if (!rows.some((t) => t.topic === top.topic)) rows.splice(-1, 1, sorted.find((t) => t.topic === top.topic)!);
-  const most = Math.max(1, ...radar.topics.flatMap((t) => years.map((y) => t.heat[y] ?? 0)));
+function Story({ scene }: { scene: number }) {
+  const { years, topics, topic, askings } = EXAMPLE;
+  const most = Math.max(...topics.flatMap((t) => t.marks));
   const copy = (n: number, extra?: string) => cx(styles.copy, extra, scene === n && styles.on);
 
   return (
     <div className={styles.inside}>
-      <Wall questions={subject.questions.map((q) => ({ id: q.id, text: q.text, year: yearOf.get(q.paperId) ?? 0 }))} />
+      <Wall />
       <div className={copy(1, styles.copyWall)}>
         <h2 className={styles.title}>
           <Words>every question, read.</Words>
         </h2>
         <p className={styles.sub}>
-          {subject.questions.length} real questions from {years.length} years of {s.name} papers, sorted by topic and weighed by
-          marks.
+          Add your past papers, any subject, any university. Every question gets sorted by topic and weighed by marks. The ones
+          here are made-up examples.
         </p>
       </div>
 
       <div className={copy(2)}>
         <h2 className={styles.title}>
-          <Words>{`same question. ${NUMBER[top.count] ?? top.count} different years.`}</Words>
+          <Words>same question. three different years.</Words>
         </h2>
-        <p className={styles.sub}>
-          {new Set(twins.map((t) => t.q.text)).size > 1 && "The wording and numbers change, the question doesn't. "}
-          We call these repeat offenders, and {s.name} has {radar.repeatOffenders.length}.
-        </p>
+        <p className={styles.sub}>The wording changes, the question doesn't. We call these repeat offenders.</p>
       </div>
-      {twins.map((t) => (
-        <span key={t.year} className={styles.chip} data-chip aria-hidden="true" />
+      {askings.map((a) => (
+        <span key={a.year} className={styles.chip} data-chip aria-hidden="true" />
       ))}
       <ol className={styles.twins} aria-hidden={scene !== 2}>
-        {twins.map((t, i) => {
-          const [before, shared, after] = splitAt(t.q.text, words);
-          return (
-            <li key={t.year} style={vars({ i, side: i % 2 ? 1 : -1 })}>
-              <b>{t.year}</b>
-              <p>
-                <span>{before}</span>
-                <span data-words={`${top.topic}|${t.year}`}>{shared}</span>
-                <span>{after}</span>
-              </p>
-            </li>
-          );
-        })}
+        {askings.map(({ year, text: [before, shared, after] }, i) => (
+          <li key={year} style={vars({ i, side: i % 2 ? 1 : -1 })}>
+            <b>{year}</b>
+            <p>
+              <span>{before}</span>
+              <span data-words={`${topic}|${year}`}>{shared}</span>
+              <span>{after}</span>
+            </p>
+          </li>
+        ))}
       </ol>
 
       <div className={copy(3, styles.copyPattern)}>
@@ -362,8 +330,8 @@ function Story({ view, s, scene }: { view: SubjectView; s: SubjectSummary; scene
           <Words>now zoom out. that's the pattern.</Words>
         </h2>
         <p className={styles.sub}>Every topic, every year, with its marks. The greener the square, the more marks it got.</p>
-        <Link to={`/s/${s.code}`} className={cx(styles.lockIn, styles.light)} viewTransition>
-          open the {s.shortName} radar
+        <Link to={`/s/${EXAMPLE_CODE}`} className={cx(styles.lockIn, styles.light)} viewTransition>
+          try a real one
           <Arrow />
         </Link>
         <Disclaimer className={styles.disclaimer} />
@@ -373,11 +341,11 @@ function Story({ view, s, scene }: { view: SubjectView; s: SubjectSummary; scene
         {years.map((y) => (
           <b key={y}>{yy(y)}</b>
         ))}
-        {rows.map((t, r) => (
+        {topics.map((t, r) => (
           <div key={t.topic} className={styles.row} style={vars({ r })}>
             <span>{t.topic}</span>
             {years.map((y, i) => {
-              const m = t.heat[y] ?? 0;
+              const m = t.marks[i]!;
               const light = `${Math.round((m / most) * 100)}%`;
               return (
                 <i key={y} data-cell={`${t.topic}|${y}`} className={m > 0 ? undefined : styles.empty} style={vars({ i, light })}>
@@ -404,97 +372,63 @@ function Words({ children }: { children: string }) {
   ));
 }
 
-/** Rows of real questions that slide past each other while you scroll. */
-function Wall({ questions }: { questions: { id: string; text: string; year: number }[] }) {
-  const usable = questions.filter((q) => !q.text.includes("$") && q.text.length < 110);
-  const rows = Array.from({ length: WALL_ROWS }, (_, r) => usable.filter((_, i) => i % WALL_ROWS === r).slice(0, 7));
-  return (
-    <div className={styles.wall} aria-hidden="true">
-      {rows.map((row, r) => (
-        <p key={r} style={vars({ r, way: r % 2 ? 1 : -1 })}>
-          {row.map((q) => (
-            <span key={q.id}>
-              <b>{yy(q.year)}</b>
-              {q.text}
-            </span>
-          ))}
-        </p>
-      ))}
-    </div>
-  );
-}
+/** Rows of questions that slide past each other while you scroll. */
+const Wall = () => (
+  <div className={styles.wall} aria-hidden="true">
+    {WALL.map((row, r) => (
+      <p key={r} style={vars({ r, way: r % 2 ? 1 : -1 })}>
+        {row.map(([year, text]) => (
+          <span key={text}>
+            <b>{yy(year)}</b>
+            {text}
+          </span>
+        ))}
+      </p>
+    ))}
+  </div>
+);
 
 // ---------------------------------------------------------------- pick your subject
 
-function Subjects({ subjects, mine, ownOn }: OwnProps & { subjects: Loadable<SubjectSummary[]> }) {
-  const list = subjects.state === "ready" ? subjects.data : [];
-  const open = list.filter((s) => s.status === "open");
-  const soon = list.filter((s) => s.status === "soon");
-  const locked = list.filter((s) => s.status === "locked");
+/** Your subjects, one to add, and the example for whoever has none yet. */
+function Subjects({ cards, start, onRetry }: ListProps) {
+  const example = !cards.some((c) => c.code === EXAMPLE_CODE);
   return (
     <section id="subjects" className={styles.subjects}>
       <h2 className={styles.title}>pick your subject.</h2>
-      {subjects.state === "loading" && <p className={styles.sub}>loading the lore…</p>}
-      {subjects.state === "error" && <p className={styles.sub}>the lore didn't load. check your connection and refresh.</p>}
-
-      {list.length > 0 && (
-        <InView className={styles.index}>
-          {open.map((s) => (
-            <li key={s.code}>
-              <Link to={`/s/${s.code}`} className={styles.subject} viewTransition>
-                <Name>{s.name}</Name>
-                <span className={styles.facts}>
-                  {plural(s.papers ?? 0, "paper")}, {plural(s.questions ?? 0, "question")}
-                </span>
-                <Arrow />
-              </Link>
-            </li>
-          ))}
-          {mine.map((s) => (
-            <li key={s.code}>
-              <Link to={`/s/${s.code}`} className={styles.subject} viewTransition>
-                <Name>{s.name}</Name>
-                <span className={styles.facts}>{s.papers === 0 ? "no papers yet" : plural(s.papers, "paper")}</span>
-                <Arrow />
-              </Link>
-            </li>
-          ))}
-          {soon.map((s) => (
-            <li key={s.code} className={cx(styles.subject, styles.soon)}>
-              <Name>{s.shortName}</Name>
-              <Sticker tone="lime" rotate={-3} className={styles.soonTag}>
-                papers landing soon
-              </Sticker>
-            </li>
-          ))}
-          {locked.length > 0 && (
-            <li className={cx(styles.subject, styles.locked)}>
-              <div className={styles.bars} aria-hidden="true">
-                {locked.map((s, i) => (
-                  <span key={s.code} style={vars({ i })} />
-                ))}
-              </div>
-              <p className={styles.facts}>
-                {locked.length} more subjects are classified.
-                <br />
-                Bring 2 friends or drop a pre-2023 paper.
-              </p>
-              <Link to="/unlock" className={styles.declassify} viewTransition>
-                declassify
-              </Link>
-            </li>
-          )}
-        </InView>
+      {onRetry && (
+        <p role="status" className={styles.sub}>
+          your subjects didn't load.{" "}
+          <button type="button" className={styles.how} onClick={onRetry}>
+            try again
+          </button>
+        </p>
       )}
+      <InView className={styles.index}>
+        {cards.map((c) => (
+          <Row key={c.code} to={`/s/${c.code}`} name={c.name} facts={c.papers === 0 ? "no papers yet" : plural(c.papers, "paper")} />
+        ))}
+        <Row to={cards.length > 0 ? "/subjects" : start} name={cards.length > 0 ? "one more" : "add yours"} facts="any subject, any university" />
+        {example && <Row to={`/s/${EXAMPLE_CODE}`} name="an example" facts="Data Structures, from real papers" />}
+      </InView>
       <div className={styles.foot}>
         <Disclaimer className={styles.disclaimer} />
-        {ownOn && <Link to="/subjects">add your own subject</Link>}
-        <Link to="/upload">add a paper</Link>
+        <Link to="/subjects">all subjects</Link>
         <Link to="/privacy">privacy</Link>
       </div>
     </section>
   );
 }
+
+const Row = ({ to, name, facts }: { to: string; name: string; facts: string }) => (
+  <li>
+    <Link to={to} className={styles.subject} viewTransition>
+      <Name>{name}</Name>
+      <span className={styles.facts}>{facts}</span>
+      <Arrow />
+    </Link>
+  </li>
+);
 
 /** A subject name whose letters get lighter close to the mouse, like pressing into them. */
 function Name({ children }: { children: string }) {
@@ -512,7 +446,7 @@ function Name({ children }: { children: string }) {
   const leave = () => letters().forEach((l) => (l.style.fontWeight = ""));
 
   return (
-    <span ref={el} className={styles.name} onPointerMove={move} onPointerLeave={leave}>
+    <span ref={el} className={cx(styles.name, children.length > 15 && styles.longName)} onPointerMove={move} onPointerLeave={leave}>
       <span className={styles.srOnly}>{children}</span>
       <span aria-hidden="true">
         {[...children].map((ch, i) => (

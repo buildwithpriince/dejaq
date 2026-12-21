@@ -12,7 +12,7 @@ import { showAura } from "../../lib/aura";
 import { startFocus, stopFocus } from "../../lib/focus";
 import { freshAttempt, loadAttempt, newSeed, saveAttempt, type MockAttempt } from "../../lib/mockAttempt";
 import { postMine } from "../../lib/session";
-import { HttpError } from "../../lib/subjects";
+import { forgetList, HttpError } from "../../lib/subjects";
 import { papersOf } from "../../lib/uploads";
 import { useSubjectContext } from "./context";
 import { Figure, KeyPoints, SourceTag } from "./QuestionBits";
@@ -82,6 +82,7 @@ export default function MockTab() {
     postMine<MockFinishResponse>("/api/mock/finish", { mockId: runId, marksObtained: score.obtained, marksTotal: score.total }).then(
       (res) => {
         showAura(res.aura);
+        forgetList();
         setAttempt((a) => (a.runId === runId ? { ...a, runId: null, aura: res.aura.gained } : a));
       },
       (err: unknown) => {

@@ -39,7 +39,8 @@ describe("GET /api/subjects", () => {
       years: [2023, 2024, 2025, 2026],
       questions: 62,
       clockIt: "AVL trees",
-      topRepeatCount: 3,
+      repeats: 10,
+      started: false,
     });
     expect(subjects[3]).toEqual({ code: "cm", name: "Combinatorial Methods", shortName: "CM", status: "locked" });
   });
@@ -112,5 +113,23 @@ describe("loadSubjects", () => {
     expect(store.summaries(new Set()).find((s) => s.code === "ds")?.status).toBe("soon");
     expect(log).toHaveBeenCalledTimes(2);
     log.mockRestore();
+  });
+});
+
+describe("started", () => {
+  it("is true for a subject this device has practised, and for nobody else", async () => {
+    const t = makeTestApp();
+    try {
+      const device = async () => (await request(t.app).post("/api/session")).headers["set-cookie"]![0]!.split(";")[0]!;
+      const [mine, other] = [await device(), await device()];
+      const ds = async (cookie: string) =>
+        ((await request(t.app).get("/api/subjects").set("Cookie", cookie)).body as SubjectsResponse).subjects.find((s) => s.code === "ds");
+      expect((await ds(mine))?.started).toBe(false);
+      await request(t.app).post("/api/practice/rate").set("Cookie", mine).send({ questionId: "ds-ai-q01", rating: "kinda" });
+      expect((await ds(mine))?.started).toBe(true);
+      expect((await ds(other))?.started).toBe(false);
+    } finally {
+      t.cleanup();
+    }
   });
 });

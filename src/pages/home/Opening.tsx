@@ -3,19 +3,19 @@
 // your practice paper, and a q that jumps out of the headline and bounces through them.
 // The line it draws is the point: the same question, every year, into your practice.
 //
-// The papers are a drawing (no real questions), so they fit any subject. The years are
-// the ones of the first open subject.
+// The papers are a drawing (no real questions), so they fit any subject.
 
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
+import { EXAMPLE_CODE } from "@shared/catalog";
 import { Disclaimer } from "../../components/Disclaimer";
 import { ArrowRight } from "../../components/Icons";
 import { cx, vars } from "../../components/stamp/style";
+import { EXAMPLE } from "./example";
 import { HEADLINE, headlineAt, Q } from "./headline";
 import home from "./DesktopHome.module.css";
 import styles from "./Opening.module.css";
 
-const EXAMPLE_YEARS = [2023, 2024, 2025, 2026]; // until the papers have loaded
 const MARKS = [7, 5, 10, 7, 5, 10];
 /** Per paper: where the q lands, what its sticker says, and how long the lines are (%). */
 const PAPERS = [
@@ -27,25 +27,25 @@ const PAPERS = [
 const PRACTICE = { hit: 0, says: "got you", lines: [70, 84, 56] };
 
 type Props = {
-  years: number[];
-  /** The subject "lock in" opens, once it is known. */
-  to: string | null;
   active: boolean;
   still: boolean;
-  onHow: (() => void) | null;
+  /** Where adding papers begins for this student. */
+  start: string;
+  /** Has subjects already: goes to them instead. */
+  returning: boolean;
+  onHow: () => void;
 };
 
-export function Opening({ years, to, active, still, onHow }: Props) {
+export function Opening({ active, still, start, returning, onHow }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const bounce = useRef<Bounce | null>(null);
-  const shown = (years.length > 0 ? years : EXAMPLE_YEARS).slice(-PAPERS.length);
 
   useEffect(() => {
     const b = new Bounce(root.current!, still);
     bounce.current = b;
     return () => b.stop();
-  }, [still, shown.length]);
-  useEffect(() => bounce.current?.show(active), [active, still, shown.length]);
+  }, [still]);
+  useEffect(() => bounce.current?.show(active), [active, still]);
 
   return (
     <div ref={root} className={cx(styles.opening, active && styles.on)}>
@@ -53,20 +53,21 @@ export function Opening({ years, to, active, still, onHow }: Props) {
       <div className={styles.intro}>
         <h2 className={home.srOnly}>{HEADLINE}</h2>
         <p>Past papers repeat themselves. déjà q finds the questions that keep coming back and turns them into practice.</p>
-        {onHow && (
-          <button type="button" className={home.how} onClick={onHow}>
-            see how it works
-          </button>
-        )}
+        <Link to={returning ? "/#subjects" : start} className={styles.start} viewTransition={!returning}>
+          {returning ? "my subjects" : "add my papers"}
+        </Link>
+        <button type="button" className={home.how} onClick={onHow}>
+          see how it works
+        </button>
         {!still && (
-          <button type="button" className={styles.again} onClick={() => bounce.current?.play()}>
+          <button type="button" className={home.how} onClick={() => bounce.current?.play()}>
             bounce it again
           </button>
         )}
       </div>
 
       <div className={styles.papers} data-papers>
-        {shown.map((year, i) => (
+        {EXAMPLE.years.map((year, i) => (
           <div key={i} className={styles.lift} style={vars({ i })} aria-hidden="true">
             <div className={styles.paper} data-paper>
               <p className={styles.year}>{year}</p>
@@ -74,7 +75,7 @@ export function Opening({ years, to, active, still, onHow }: Props) {
             </div>
           </div>
         ))}
-        <div className={cx(styles.lift, styles.practice)} style={vars({ i: shown.length })}>
+        <div className={cx(styles.lift, styles.practice)} style={vars({ i: PAPERS.length })}>
           <div className={styles.paper} data-paper>
             <p className={styles.yours}>
               your practice
@@ -82,8 +83,8 @@ export function Opening({ years, to, active, still, onHow }: Props) {
               paper
             </p>
             <Lines {...PRACTICE} />
-            <Link to={to ?? "/"} className={cx(home.lockIn, styles.lockIn)} aria-disabled={!to} viewTransition data-lock>
-              lock in
+            <Link to={`/s/${EXAMPLE_CODE}/mock`} className={cx(home.lockIn, styles.lockIn)} viewTransition data-lock>
+              try one
               <span className={home.arrow}>
                 <ArrowRight size={22} />
               </span>
@@ -97,7 +98,7 @@ export function Opening({ years, to, active, still, onHow }: Props) {
         <path data-trail />
       </svg>
       <div aria-hidden="true">
-        {[...PAPERS.slice(0, shown.length), PRACTICE].map((p) => (
+        {[...PAPERS, PRACTICE].map((p) => (
           <span key={p.says} className={styles.sticker} data-sticker>
             <b>q</b>
             {p.says}

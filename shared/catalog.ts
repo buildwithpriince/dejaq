@@ -19,3 +19,6 @@ export const CATALOG: readonly CatalogEntry[] = [
 ];
 
 export const SUBJECT_CODE = /^[a-z0-9]{2,8}$/;
+
+/** The subject that shows what déjà q does to someone who has no papers yet. */
+export const EXAMPLE_CODE = "ds";

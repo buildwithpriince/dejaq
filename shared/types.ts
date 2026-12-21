@@ -26,8 +26,10 @@ export type SubjectSummary = {
   questions?: number;
   /** "Clock it" topic: the main character of the radar. */
   clockIt?: string;
-  /** Years the most-repeated question was asked in (e.g. 3 for "3× repeats"). */
-  topRepeatCount?: number;
+  /** Questions that were asked in more than one year. */
+  repeats?: number;
+  /** This device has practised it or written a mock paper in it. */
+  started?: boolean;
 };
 
 /** alias and aura = this device's: null when it has no alias (or no session yet). accounts = students can log in, signedIn = this one is. */

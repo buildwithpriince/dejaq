@@ -9,6 +9,7 @@ import { vars } from "../../components/stamp/style";
 import { showAura } from "../../lib/aura";
 import { RATED } from "../../lib/me";
 import { getMine, postMine } from "../../lib/session";
+import { forgetList } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import { useSubjectContext } from "./context";
 import { Figure, KeyPoints, SourceTag } from "./QuestionBits";
@@ -78,6 +79,7 @@ export default function PracticeTab() {
         rating,
       });
       showAura(aura);
+      forgetList();
       window.dispatchEvent(new Event(RATED));
       const at = Date.now();
       setStates(new Map(states).set(state.questionId, state));
