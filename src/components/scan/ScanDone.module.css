@@ -36,12 +36,6 @@
   color: var(--stamp-red);
 }
 
-.stamp {
-  float: right;
-  margin: 10px 2px 4px 12px;
-  font-size: 20px;
-}
-
 .what {
   margin: 14px 0 0;
   font-size: 19px;
@@ -144,10 +138,6 @@
 
   .window h2 {
     font-size: 66px;
-  }
-
-  .stamp {
-    font-size: 22px;
   }
 
   .what {
