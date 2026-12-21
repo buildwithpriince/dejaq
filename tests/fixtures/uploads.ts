@@ -96,11 +96,33 @@ export function fakeAi(answers: Answers = {}): Ai & { requests: AiRequest[] } {
   const requests: AiRequest[] = [];
   const ai = async (req: AiRequest) => {
     requests.push(req);
-    if (!req.file) return (answers.topics ?? topics)();
+    if (!req.files) return (answers.topics ?? topics)();
     if (req.task.startsWith("Look only at the heading")) {
       return (answers.heading ?? (() => ({ isQuestionPaper: true, subject: "cm", year: 2021 })))();
     }
     return (answers.paper ?? reading)();
   };
   return Object.assign(ai, { requests });
+}
+
+/** A JPEG of this size, as far as its headers say, with a camera's note about the place in it. */
+export function jpeg(opts: { width?: number; height?: number; seed?: string } = {}): Buffer {
+  const { width = 1000, height = 1400, seed = "" } = opts;
+  const part = (marker: number, body: Buffer) => {
+    const head = Buffer.from([0xff, marker, 0, 0]);
+    head.writeUInt16BE(body.length + 2, 2);
+    return Buffer.concat([head, body]);
+  };
+  const size = Buffer.from([8, 0, 0, 0, 0, 1, 1, 0x11, 0]);
+  size.writeUInt16BE(height, 1);
+  size.writeUInt16BE(width, 3);
+  return Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    part(0xe0, Buffer.from("JFIF\0\x01\x01\0\0\x01\0\x01\0\0", "latin1")),
+    part(0xe1, Buffer.from("Exif\0\0GPS 22.3N 73.1E")),
+    part(0xc0, size),
+    part(0xda, Buffer.from([1, 1, 0, 0, 63, 0])),
+    Buffer.from(`pixels${seed}`),
+    Buffer.from([0xff, 0xd9]),
+  ]);
 }
