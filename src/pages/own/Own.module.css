@@ -1,5 +1,5 @@
 /* Subjects students add: the list, the topic box, sending a paper and looking at one.
-   Phones: the stamped paper look. PC: one flat colour, like the other pages about you. */
+   One flat colour with the work on white panels, like the other pages about you. */
 
 .page h1 {
   margin-top: 18px;
@@ -701,6 +701,195 @@
 
 .more p:last-child {
   margin: 12px 0 0;
+}
+
+/* ---------- phones and tablets: sky to every edge */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--sky);
+  }
+
+  .page {
+    --gutter: 14px;
+  }
+
+  .page > :is(h1, p) {
+    margin-inline: 4px;
+  }
+
+  .page > h1 {
+    font-size: min(13.6vw, 84px);
+    line-height: 0.92;
+  }
+
+  .page > p {
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+  }
+
+  .page > [role="alert"],
+  .lists > [role="status"] {
+    color: var(--ink);
+  }
+
+  .gate p {
+    margin-inline: 4px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .lists h2,
+  .ours h2 {
+    margin-inline: 4px;
+    font-size: 27px;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .none {
+    margin-inline: 4px;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .rows li > :is(a, button, div) {
+    min-height: 74px;
+    padding: 13px 16px 15px 18px;
+    border-radius: 24px;
+  }
+
+  .rows b {
+    font-size: 22px;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+
+  .rows small {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .go,
+  .rows .pair > button {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  .rows .pair > button[data-on] {
+    background: var(--sky);
+  }
+
+  /* on the subject's own page, between its other colours */
+  .papers .about {
+    margin-inline: 4px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .big {
+    margin-inline: 4px;
+    font-size: min(10vw, 48px);
+    letter-spacing: -0.055em;
+  }
+
+  .more {
+    border-radius: 26px;
+  }
+
+  .more h2 {
+    font-size: 32px;
+    letter-spacing: -0.055em;
+  }
+
+  .more p {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  /* what you fill in sits on one white panel */
+  .form {
+    padding: 20px 16px 18px;
+    border-radius: 26px;
+    background: var(--white);
+  }
+
+  .form .slot {
+    border: 0;
+    border-radius: 22px;
+    background: var(--pink);
+  }
+
+  .form .slot small {
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .form .slot b {
+    font-size: 25px;
+    letter-spacing: -0.05em;
+  }
+
+  .topics textarea,
+  .form :is(input:not([type="checkbox"], [type="file"]), select) {
+    border-radius: 16px;
+  }
+
+  .sharing {
+    border-radius: 22px;
+  }
+
+  .thumb {
+    border-radius: 14px;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .head {
+    margin-inline: 4px;
+  }
+
+  .page .head h1 {
+    font-size: min(14.6vw, 84px);
+    line-height: 0.94;
+  }
+
+  .note,
+  .check,
+  .viewer {
+    border-radius: 26px;
+  }
+
+  .note {
+    font-weight: 600;
+  }
+
+  .check h2 {
+    font-size: 32px;
+    letter-spacing: -0.055em;
+  }
+
+  .check p {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .work > details {
+    margin-top: 10px;
+    padding: 8px 18px;
+    border-radius: 26px;
+    background: var(--white);
+  }
 }
 
 /* ---------- PC: sky, with the work on one white panel */

@@ -111,7 +111,7 @@ export default function PracticeTab() {
   );
 
   const saved = (
-    <p className={save.kind === "error" ? `${styles.save} ${styles.saveError}` : styles.save} role="status">
+    <p className={styles.save} role="status">
       {save.text}
     </p>
   );
