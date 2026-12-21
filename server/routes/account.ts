@@ -15,31 +15,23 @@ import { SupabaseError, type Supabase } from "../lib/db/supabase.js";
 import type { Env } from "../lib/env.js";
 import { HOUR, MINUTE, perDevice } from "../lib/limits.js";
 import { CALLBACK_PATH, finishLogin, LOGIN_MAX_MS, packFlow, readFlow, sameState, startLogin } from "../lib/login.js";
+import { plainText } from "../lib/plainText.js";
 import { keepOldSession, newSession, requireSession, sessionCookieName, sessionCookieOptions, sessionOf } from "../lib/session.js";
 
 const id = z.string().regex(COLLEGE_ID);
-/** Plain text in one line. It must have at least one letter or digit. */
-const text = (min: number, max: number) =>
-  z
-    .string()
-    .max(max * 2)
-    .transform((s) => s.normalize("NFKC").replace(/\s+/g, " ").trim())
-    .pipe(z.string().min(min).max(max).regex(/^[^\p{Cc}\p{Cf}<>]*$/u))
-    .refine((s) => min === 0 || keyOf(s) !== "");
-
 const NoBody = z.strictObject({}).optional();
 const LoginBody = z.strictObject({ next: z.string().regex(NEXT_PATH) });
 const Callback = z.object({ s: z.string().max(64), code: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/) });
 const ProfileBody = z.strictObject({
   collegeId: id,
   examBodyId: id,
-  course: text(2, COURSE_MAX),
-  branch: text(0, COURSE_MAX),
+  course: plainText(2, COURSE_MAX),
+  branch: plainText(0, COURSE_MAX),
   semester: z.number().int().min(1).max(SEMESTER_MAX),
   phone: z.string().max(30).transform(cleanPhone).pipe(z.string().regex(PHONE)).nullable(),
 });
 const Search = z.strictObject({ q: z.string().max(100).refine((q) => keyOf(q).length >= COLLEGE_SEARCH_MIN) });
-const CollegeBody = z.strictObject({ name: text(3, COLLEGE_NAME_MAX), city: text(2, PLACE_MAX), universityId: id.nullable() });
+const CollegeBody = z.strictObject({ name: plainText(3, COLLEGE_NAME_MAX), city: plainText(2, PLACE_MAX), universityId: id.nullable() });
 
 /** Logins started, and logins finished, per address in 15 minutes. A whole hostel can share one. */
 export const LOGINS_PER_IP = 60;
