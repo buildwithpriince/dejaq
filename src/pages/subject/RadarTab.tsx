@@ -34,6 +34,9 @@ export default function RadarTab() {
       </div>
 
       <div className={styles.side}>
+        <p className={styles.stickerHint}>
+          wrapped: this subject's pattern as a story. receipt: one page of it to print or share. focus: a timer that earns aura.
+        </p>
         {clock && (
           <Sticker tone="lime" shape="tag" rotate={-1.5} className={styles.clockIt}>
             <span className={styles.clockLabel}>CLOCK IT</span>

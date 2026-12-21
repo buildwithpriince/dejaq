@@ -115,7 +115,7 @@ function Ours({ list }: { list: SubjectSummary[] }) {
             <Link to="/unlock">
               <span>
                 <b>{plural(locked, "locked subject")}</b>
-                <small>bring 2 friends or an old paper</small>
+                <small>bring 2 friends or an old paper to declassify (unlock) them</small>
               </span>
               <span className={styles.go}>declassify</span>
             </Link>

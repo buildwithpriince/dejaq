@@ -72,6 +72,12 @@ export default function Passport() {
         )}
       </div>
 
+      {open && data && (
+        <p className={styles.explain}>
+          aura is what you earn by studying: a point for every focus minute, and more for practice and mocks. Collect it to climb from NPC to side character and beyond. Stamps are the badges you win on the way.
+        </p>
+      )}
+
       <div className={styles.buttons}>
         {failed ? (
           <button type="button" className={styles.gold} onClick={reload}>
