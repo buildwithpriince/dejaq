@@ -4,7 +4,7 @@
 // A PC gets the same links in the top row of each page.
 
 import { useEffect } from "react";
-import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { Link, Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { clock, useFocus } from "../../lib/focus";
 import { PC, useMedia } from "../../lib/useMedia";
 import { HomeIcon, HourglassIcon, PassportIcon, PeopleIcon } from "../Icons";
@@ -28,6 +28,9 @@ export function Shell() {
   const { pathname } = useLocation();
   const pc = useMedia(PC);
   usePageTitle(pathname);
+  // /s/DS is the same subject as /s/ds: codes are lower case, so a link typed with capitals still lands.
+  const typed = /^\/s\/([^/]*[A-Z][^/]*)(\/.*)?$/.exec(pathname);
+  if (typed) return <Navigate to={`/s/${typed[1]!.toLowerCase()}${typed[2] ?? ""}`} replace />;
   return (
     <>
       <Outlet />
