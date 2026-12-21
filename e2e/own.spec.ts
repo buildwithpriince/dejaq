@@ -132,18 +132,71 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   await expectClean(page, "a paper, ready to send");
   await share.click();
   await expect(page.getByText("being read. this can take a minute or two.")).toBeVisible();
+
+  // ---- it tells you when it is done, on another page and after closing the app
+  await page.goto("/focus");
+  const done = page.getByRole("dialog", { name: "scan done." });
+  await expect(done).toBeVisible({ timeout: 20_000 });
+  await expect(done.getByRole("heading", { name: "2 questions need you" })).toBeVisible();
+  await expect(done.getByText(/^end sem 2024: \d+ questions, \d+ marks\.$/)).toBeVisible();
+  await expect(done.getByRole("listitem")).toHaveCount(2);
+  await expectClean(page, "scan done");
+  await done.getByRole("button", { name: "later" }).click();
+  await page.goto(`/s/${code}/papers`);
   const mine = page.getByRole("link", { name: /end sem 2024/ });
   await expect(mine).toBeVisible({ timeout: 20_000 });
   await expect(mine).toContainText("yours · shared · not checked yet");
   await expect(mine).toContainText("2 questions need a topic");
   await expectClean(page, "one paper");
+  await page.waitForTimeout(1500);
+  await expect(done).toHaveCount(0); // once is enough
 
   // ---- the paper: pick the topics, see the covered page
   await mine.click();
-  await page.getByRole("button", { name: "Applications of stacks" }).click();
-  await expect(page.getByRole("heading", { name: "not sure about this one" })).toBeVisible();
-  await page.getByRole("combobox", { name: "Topic of question 4(b)" }).first().selectOption("Threaded binary trees");
-  await expect(page.getByRole("heading", { name: /not sure about/ })).toHaveCount(0);
+  const sorting = page.getByRole("region", { name: "which topic is this?" });
+  await expect(sorting.getByText("question 1 of 2")).toBeVisible();
+  await expect(sorting.getByRole("button", { name: "back" })).toBeHidden();
+  await expectClean(page, "sorting");
+  if (!isMobile) {
+    // the question, its answers and the whole page of the paper, without scrolling
+    const screen = page.viewportSize()!;
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(sorting.getByRole("button", { name: "skip" })).toBeInViewport({ ratio: 1 });
+    const sheet = (await page.getByRole("img", { name: "Page 1 of the paper" }).boundingBox())!;
+    expect(sheet.height).toBeLessThan(screen.height);
+    expect(sheet.width).toBeLessThan(screen.width / 2);
+  }
+  await sorting.getByRole("button", { name: "skip" }).click();
+  await expect(sorting.getByText("question 2 of 2")).toBeVisible();
+  await sorting.getByRole("button", { name: "back" }).click();
+  await sorting.getByRole("button", { name: "Applications of stacks" }).click();
+  await expect(sorting.getByText("question 2 of 2")).toBeVisible();
+  await sorting.getByRole("button", { name: "back" }).click(); // the answer is still there, and can be changed
+  await expect(sorting.getByRole("button", { name: "Applications of stacks" })).toHaveAttribute("aria-pressed", "true");
+  await sorting.getByRole("button", { name: "next" }).click();
+  await sorting.getByRole("button", { name: /^another topic.*question 4\(b\)$/ }).click();
+  const topicList = page.getByRole("dialog", { name: "topic of 4(b)" });
+  await expectClean(page, "all topics");
+  await topicList.getByRole("searchbox").fill("zzz");
+  await expect(topicList.getByText("no topic with that name")).toBeVisible();
+  await topicList.getByRole("searchbox").fill("tree thread");
+  await topicList.getByRole("button", { name: "Threaded binary trees" }).click();
+  const sorted = page.getByRole("region", { name: "all sorted." });
+  await expect(sorted.getByRole("link", { name: "see the radar" })).toHaveAttribute("href", `/s/${code}`);
+  await expectClean(page, "all sorted");
+
+  // ---- page by page, and close up
+  const pages = page.getByRole("region", { name: "The pages" });
+  await pages.getByRole("button", { name: "next page" }).click();
+  await expect(pages.getByText("page 2 of 2")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Page 2 of the paper" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Page 1 of the paper" })).toBeHidden();
+  await pages.getByRole("button", { name: "look closer" }).click();
+  const closer = page.getByRole("dialog", { name: "Page 2, big" });
+  await closer.getByRole("button", { name: "bigger" }).click();
+  await expectClean(page, "close up");
+  await closer.getByRole("button", { name: "Close" }).click();
+  await pages.getByRole("button", { name: "page before" }).click();
   const first = page.getByRole("img", { name: "Page 1 of the paper" });
   await first.scrollIntoViewIfNeeded();
   await expect.poll(() => first.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(1000);
@@ -162,6 +215,17 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   expect(shade.drawn).toBeLessThan(20);
   expect(shade.beside).toBeGreaterThan(235);
   await expectClean(page, "my paper");
+  await page.reload(); // both answers were saved
+  await expect(page.getByRole("heading", { name: "end sem 2024." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "which topic is this?" })).toHaveCount(0);
+
+  // ---- the way back and the way on
+  await page.getByRole("link", { name: "back to all papers" }).click();
+  await expect(page).toHaveURL(new RegExp(`/s/${code}/papers$`));
+  await page.getByRole("navigation", { name: "Before and after this page" }).getByRole("link", { name: "practice" }).click();
+  await expect(page).toHaveURL(new RegExp(`/s/${code}/practice$`));
+  await page.getByRole("link", { name: "back to all subjects" }).click();
+  await expect(page).toHaveURL(/\/subjects$/);
 
   // ---- the same pages our own subjects have
   await page.goto(`/s/${code}`);
@@ -246,4 +310,102 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
 
   expect([...refused, ...other.refused]).toEqual([]);
   await Promise.all([context.close(), other.context.close()]);
+});
+
+// ---- the same pages with a real syllabus and a real paper, at the widths students have
+
+const CODE = "myabcdefghij";
+const PAPER = "a".repeat(32);
+/** 71 topics, 28 questions, 10 of them unsure, with code in them: like the OOPJ paper that looked wrong on 21 Dec. */
+function bigSubject(papers = 1) {
+  const topics = Array.from({ length: 71 }, (_, i) => ({ unit: `Unit ${1 + Math.floor(i / 12)}: overview of basic object oriented programming concepts`, topic: `Machine dependent code and platform independent code ${i + 1}`, inCurrentSyllabus: true }));
+  const code = 'Debug the following code. In case of correct code, write the output. In case of erroneous code, mention what is the error. class A { private void show() { System.out.println("Hello"); } } class B extends A { void show() { System.out.println("Hi"); } }';
+  const questions = Array.from({ length: 28 }, (_, i) => ({ id: `q${i}`, paperId: `${CODE}-2025-endsem`, qno: `Q-${1 + Math.floor(i / 6)}.${"ABCDEF"[i % 6]}`, marks: 2.5, text: i % 2 ? "Differentiate between JDK, JRE, and JVM." : code, style: "theory", source: "upload" }));
+  const matches = Object.fromEntries(questions.map((q, i) => [q.id, { options: i < 10 ? [{ topic: topics[i]!.topic, confidence: 0.6 }, { topic: topics[i + 1]!.topic, confidence: 0.58 }] : [{ topic: topics[i]!.topic, confidence: 0.96 }] }]));
+  const content = { paper: { paperId: `${CODE}-2025-endsem`, year: 2025, session: "endsem", maxMarks: 70 }, questions, matches };
+  const paper = { id: PAPER, content, mine: true, shared: true, takenDown: false, hidden: false, confirmed: 0, confirmedByMe: false, reportedByMe: false, pages: 2 };
+  return { subject: { code: CODE, name: "Object Oriented Programming with Java", topics, canEdit: true, students: 1, papers: papers ? [paper] : [] }, jobs: [], canRead: true };
+}
+
+async function withBigSubject(page: Page, upload: object | null, papers = 1) {
+  await page.route(`**/api/my/subjects/${CODE}`, (r) => r.fulfill({ json: bigSubject(papers) }));
+  await page.route("**/api/my/papers/*/pages/*", (r) => r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="2100"><rect width="1500" height="2100" fill="#ddd"/></svg>' }));
+  await page.route(`**/api/uploads/${PAPER}`, (r) => (upload ? r.fulfill({ json: upload }) : r.fulfill({ status: 404, json: {} })));
+  if (upload) await page.addInitScript(([id, code]) => localStorage.setItem("dq-reading", JSON.stringify([{ id, code }])), [PAPER, CODE] as const);
+}
+
+test("a big paper: the question, its answers and the page fit the screen together", async ({ page, isMobile }) => {
+  await withBigSubject(page, null);
+  await page.goto(`/s/${CODE}/papers/${PAPER}`);
+  const sizes = isMobile ? [page.viewportSize()!] : [{ width: 1920, height: 940 }, { width: 1366, height: 768 }, { width: 1024, height: 768 }];
+  for (const size of sizes) {
+    const at = `${size.width}px`;
+    await page.setViewportSize(size);
+    await expect(page.getByText("question 1 of 10")).toBeVisible();
+    const box = async (name: string) => (await page.getByRole("img", { name }).boundingBox())!;
+    const sheet = await box("Page 1 of the paper");
+    expect(sheet.height, `${at}: one page is never taller than the screen`).toBeLessThan(size.height * (isMobile ? 0.6 : 0.9));
+    const name = page.getByText("Object Oriented Programming with Java", { exact: true });
+    expect(await name.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), `${at}: the subject can be read`).toBeGreaterThanOrEqual(isMobile ? 19 : 26);
+    if (!isMobile) {
+      const skip = (await page.getByRole("button", { name: "skip" }).boundingBox())!;
+      expect(skip.y + skip.height, `${at}: no scrolling to answer`).toBeLessThanOrEqual(size.height);
+      expect(sheet.x, `${at}: the paper is beside it`).toBeGreaterThan(skip.x);
+    }
+    await expectClean(page, `${at} sorting`);
+  }
+  // 71 topics: the list scrolls inside its window, and the window keeps clear of the edges
+  await page.getByRole("button", { name: /^another topic/ }).click();
+  const list = page.getByRole("dialog", { name: "topic of Q-1.A" });
+  const window_ = (await list.boundingBox())!;
+  const scroll = (await list.getByRole("group", { name: "Topics" }).boundingBox())!;
+  expect(window_.y).toBeGreaterThanOrEqual(12);
+  expect(window_.y + window_.height).toBeLessThanOrEqual(page.viewportSize()!.height - 12);
+  expect(scroll.y).toBeGreaterThan(window_.y + 80);
+  expect(scroll.y + scroll.height).toBeLessThan(window_.y + window_.height);
+  await expectClean(page, "71 topics");
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+
+  // an answer that doesn't save comes back
+  await page.route("**/api/my/papers/*/topic", (r) => r.fulfill({ status: 503, json: {} }));
+  await page.getByRole("button", { name: "Machine dependent code and platform independent code 1", exact: true }).click();
+  await expect(page.getByText("your answer for Q-1.A didn't save.")).toBeVisible();
+  await expect(page.getByText("question 1 of 10")).toBeVisible();
+  await expectClean(page, "not saved");
+
+  await page.goto(`/s/${CODE}/papers`);
+  await expect(page.getByText("10 questions need a topic")).toBeVisible();
+  await expectClean(page, "its papers");
+});
+
+const UPLOAD = { id: PAPER, subject: CODE, year: 2025, purpose: "personal", problem: null, result: null, printedYear: null, createdAt: 0 };
+
+test("scan done: ten questions to sort, not on top of a form, and gone once you go there", async ({ page }) => {
+  await withBigSubject(page, { ...UPLOAD, status: "ready" });
+  await page.goto(`/s/${CODE}/add`);
+  await expect(page.getByRole("button", { name: "share it and read it" })).toBeVisible();
+  await page.waitForTimeout(2500);
+  await expect(page.getByRole("dialog")).toHaveCount(0); // half a paper filled in: it waits
+  await page.getByRole("link", { name: "back to papers" }).click();
+  const done = page.getByRole("dialog", { name: "scan done." });
+  await expect(done.getByRole("heading", { name: "10 questions need you" })).toBeVisible();
+  await expect(done.getByText("and 7 more")).toBeVisible();
+  await expect(done.getByRole("link", { name: "sort them now" })).toBeInViewport({ ratio: 1 });
+  await expectClean(page, "ten to sort");
+  await done.getByRole("link", { name: "sort them now" }).click();
+  await expect(page).toHaveURL(new RegExp(`/papers/${PAPER}$`));
+  await expect(page.getByText("question 1 of 10")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("dq-reading"))).toBeNull();
+});
+
+test("a scan that failed says why", async ({ page }) => {
+  await withBigSubject(page, { ...UPLOAD, status: "failed", problem: "marks" }, 0);
+  await page.goto("/passport");
+  const failed = page.getByRole("dialog", { name: "that didn't scan." });
+  await expect(failed.getByText(/the marks we read don't add up/)).toBeVisible();
+  await expectClean(page, "failed");
+  await failed.getByRole("button", { name: "not now" }).click();
+  await expect(failed).toHaveCount(0);
 });
