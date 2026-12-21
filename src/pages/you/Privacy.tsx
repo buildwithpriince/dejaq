@@ -51,8 +51,8 @@ export default function Privacy() {
             <div>
               <dt>your login, if you use it</dt>
               <dd>
-                You log in with Google, through a service called Supabase. Google gives them your name, email and profile picture, and they stay
-                there until you delete your account. We only use the id that comes with them to find your data again. Logging in also adds what you
+                You log in with Google, and a service called Supabase keeps the login for us: the name, email and profile picture Google gives us.
+                They stay there until you delete your account. We only use the id that comes with them to find your data again. Logging in also adds what you
                 did in this browser to your account.
               </dd>
             </div>
