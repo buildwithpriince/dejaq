@@ -58,13 +58,15 @@ test("a personal paper: read, pick topics, see the radar, use it in a mock, dele
   await expect(page.getByText(/patterns from past papers, not a prediction/)).toBeVisible();
 
   // two near-ties: pick one of the options, then one from the whole list
-  const picks = page.getByRole("region", { name: /not sure about/ });
-  await expect(picks.getByRole("listitem")).toHaveCount(2);
+  const picks = page.getByRole("region", { name: "which topic is this?" });
+  await expect(picks.getByText("question 1 of 2")).toBeVisible();
   await expectClean(page, "with picks");
   await picks.getByRole("button", { name: "Applications of stacks" }).click();
-  await expect(picks.getByRole("listitem")).toHaveCount(1);
-  await picks.getByRole("combobox").selectOption("Fields, records and files");
-  await expect(picks).toHaveCount(0);
+  await expect(picks.getByText("question 2 of 2")).toBeVisible();
+  const fromList = async (topic: string) => page.getByRole("dialog", { name: "topic of 4(b)" }).getByRole("button", { name: topic }).click();
+  await picks.getByRole("button", { name: /another topic/ }).click();
+  await fromList("Fields, records and files");
+  await expect(page.getByRole("region", { name: "all sorted." })).toBeVisible();
 
   const heat = page.getByRole("table");
   await expect(heat.getByRole("columnheader", { name: "'22 (your paper)" })).toBeVisible();
@@ -76,9 +78,10 @@ test("a personal paper: read, pick topics, see the radar, use it in a mock, dele
   // the pick survives a reload, and can still be changed
   await page.reload();
   await page.getByText("every question we read").click();
-  const last = page.getByLabel("Topic of question 4(b)");
-  await expect(last).toHaveValue("Fields, records and files");
-  await last.selectOption("Indexing and multi-key access");
+  const last = page.getByRole("button", { name: "topic of question 4(b)" });
+  await expect(last).toContainText("Fields, records and files");
+  await last.click();
+  await fromList("Indexing and multi-key access");
   await expect(heat.getByRole("row", { name: /Indexing and multi-key access/ })).toContainText("10 marks in 2022");
   await expectClean(page, "all questions");
 

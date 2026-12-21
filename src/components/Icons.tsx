@@ -29,6 +29,16 @@ export const ChevronRight = ({ size = 18 }: P) => (
     <path d="M9 6l6 6-6 6" />
   </svg>
 );
+export const ChevronDown = ({ size = 18 }: P) => (
+  <svg {...base(size)}>
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
+export const ZoomIcon = ({ size = 18 }: P) => (
+  <svg {...base(size)}>
+    <path d="M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.300 15.300L20.500 20.500M10.500 8v5M8 10.500h5" />
+  </svg>
+);
 export const ShareIcon = ({ size = 18 }: P) => (
   <svg {...base(size)}>
     <path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />

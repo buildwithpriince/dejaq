@@ -11,6 +11,7 @@ import { cx } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
 import { sendPaper, useOwn } from "../../lib/own";
 import { dropPage, finished, makePages, type Box, type Page } from "../../lib/pages";
+import { waitFor } from "../../lib/reading";
 import { UploadError } from "../../lib/uploads";
 import NotFound from "../NotFound";
 import field from "../you/Account.module.css";
@@ -29,7 +30,7 @@ export default function AddPaper() {
   if (!OWN_CODE.test(code)) return <NotFound />;
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={{ to: `/s/${code}/papers`, label: "papers" }} />
       <h1 className={you.title}>
         add a paper<span>.</span>
       </h1>
@@ -86,7 +87,7 @@ function Form({ code, name, canRead }: { code: string; name: string; canRead: bo
       const pictures: Blob[] = [];
       for (const p of pages) pictures.push(await finished(p)); // one at a time: phones have little memory
       if (pictures.reduce((sum, p) => sum + p.size, 0) > UPLOAD_MAX_BYTES * 0.98) throw new UploadError("that's too much for one paper. leave out a page that isn't needed.");
-      await sendPaper({ code, pages: pictures, year: Number(year), session, shared: !secret });
+      waitFor(code, await sendPaper({ code, pages: pictures, year: Number(year), session, shared: !secret }));
       navigate(`/s/${code}/papers`);
     } catch (err) {
       setProblem(err instanceof UploadError ? err.message : "that didn't send. try again.");

@@ -1,19 +1,18 @@
 // /s/:code/papers: what the radar of a student's subject is built from.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { countedPapers, SESSION_NAMES, withTopics, type OwnPaper, type OwnSubject } from "@shared/own";
+import { countedPapers, examName, withTopics, type OwnSubject } from "@shared/own";
 import type { UploadView } from "@shared/types";
 import { openPicks } from "@shared/upload";
 import { ChevronRight } from "../../components/Icons";
 import { Disclaimer } from "../../components/Disclaimer";
 import { plural } from "../../lib/format";
-import { leaveSubject, problemOf, removeJob, standing, useOwn, useReading } from "../../lib/own";
+import { leaveSubject, problemOf, removeJob, standing, useOwn } from "../../lib/own";
+import { waitFor } from "../../lib/reading";
 import shared from "../subject/Subject.module.css";
 import you from "../you/You.module.css";
 import styles from "./Own.module.css";
-
-export const examName = (p: OwnPaper) => `${SESSION_NAMES[p.content.paper.session]} ${p.content.paper.year}`;
 
 export default function PapersTab() {
   const { code } = useParams();
@@ -25,7 +24,12 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
   const { code } = subject;
   const navigate = useNavigate();
   const [problem, setProblem] = useState("");
-  useReading(code, jobs.find((j) => j.status === "processing"));
+  // Also one that was sent before this browser kept track, or whose window was closed too early.
+  const reading = jobs.filter((j) => j.status === "processing");
+  const ids = reading.map((j) => j.id).join();
+  useEffect(() => {
+    for (const id of ids.split(",")) if (id) waitFor(code, id);
+  }, [code, ids]);
   const counted = new Set(countedPapers(subject.papers).map((p) => p.id));
   const papers = [...subject.papers].sort((a, b) => b.content.paper.year - a.content.paper.year);
 
@@ -54,13 +58,13 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
       {subject.papers.length === 0 && jobs.length === 0 && (
         <p className={styles.big}>no papers yet. add one and the radar starts.</p>
       )}
-      <ul className={styles.rows}>
+      <ul className={styles.rows} aria-label="Papers in this subject">
         {jobs.map((j) => (
           <li key={j.id}>
             <div>
               <span>
                 <b>{j.year}</b>
-                <small role="status">{j.status === "processing" ? "being read. this can take a minute or two." : problemOf(j.problem)}</small>
+                <small role="status">{j.status === "processing" ? "being read. this can take a minute or two. go anywhere, we'll tell you when it's done." : problemOf(j.problem)}</small>
               </span>
               {j.status !== "processing" && (
                 <button type="button" className={you.quiet} aria-label={`remove the ${j.year} paper that couldn't be read`} onClick={() => void run(() => removeJob(code, j.id))}>
@@ -81,7 +85,7 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
                   {!counted.has(p.id) && <small>the same exam is in here twice. it counts once.</small>}
                   {picks > 0 && <small className={styles.todo}>{plural(picks, "question needs", "questions need")} a topic</small>}
                 </span>
-                <ChevronRight />
+                {picks > 0 ? <span className={styles.go}>sort them</span> : <ChevronRight />}
               </Link>
             </li>
           );
@@ -91,10 +95,14 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
       <p role="alert" className={you.problem}>
         {problem}
       </p>
-      {!canRead && <p className={styles.none}>the reader is off for now, so new papers have to wait.</p>}
-      <Link to={`/s/${code}/add`} className={you.primary}>
-        add a paper
-      </Link>
+      <div className={styles.more}>
+        <h2>{subject.papers.length === 0 ? "start with one" : "got another one?"}</h2>
+        <p>{subject.papers.length === 0 ? "Photos or a PDF. We read it and sort its questions by topic." : "Every paper makes the radar sharper."}</p>
+        <Link to={`/s/${code}/add`} className={you.primary}>
+          add a paper
+        </Link>
+        {!canRead && <p>the reader is off for now, so new papers have to wait.</p>}
+      </div>
       <p className={styles.about}>
         {plural(subject.topics.length, "topic")}, {plural(subject.students, "student")}. Classmates find this subject on their own list, under “from your course”.
       </p>

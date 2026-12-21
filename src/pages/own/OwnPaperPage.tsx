@@ -3,17 +3,19 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { OWN_CODE, PAPER_REASONS, withTopics, type OwnPaper, type OwnSubject, type PaperReason } from "@shared/own";
-import type { UploadedQuestion } from "@shared/upload";
+import { examName, OWN_CODE, PAPER_REASONS, withTopics, type OwnPaper, type OwnSubject, type PaperReason } from "@shared/own";
+import { openPicks, type UploadedQuestion } from "@shared/upload";
+import { ChevronRight } from "../../components/Icons";
 import sheet from "../../components/report/Report.module.css";
 import { cx } from "../../components/stamp/style";
+import { Steps } from "../../components/steps/Steps";
 import { plural } from "../../lib/format";
-import { confirmPaper, deletePaper, keepPrivate, pageUrl, pickPaperTopic, reportPaper, standing, useOwn } from "../../lib/own";
+import { confirmPaper, deletePaper, keepPrivate, pickPaperTopic, reportPaper, standing, useOwn } from "../../lib/own";
 import NotFound from "../NotFound";
 import { AllQuestions, OpenPicks } from "../upload/Picks";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
-import { examName } from "./PapersTab";
+import { PaperPages } from "./PaperPages";
 import { NotNow } from "./Subjects";
 import styles from "./Own.module.css";
 
@@ -23,8 +25,8 @@ export default function OwnPaperPage() {
   if (!OWN_CODE.test(code)) return <NotFound />;
   const paper = own.state === "ready" ? own.data.subject.papers.find((p) => p.id === id) : undefined;
   return (
-    <main className={cx(you.page, styles.page)}>
-      <PageTop />
+    <main className={cx(you.page, styles.page, styles.paperPage)}>
+      <PageTop back={{ to: `/s/${code}/papers`, label: "all papers" }} />
       {own.state === "loading" && <p role="status">finding the paper…</p>}
       {own.state === "error" && <NotNow status={own.status} next={`/s/${code}/papers`} />}
       {own.state === "ready" && !paper && (
@@ -48,7 +50,8 @@ function Paper({ subject, paper }: { subject: OwnSubject; paper: OwnPaper }) {
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const content = withTopics(paper.content, subject.topics);
-  const back = `/s/${code}/papers`;
+  const papers = `/s/${code}/papers`;
+  const radar = { to: `/s/${code}`, label: "the radar" };
 
   const run = async (work: () => Promise<void>) => {
     if (busy) return;
@@ -61,88 +64,95 @@ function Paper({ subject, paper }: { subject: OwnSubject; paper: OwnPaper }) {
     }
     setBusy(false);
   };
-  const pick = (q: UploadedQuestion, topic: string) => void run(() => pickPaperTopic(code, id, q.id, topic));
+  const pick = (q: UploadedQuestion, topic: string) => pickPaperTopic(code, id, q.id, topic);
+  // Another paper of yours that still has something to do comes before the radar.
+  const todo = subject.papers.find((p) => p.id !== id && p.mine && openPicks(withTopics(p.content, subject.topics)).length > 0);
+  const next = todo ? { to: `${papers}/${todo.id}`, label: `sort ${examName(todo)}` } : radar;
 
   return (
     <>
-      <p className={you.kicker}>{subject.name}</p>
-      <h1 className={you.title}>
-        {examName(paper)}
-        <span>.</span>
-      </h1>
-      <p className={you.lead}>
-        {standing(paper)}. {plural(content.questions.length, "question")}, {content.paper.maxMarks} marks.
-      </p>
+      <header className={styles.head}>
+        <p>{subject.name}</p>
+        <h1>
+          {examName(paper)}
+          <span>.</span>
+        </h1>
+        <p className={styles.facts}>
+          <span>{plural(content.questions.length, "question")}</span>
+          <span>{content.paper.maxMarks} marks</span>
+          <span>{standing(paper)}</span>
+        </p>
+      </header>
       {paper.takenDown && <p className={styles.note}>We had to take this one out of the shared papers. You keep the questions for your own radar.</p>}
       {paper.hidden && <p className={styles.note}>Someone reported it, so only you see it until we've looked at it.</p>}
       <p role="alert" className={you.problem}>
         {problem}
       </p>
 
-      {mine && <OpenPicks paper={content} topics={subject.topics} onPick={pick} />}
-
-      {paper.pages > 0 && (
-        <ol className={styles.sheets} aria-label="The pages">
-          {Array.from({ length: paper.pages }, (_, i) => (
-            <li key={i}>
-              {/* on its own you can zoom in */}
-              <a href={pageUrl(id, i + 1)} target="_blank" rel="noreferrer">
-                <img src={pageUrl(id, i + 1)} alt={`Page ${i + 1} of the paper`} loading="lazy" />
-              </a>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      <AllQuestions paper={content} topics={subject.topics} onPick={mine ? pick : null} />
-
-      <div className={styles.actions}>
-        {!mine && !paper.confirmedByMe && (
-          <button type="button" className={you.primary} aria-disabled={busy} onClick={() => void run(() => confirmPaper(code, id))}>
-            it's the real paper
-          </button>
-        )}
-        {!mine && paper.confirmedByMe && (
-          <p role="status" className={styles.note}>
-            You said this is the real paper. Thanks.
-          </p>
-        )}
-        {!mine &&
-          (paper.reportedByMe ? (
-            <p role="status" className={styles.note}>
-              You reported this one. A human looks at it.
-            </p>
+      <div className={cx(styles.look, paper.pages === 0 && styles.alone)}>
+        <div className={styles.work}>
+          {mine ? (
+            <OpenPicks paper={content} topics={subject.topics} onPick={pick}>
+              <Link to={next.to}>
+                {todo ? next.label : "see the radar"} <ChevronRight />
+              </Link>
+            </OpenPicks>
           ) : (
-            <ReportPaper onReport={(reason) => reportPaper(code, id, reason)} />
-          ))}
-        {mine && paper.shared && (
-          <button
-            type="button"
-            className={you.quiet}
-            onClick={() => window.confirm("Keep this paper to yourself? Your course loses it and its pictures are deleted.") && void run(() => keepPrivate(code, id))}
-          >
-            stop sharing it
-          </button>
-        )}
-        {mine && (
-          <button
-            type="button"
-            className={you.quiet}
-            onClick={() =>
-              window.confirm("Delete this paper and everything we read from it?") &&
-              void run(async () => {
-                await deletePaper(code, id);
-                navigate(back, { replace: true });
-              })
-            }
-          >
-            delete it
-          </button>
-        )}
-        <Link to={back} className={you.textLink}>
-          all papers
-        </Link>
+            <section className={styles.check} aria-label="Check it">
+              {paper.confirmedByMe ? (
+                <p role="status">You said this is the real paper. Thanks.</p>
+              ) : (
+                <>
+                  <h2>did you sit this one?</h2>
+                  <p>A classmate added it. Say if it's the real paper, so everyone can trust it.</p>
+                  <button type="button" className={you.primary} aria-disabled={busy} onClick={() => void run(() => confirmPaper(code, id))}>
+                    it's the real paper
+                  </button>
+                </>
+              )}
+            </section>
+          )}
+
+          <AllQuestions paper={content} topics={subject.topics} onPick={mine ? (q, topic) => void run(() => pick(q, topic)) : null} />
+
+          <div className={styles.actions}>
+            {!mine &&
+              (paper.reportedByMe ? (
+                <p role="status" className={styles.note}>
+                  You reported this one. A human looks at it.
+                </p>
+              ) : (
+                <ReportPaper onReport={(reason) => reportPaper(code, id, reason)} />
+              ))}
+            {mine && paper.shared && (
+              <button
+                type="button"
+                className={you.quiet}
+                onClick={() => window.confirm("Keep this paper to yourself? Your course loses it and its pictures are deleted.") && void run(() => keepPrivate(code, id))}
+              >
+                stop sharing it
+              </button>
+            )}
+            {mine && (
+              <button
+                type="button"
+                className={you.quiet}
+                onClick={() =>
+                  window.confirm("Delete this paper and everything we read from it?") &&
+                  void run(async () => {
+                    await deletePaper(code, id);
+                    navigate(papers, { replace: true });
+                  })
+                }
+              >
+                delete it
+              </button>
+            )}
+          </div>
+        </div>
+        {paper.pages > 0 && <PaperPages id={id} count={paper.pages} />}
       </div>
+      <Steps label="Where to go from here" back={{ to: papers, label: "all papers" }} next={next} />
     </>
   );
 }

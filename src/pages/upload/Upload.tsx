@@ -28,7 +28,7 @@ export default function Upload() {
 
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={{ to: "/subjects", label: "all subjects" }} />
       <div className={styles.head}>
         <h1 className={cx(you.title, styles.title)}>
           feed it a paper<span>.</span>

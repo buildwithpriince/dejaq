@@ -195,13 +195,14 @@
 @media screen and (min-width: 1024px) {
   .page {
     display: grid;
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
     gap: 0 clamp(20px, 2.4vw, 48px);
     background: var(--violet);
     color: var(--white);
   }
 
   .page > header,
+  .page > a,
   .head {
     grid-column: 1 / -1;
   }

@@ -7,7 +7,7 @@ import type { OwnPaper, OwnSubjectsResponse, PaperReason, Session, Topic } from 
 import type { AddSubjectResponse, OwnSubjectResponse, SuggestTopicsResponse, UploadView } from "@shared/types";
 import type { UploadProblem } from "@shared/upload";
 import { redrawPhoto } from "./photo";
-import { getMine, postMine, putMine, send } from "./session";
+import { postMine, putMine, send } from "./session";
 import { HttpError, type Loadable } from "./subjects";
 import { PROBLEM, sendForm, UploadError } from "./uploads";
 
@@ -90,7 +90,7 @@ function put(code: string, by: Promise<void>, value: Loadable<OwnSubjectResponse
 }
 
 /** After a change: the answer that is on its way may still be from before it. */
-async function again(code: string): Promise<void> {
+export async function reloadOwn(code: string): Promise<void> {
   asking.delete(code);
   await refreshOwn(code);
 }
@@ -118,7 +118,7 @@ export function useOwn(code: string | undefined): Loadable<OwnSubjectResponse> {
 
 export async function saveTopics(code: string, topics: Topic[]): Promise<void> {
   await putMine<void>(`/api/my/subjects/${code}/topics`, { topics });
-  await again(code);
+  await reloadOwn(code);
 }
 
 export async function leaveSubject(code: string): Promise<void> {
@@ -133,70 +133,46 @@ export async function leaveSubject(code: string): Promise<void> {
 
 // ---------------------------------------------------------------- papers
 
-export async function sendPaper(p: { code: string; pages: Blob[]; year: number; session: Session; shared: boolean }): Promise<void> {
+/** Sends a paper to be read. Answers with its id. */
+export async function sendPaper(p: { code: string; pages: Blob[]; year: number; session: Session; shared: boolean }): Promise<string> {
   const form = new FormData();
   form.set("year", String(p.year));
   form.set("session", p.session);
   form.set("shared", p.shared ? "yes" : "no");
   for (const page of p.pages) form.append("pages", page, "page.jpg");
-  await sendForm<UploadView>(`/api/my/subjects/${p.code}/papers`, form, {
+  const { id } = await sendForm<UploadView>(`/api/my/subjects/${p.code}/papers`, form, {
     "already-have": "you already added this exam. delete that one first if it was wrong.",
     "too-big": "that's too much for one paper. leave out a page that isn't needed.",
     "too-many-waiting": "you have enough papers here for now. let the others land, or delete one.",
     "wrong-type": "one of the pages didn't come out right. try another photo of it.",
   });
-  await again(p.code);
-}
-
-/** Asks every few seconds while a paper is being read, then loads the subject again. */
-export function useReading(code: string, job: UploadView | undefined): void {
-  const id = job?.id;
-  useEffect(() => {
-    if (!id) return;
-    let live = true;
-    let timer = 0;
-    let asked = 0;
-    const ask = async () => {
-      const status = await getMine<UploadView>(`/api/uploads/${id}`).then(
-        (view) => view.status,
-        (err: unknown) => (statusOf(err) === 404 ? "gone" : "processing"), // no connection: keep asking
-      );
-      if (!live) return;
-      if (status !== "processing") return void again(code);
-      asked++;
-      timer = window.setTimeout(() => void ask(), asked < 10 ? 2000 : 5000);
-    };
-    timer = window.setTimeout(() => void ask(), 1000);
-    return () => {
-      live = false;
-      window.clearTimeout(timer);
-    };
-  }, [code, id]);
+  await reloadOwn(p.code);
+  return id;
 }
 
 export async function removeJob(code: string, id: string): Promise<void> {
   await send<void>("DELETE", `/api/uploads/${id}`);
-  await again(code);
+  await reloadOwn(code);
 }
 export async function pickPaperTopic(code: string, id: string, questionId: string, topic: string): Promise<void> {
   await putMine<void>(`/api/my/papers/${id}/topic`, { questionId, topic });
-  await again(code);
+  await reloadOwn(code);
 }
 export async function deletePaper(code: string, id: string): Promise<void> {
   await send<void>("DELETE", `/api/my/papers/${id}`);
-  await again(code);
+  await reloadOwn(code);
 }
 export async function keepPrivate(code: string, id: string): Promise<void> {
   await postMine<void>(`/api/my/papers/${id}/private`, {});
-  await again(code);
+  await reloadOwn(code);
 }
 export async function confirmPaper(code: string, id: string): Promise<void> {
   await postMine<void>(`/api/my/papers/${id}/confirm`, {});
-  await again(code);
+  await reloadOwn(code);
 }
 export async function reportPaper(code: string, id: string, reason: PaperReason): Promise<void> {
   await postMine<void>(`/api/my/papers/${id}/report`, { reason });
-  await again(code);
+  await reloadOwn(code);
 }
 export const pageUrl = (id: string, page: number) => `/api/my/papers/${id}/pages/${page}`;
 

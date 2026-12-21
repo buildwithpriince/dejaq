@@ -33,6 +33,10 @@
   color: var(--stamp-red);
 }
 
+.backTo {
+  margin-top: 6px;
+}
+
 .kicker {
   margin: 24px 0 0;
   font-family: var(--font-mono);
@@ -153,6 +157,10 @@
   .brand {
     font-size: clamp(30px, 2.2vw, 44px);
     letter-spacing: -0.06em;
+  }
+
+  .backTo {
+    margin-top: 14px;
   }
 
   .kicker {

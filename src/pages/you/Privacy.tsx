@@ -18,7 +18,7 @@ export default function Privacy() {
   const accountsOn = useAccountsOn();
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={{ to: "/", label: "home" }} />
       <h1 className={cx(you.title, styles.title)}>
         we barely know you<span>.</span>
       </h1>

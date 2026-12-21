@@ -1,0 +1,192 @@
+.open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.open svg {
+  flex: none;
+}
+
+/* the window: the title and the search stay, only the list scrolls */
+.window {
+  width: min(100vw - 24px, 520px);
+  height: min(100dvh - 48px, 680px);
+  max-height: none;
+  padding: 18px 8px 10px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.window[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.window::backdrop {
+  background: rgba(18, 18, 18, 0.72);
+}
+
+.window header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 10px;
+}
+
+.window h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: var(--weight-black);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.window header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.window header button:hover {
+  background: var(--lime);
+}
+
+.window input {
+  flex: none;
+  width: calc(100% - 10px);
+  min-height: 50px;
+  margin: 12px 0 10px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-muted) transparent;
+}
+
+.list h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 8px 4px 6px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.list section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+}
+
+.list section > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 14px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.list section > button svg {
+  flex: none;
+}
+
+.list section > :is(button:hover, [aria-pressed="true"]) {
+  background: var(--lime);
+}
+
+.list > p {
+  margin: 12px 4px;
+  font-size: 16px;
+}
+
+@media screen and (min-width: 1024px) {
+  .open {
+    border: 0;
+    border-radius: 18px;
+    background: var(--paper);
+    font-size: 18px;
+    transition: background-color 200ms;
+  }
+
+  .open:hover {
+    background: var(--lime);
+  }
+
+  .window {
+    padding: 26px 14px 16px 26px;
+    border-radius: var(--panel);
+  }
+
+  .window h2 {
+    font-size: 34px;
+  }
+
+  .list h3 {
+    font-size: 16px;
+  }
+
+  .list section > button {
+    font-size: 18px;
+  }
+}

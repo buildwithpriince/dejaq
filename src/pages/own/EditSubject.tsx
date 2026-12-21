@@ -51,7 +51,7 @@ export function NewSubject() {
 
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={{ to: "/subjects", label: "all subjects" }} />
       <h1 className={you.title}>
         a new subject<span>.</span>
       </h1>
@@ -96,7 +96,7 @@ export function EditTopics() {
   if (!OWN_CODE.test(code)) return <NotFound />;
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={{ to: `/s/${code}/papers`, label: "papers" }} />
       <h1 className={you.title}>
         its topics<span>.</span>
       </h1>

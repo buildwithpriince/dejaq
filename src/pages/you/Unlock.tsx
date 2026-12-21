@@ -21,7 +21,7 @@ export default function Unlock() {
   const [me, reload] = useMe();
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={{ to: "/subjects", label: "all subjects" }} />
       <div className={styles.head}>
         <h1 className={cx(you.title, styles.title)}>
           declassify<span>.</span>

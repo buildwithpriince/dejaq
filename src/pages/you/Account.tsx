@@ -44,7 +44,7 @@ export default function Account() {
 
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={params.has("next") ? { to: "/", label: "home" } : { to: "/passport", label: "passport" }} />
       {account.state === "loading" ? (
         <p className={you.lead} role="status">
           one second…
