@@ -1,8 +1,9 @@
 # Accounts, your own subjects, shared papers
 
 Decided with Prince on 20 Dec 2026. Items marked **(proposed)** are how we suggest doing it, not decided.
-Where this differs from SPEC.md or CLAUDE.md, this file wins once part 1 starts; part 1
-updates those two files.
+Part 1 is built (21 Dec 2026) and SPEC.md and CLAUDE.md now describe it. It has not run against the real
+Supabase or Google yet: `docs/SETUP-ACCOUNTS.md` has Prince's steps. For parts 2 and 3 this file wins
+where it differs from those two.
 
 ## Why
 
@@ -49,8 +50,11 @@ Match key: `exam_body + course + branch + semester + subject`.
 
 - The year on a paper is the year of the exam. It is never part of the match, because older
   papers are exactly what a student wants.
-- The college list needs an open dataset we are allowed to use (to find in part 1), loaded into
-  our own table. "not listed? add yours" goes to review, so typos don't create second colleges.
+- The college list is the AISHE directory (Ministry of Education) on AIKosh, under the Open Government
+  License - India, loaded into our own table with `npm run colleges:load`. The licence asks us to name
+  the source: `/privacy` does. "not listed? add yours" goes to review, so typos don't create second colleges.
+- As built, universities and colleges share the `colleges` table, and a profile's `exam_body_id` points
+  at either one.
 
 ## Adding a subject
 
@@ -102,8 +106,9 @@ What others see about trust:
 
 ## Where it lives
 
-Supabase Postgres: `profiles`, `exam_bodies`, `colleges`, `subjects`, `topics`, `papers`, `questions`,
-`paper_pages`, `paper_confirmations`, `paper_reports`. Squads, focus, aura and unlocks stay in SQLite, tied to the account id.
+Supabase Postgres: `profiles` and `colleges` (part 1), then `subjects`, `topics`, `papers`, `questions`,
+`paper_pages`, `paper_confirmations`, `paper_reports` (part 2). The alias, squads, focus, aura and unlocks stay in
+SQLite, tied to the account id.
 
 - Only our server talks to Supabase. The secret key lives in Embarko's App setup tab, never in the
   browser bundle. Row level security is on for every table, with no public policies.
@@ -117,7 +122,7 @@ Supabase Postgres: `profiles`, `exam_bodies`, `colleges`, `subjects`, `topics`, 
 
 Each part is its own session and branch.
 
-1. **Accounts** (Opus 5.5, high): Supabase tables, Google login, sign-up page, college search, moving an
+1. **Accounts** (built, 21 Dec): Supabase tables, Google login, sign-up page, college search, moving an
    anonymous device's data into the account, log out, delete my data. Update CLAUDE.md (privacy rule 2, stack,
    identity) and the privacy page.
 2. **Subjects and sharing** (Opus 5.5, high): add a subject, topics from a syllabus, uploads for any subject,
@@ -135,6 +140,7 @@ private paper or a paper from another match key, and two accounts on the same co
 - [ ] Create the Supabase project
 - [ ] Create the Google login key in Google Cloud and turn on Google in Supabase
 - [ ] Put the keys in Embarko's App setup tab and in the local `.env`. Never in chat or git
+- [ ] Download the college list and load it (`docs/SETUP-ACCOUNTS.md`, step 4)
 - [ ] Raise `AI_DAILY_CAP` if the AI plan allows it: the default of 100 calls is about 35 to 50 papers a day
       for everyone together
 - [ ] Decide the age rule: Google's Gemini terms ask for users of 18 or older
