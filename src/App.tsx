@@ -75,6 +75,7 @@ const router = createBrowserRouter([
       },
       { path: "/s/:code/wrapped", ...page(() => import("./pages/Wrapped"), (m) => m.default) },
       { path: "/s/:code/receipt", ...page(() => import("./pages/Receipt"), (m) => m.default) },
+      { path: "/s/:code/plan", ...page(() => import("./pages/plan/Plan"), (m) => m.default) },
       { path: "/s/:code/papers/:id", ...page(own, (m) => m.OwnPaperPage) },
       { path: "/s/:code/add", ...page(own, (m) => m.AddPaper) },
       { path: "/s/:code/topics", ...page(own, (m) => m.EditTopics) },
