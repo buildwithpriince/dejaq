@@ -15,35 +15,18 @@ import styles from "./PhoneStory.module.css";
 const TOPICS = EXAMPLE.topics.slice(0, 5);
 const MOST = Math.max(...TOPICS.flatMap((t) => t.marks));
 
-/** start = where adding papers begins; null for someone who has subjects. how = the tab that peeks over the bar. */
+/** start = where adding papers begins; null for someone who has subjects. how = the tab that peeks over the bar: on a first visit it is the cliffhanger. */
 export function PhoneStory({ start, how }: { start: string | null; how?: RefObject<HTMLButtonElement> }) {
   const story = useRef<HTMLElement>(null);
   return (
     <section ref={story} className={styles.story} aria-label="How it works">
-      <Scene className={styles.read}>
+      <Scene className={styles.same}>
         <button ref={how} type="button" className={styles.how} onClick={() => story.current?.scrollIntoView()}>
-          how it works
+          {how ? "okay, who is this q?" : "how it works"}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 4v16M5 13l7 7 7-7" />
           </svg>
         </button>
-        <h2>every question, read.</h2>
-        <p>Add your past papers, any subject. Every question gets sorted by topic and weighed by marks.</p>
-        <div className={styles.wall} aria-hidden="true">
-          {WALL.slice(0, 5).map((row, r) => (
-            <div key={r} style={vars({ from: r % 2 ? "-68%" : "-4%", to: r % 2 ? "-4%" : "-68%" })}>
-              {row.map(([year, text]) => (
-                <span key={text}>
-                  <b>{yy(year)}</b>
-                  {text}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </Scene>
-
-      <Scene className={styles.same}>
         <h2>same question. three different years.</h2>
         <p>The words change, the question doesn't. We call these repeat offenders.</p>
         <ol>
@@ -58,6 +41,23 @@ export function PhoneStory({ start, how }: { start: string | null; how?: RefObje
             </li>
           ))}
         </ol>
+      </Scene>
+
+      <Scene className={styles.read}>
+        <h2>every question, read.</h2>
+        <p>Add your past papers, any subject. Every question gets sorted by topic and weighed by marks.</p>
+        <div className={styles.wall} aria-hidden="true">
+          {WALL.slice(0, 5).map((row, r) => (
+            <div key={r} style={vars({ from: r % 2 ? "-68%" : "-4%", to: r % 2 ? "-4%" : "-68%" })}>
+              {row.map(([year, text]) => (
+                <span key={text}>
+                  <b>{yy(year)}</b>
+                  {text}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
       </Scene>
 
       <Scene className={styles.pattern}>

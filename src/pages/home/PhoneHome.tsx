@@ -59,7 +59,7 @@ export function FirstVisit({ start }: { start: string }) {
             try an example
           </Link>
         </div>
-        <PhoneOpening q={q} go={how} />
+        <PhoneOpening q={q} tab={how} />
       </div>
       <PhoneStory start={start} how={how} />
     </main>

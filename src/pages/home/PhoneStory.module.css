@@ -50,8 +50,6 @@
 
 /* ---------- every question, read */
 .read {
-  margin-top: 0;
-  padding-top: 0;
   background: var(--violet);
   color: var(--white);
 }
@@ -69,8 +67,9 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
   cursor: pointer;
 }
 
@@ -141,6 +140,8 @@
 
 /* ---------- same question, three years */
 .same {
+  margin-top: 0;
+  padding-top: 0;
   background: var(--pink);
   color: var(--ink);
 }

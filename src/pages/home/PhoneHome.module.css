@@ -48,6 +48,7 @@
 .first .screen {
   max-width: none;
   padding: 16px 0 0;
+  overflow-x: clip; /* the year cards run off both sides */
 }
 
 .first :is(.head, .title) {
@@ -60,7 +61,7 @@
 
 .title {
   margin: 18px 0 0;
-  font-size: min(20.5vw, 11.5svh, 130px);
+  font-size: min(20.5vw, 9.6svh, 130px);
   line-height: 0.88;
   font-weight: var(--weight-black);
   letter-spacing: -0.06em;
@@ -72,51 +73,49 @@
   transform-origin: 50% 80%;
 }
 
-/* The papers stand behind the story, and the q flies over them. */
+/* Four years slapped on top of each other, edge to edge. Everything in here is sized by the
+   room that is left, so a short phone gets the same poster, smaller. */
 .stage {
-  --chip: 38px;
   position: relative;
-  display: grid;
   flex: 1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  min-height: 150px;
-  margin-top: 14px;
-  padding: 0 var(--side);
+  min-height: 188px;
+  margin-top: 20px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* its own box: as a stretched flex item the stage itself measured 0 high for cqh in Edge */
+.pile {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
 .sheet {
-  position: relative;
-  margin-top: 26px;
-  animation: deal 600ms calc(var(--i) * 90ms) cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+  --side: 1;
+  position: absolute;
+  top: calc(var(--i) * 24.5cqh);
+  right: -14px;
+  bottom: -60px;
+  left: -14px;
+  rotate: calc(var(--side) * 2.4deg);
+  transform-origin: 50% 0;
+  animation: slap 520ms calc(120ms + var(--i) * 130ms) cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
 }
 
-.sheet:nth-child(2) {
-  margin-top: 46px;
+.sheet:nth-child(odd) {
+  --side: -1;
 }
 
-.sheet:nth-child(3) {
-  margin-top: 16px;
-}
-
-.sheet:nth-child(4) {
-  margin-top: 36px;
-}
-
-@keyframes deal {
+@keyframes slap {
   from {
-    transform: translateY(105%);
+    transform: translateY(110cqh) rotate(calc(var(--side) * 14deg)) scale(1.15);
   }
 }
 
 .sheet > div {
-  position: absolute;
-  inset: 0 0 -40px;
-  padding: 11px 8px 0;
-  overflow: hidden;
-  border-radius: 14px;
+  height: 100%;
+  border-radius: 22px;
   background: var(--sky);
   color: var(--ink);
 }
@@ -126,7 +125,8 @@
 }
 
 .sheet:nth-child(3) > div {
-  background: var(--pink);
+  background: var(--ink);
+  color: var(--white);
 }
 
 .sheet:nth-child(4) > div {
@@ -134,49 +134,57 @@
   color: var(--white);
 }
 
+.sheet p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24.5cqh;
+  margin: 0;
+  padding: 0 32px;
+}
+
 .sheet strong {
-  display: block;
-  font-size: 24px;
-  line-height: 1;
+  font-size: min(20cqh, 19cqw);
   font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
+  line-height: 1;
+  letter-spacing: -0.07em;
 }
 
-.sheet i {
-  display: block;
-  width: 100%;
-  height: 7px;
-  margin-top: 15px;
-  border-radius: 9px;
-  background: rgba(18, 18, 18, 0.2);
+/* what the year says about the q */
+.says {
+  --chip: min(12cqh, 10.5cqw, 60px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: calc(var(--chip) + 8px);
+  padding: 0 14px 0 4px;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: clamp(14px, min(6cqh, 4.6cqw), 26px);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
 
-.sheet i:nth-of-type(2n) {
-  width: 68%;
-}
-
-.sheet em,
+.says em,
 .ball {
-  position: absolute;
   width: var(--chip);
   height: var(--chip);
   border-radius: 99px;
   background: var(--stamp-red-fill);
   color: var(--white);
-  font-size: calc(var(--chip) * 0.62);
+  font-size: calc(var(--chip) * 0.68);
   font-style: normal;
   font-weight: var(--weight-black);
+  letter-spacing: 0;
   line-height: calc(var(--chip) * 0.84);
   text-align: center;
 }
 
-.sheet em {
-  top: calc(40px + (100% - 40px - var(--chip) - 8px) * var(--down));
-  left: calc(50% - var(--chip) / 2);
-  z-index: 2;
-}
-
 .ball {
+  --chip: min(12cqh, 10.5cqw, 60px);
+  position: absolute;
   top: 0;
   left: 0;
   z-index: 3;
@@ -184,39 +192,26 @@
   pointer-events: none;
 }
 
-/* the line it draws, shown from the left up to the ball */
-.cover {
-  position: absolute;
-  inset: -20px 0 0;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cover svg {
-  position: absolute;
-  top: 20px;
-  left: 0;
-  width: 100%;
-  height: calc(100% - 20px);
-  overflow: visible;
-}
-
-.cover path {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 9px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.cover path + path {
-  stroke: var(--stamp-red);
-  stroke-width: 4px;
-}
-
-.stage[data-phase="wait"] :is(em, .cover) {
+.stage[data-phase="wait"] .says {
   opacity: 0;
+}
+
+/* The pile opens up under your finger as you start to scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root)) {
+    .sheet > div {
+      animation: part linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 420px;
+    }
+  }
+}
+
+@keyframes part {
+  to {
+    translate: calc(var(--side) * 16%) 0;
+    rotate: calc(var(--side) * 5deg);
+  }
 }
 
 .drop {
@@ -494,36 +489,5 @@
 
   .first .mark {
     font-size: 60px;
-  }
-
-  .stage {
-    --chip: 58px;
-    gap: 16px;
-  }
-
-  .sheet > div {
-    padding: 20px 18px 0;
-    border-radius: 20px;
-  }
-
-  .sheet strong {
-    font-size: 42px;
-  }
-
-  .sheet i {
-    height: 11px;
-    margin-top: 22px;
-  }
-
-  .sheet em {
-    top: calc(70px + (100% - 70px - var(--chip) - 8px) * var(--down));
-  }
-
-  .cover path {
-    stroke-width: 13px;
-  }
-
-  .cover path + path {
-    stroke-width: 6px;
   }
 }

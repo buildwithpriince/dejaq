@@ -39,28 +39,6 @@ export function flight(start: Point, hops: Hop[]): { frames: Keyframe[]; ms: num
   return { frames, ms, lands };
 }
 
-/** The same curves as a line, for an SVG path. */
-export function curve(start: Point, hops: Hop[]): string {
-  let d = `M${start.x.toFixed(1)} ${start.y.toFixed(1)}`;
-  let from = start;
-  for (const hop of hops) {
-    const c = bend(from, hop);
-    d += `Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${hop.x.toFixed(1)} ${hop.y.toFixed(1)}`;
-    from = hop;
-  }
-  return d;
-}
-
-/** Shows the line up to the ball: `cover` slides along with it and `line` slides back, so the line itself stands still. */
-export function reveal(start: Point, hops: Hop[], width: number): { cover: Keyframe[]; line: Keyframe[]; ms: number } {
-  const ms = hops.reduce((sum, h) => sum + h.ms + REST, 0);
-  const stops = [{ t: 0, x: start.x }];
-  let t = 0;
-  for (const h of hops) stops.push({ t: (t += h.ms), x: h.x }, { t: (t += REST), x: h.x });
-  const slide = (way: 1 | -1) => stops.map((s) => ({ offset: Math.min(1, s.t / ms), transform: `translateX(${way * (s.x - width)}px)` }));
-  return { cover: slide(1), line: slide(-1), ms };
-}
-
 /** What a landing does to the thing under it. */
 export const POP: Keyframe[] = [
   { transform: "scale(0.5, 0.3)", opacity: 0 },
@@ -68,7 +46,7 @@ export const POP: Keyframe[] = [
   { transform: "scale(0.94, 1.08)", offset: 0.65 },
   { transform: "none", opacity: 1 },
 ];
-export const BUMP: Keyframe[] = [{ transform: "none" }, { transform: "translateY(14px)", offset: 0.25 }, { transform: "translateY(-5px)", offset: 0.6 }, { transform: "none" }];
+export const BUMP: Keyframe[] = [{ transform: "none" }, { transform: "translateY(9px) rotate(0.8deg)", offset: 0.3 }, { transform: "translateY(-3px)", offset: 0.65 }, { transform: "none" }];
 
 /** The middle of an element, seen from the top left corner of another one. */
 export function middle(el: Element, of: Element): Point {
