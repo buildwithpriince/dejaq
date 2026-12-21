@@ -34,7 +34,7 @@ export default function Break() {
   if (!onBreak && !ending)
     return (
       <main className={cx(you.page, styles.page)}>
-        <PageTop />
+        <PageTop back={{ to: "/focus", label: "focus" }} />
         <p className={styles.kicker}>BRAIN BREAK</p>
         <h1 className={styles.title}>paper toss</h1>
         <p className={you.lead}>

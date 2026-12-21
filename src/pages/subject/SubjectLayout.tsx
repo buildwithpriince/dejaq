@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from "react-router";
-import { ChevronLeft } from "../../components/Icons";
 import { TopLinks } from "../../components/nav/Nav";
 import { Sticker } from "../../components/stamp";
 import { cx } from "../../components/stamp/style";
+import { Back, Steps } from "../../components/steps/Steps";
 import { Campus } from "../../components/stamp/PassportStamp";
 import { clock, useFocus } from "../../lib/focus";
 import { useOwn } from "../../lib/own";
@@ -51,26 +51,30 @@ export default function SubjectLayout() {
   const tabList = isOwn ? [...TABS, PAPERS] : TABS;
   const tab = tabList.find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
 
+  // The tabs are in the order you'd use them, so each one leads to the next.
+  const at = tabList.indexOf(tab);
+  const step = (i: number) => {
+    const t = tabList[i];
+    return t && { to: t.to ? `/s/${entry.code}/${t.to}` : `/s/${entry.code}`, label: t.label };
+  };
+
   return (
     <Campus.Provider value={isOwn ? "PYQ" : "MSU"}>
       {!isOwn && <InviteStrip code={entry.code} />}
       <main className={styles.page}>
         <div className={styles.topBar}>
-          <Link to="/" aria-label="déjà q, back to home" className={styles.back}>
-            {pc ? (
+          {pc && (
+            <Link to="/" aria-label="déjà q, back to home" className={styles.home}>
               <span className={styles.brand}>
                 déjà <span>q</span>
               </span>
-            ) : (
-              <ChevronLeft />
-            )}
-          </Link>
-          <TopLinks className={styles.places} />
-          {pc && (
-            <Sticker tone="ink" shape="tag" rotate={2} className={styles.badge}>
-              {isOwn ? entry.shortName : entry.name}
-            </Sticker>
+            </Link>
           )}
+          <TopLinks className={styles.places} />
+          <div className={styles.crumbs}>
+            <Back to="/subjects" label="all subjects" />
+            {pc && !empty && <span className={styles.badge}>{entry.name}</span>}
+          </div>
         </div>
 
         <h1 className={cx(styles.title, empty && styles.wraps)}>
@@ -123,6 +127,7 @@ export default function SubjectLayout() {
             </nav>
 
             <Outlet context={{ ...view.data, entry } satisfies SubjectContext} />
+            <Steps label="Before and after this page" back={step(at - 1)} next={step(at + 1)} />
           </>
         )}
       </main>

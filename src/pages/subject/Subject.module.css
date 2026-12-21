@@ -11,18 +11,10 @@
   align-items: center;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
-  margin-left: -12px;
-}
-
-.badge {
-  font-size: 13px;
-  font-weight: 800;
+.crumbs {
+  display: flex;
+  min-width: 0;
+  margin-bottom: 10px;
 }
 
 .title {
@@ -484,7 +476,8 @@
     grid-column: 1 / -1;
   }
 
-  /* row 1: where you can go. Row 2: the headline. Row 3: this subject's pages. */
+  /* row 1: where you can go. Row 2: the way back and the subject. Row 3: the headline.
+     Row 4: this subject's pages. */
   .places {
     grid-area: 1 / 2 / auto / 4;
   }
@@ -497,9 +490,11 @@
     display: contents;
   }
 
-  .page .back {
+  .home {
+    display: inline-flex;
     grid-area: 1 / 1;
-    width: auto;
+    align-items: center;
+    min-height: var(--touch-min);
     margin: 0 clamp(16px, 2.6vw, 52px) 0 0;
     color: var(--ink);
     text-decoration: none;
@@ -519,7 +514,7 @@
 
   .page .tabs {
     position: static;
-    grid-area: 3 / 1 / auto / 3;
+    grid-area: 4 / 1 / auto / 3;
     gap: 2px;
     margin: 0 0 0 -8px;
     background: none;
@@ -541,7 +536,7 @@
   }
 
   .page .extras {
-    grid-area: 3 / 3;
+    grid-area: 4 / 3;
     flex-wrap: nowrap;
     gap: 10px;
     margin: 0;
@@ -577,9 +572,9 @@
   }
 
   .page .title {
-    grid-area: 2 / 1 / auto / 3;
+    grid-area: 3 / 1 / auto / 4;
     margin: 0;
-    font-size: min(6.4vw, 11.5vh, 130px);
+    font-size: min(5.6vw, 9vh, 104px);
     line-height: 1.04;
     letter-spacing: -0.055em;
     word-spacing: 0.04em;
@@ -588,22 +583,30 @@
 
   /* a student's own name for a subject, as long as they like */
   .page .title.wraps {
-    grid-area: 2 / 1 / auto / 4;
     font-size: min(5vw, 9vh, 96px);
     white-space: normal;
   }
 
-  .page .badge {
-    grid-area: 2 / 3;
-    align-self: end;
-    justify-self: end;
-    margin-bottom: clamp(8px, 1.6vw, 26px);
-    padding: 8px 18px 10px;
-    border-radius: 99px;
-    outline: 0;
-    box-shadow: none;
-    font-size: clamp(16px, 1.2vw, 21px);
-    letter-spacing: -0.025em;
+  .crumbs {
+    grid-area: 2 / 1 / auto / 4;
+    align-items: center;
+    gap: 14px;
+    margin: clamp(8px, 1.4vh, 16px) 0 0;
+  }
+
+  .crumbs a {
+    flex: none;
+  }
+
+  .badge {
+    min-width: 0;
+    overflow: hidden;
+    font-size: clamp(20px, 1.6vw, 30px);
+    font-weight: var(--weight-black);
+    line-height: 1.3;
+    letter-spacing: -0.035em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .tabPanel {
@@ -989,7 +992,7 @@
 
   .page .title {
     margin: 0;
-    font-size: min(7vw, 12.5vh);
+    font-size: min(5.6vw, 8.6vh);
   }
 
   .radar .side {

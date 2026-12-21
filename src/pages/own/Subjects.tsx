@@ -18,7 +18,7 @@ export default function Subjects() {
   const accountsOn = useAccountsOn();
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop />
+      <PageTop back={{ to: "/", label: "home" }} />
       <h1 className={you.title}>
         your subjects<span>.</span>
       </h1>
