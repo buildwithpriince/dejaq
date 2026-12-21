@@ -1,0 +1,185 @@
+.window {
+  width: min(100vw - 24px, 480px);
+  max-height: calc(100dvh - 24px);
+  padding: 26px 20px 20px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.window::backdrop {
+  background: rgba(18, 18, 18, 0.72);
+}
+
+.window[open] {
+  animation: arrive 420ms var(--out) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+  }
+}
+
+.window h2 {
+  margin: 0;
+  font-size: 46px;
+  font-weight: var(--weight-black);
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+}
+
+.window h2 span {
+  color: var(--stamp-red);
+}
+
+.stamp {
+  float: right;
+  margin: 10px 2px 4px 12px;
+  font-size: 20px;
+}
+
+.what {
+  margin: 14px 0 0;
+  font-size: 19px;
+  font-weight: var(--weight-black);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.todo {
+  clear: both;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--lime);
+}
+
+.todo h3 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.todo p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.todo ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo li {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 14.5px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  clear: both;
+  gap: 8px;
+  padding-top: 18px;
+}
+
+.buttons > * {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 12px 1px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.buttons > :first-child {
+  flex: 1.5;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.buttons > :hover {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+@media screen and (min-width: 1024px) {
+  .window {
+    width: 580px;
+    padding: 34px 34px 30px;
+    border-radius: var(--panel);
+  }
+
+  .window h2 {
+    font-size: 66px;
+  }
+
+  .stamp {
+    font-size: 22px;
+  }
+
+  .what {
+    font-size: 25px;
+  }
+
+  .text {
+    font-size: 19px;
+    line-height: 26px;
+  }
+
+  .todo {
+    padding: 20px 22px 22px;
+    border-radius: 22px;
+  }
+
+  .todo h3 {
+    font-size: 31px;
+  }
+
+  .todo p {
+    font-size: 17px;
+    line-height: 23px;
+  }
+
+  .todo li {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .buttons > * {
+    min-height: 62px;
+    font-size: 19px;
+  }
+}

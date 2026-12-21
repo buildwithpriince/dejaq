@@ -6,6 +6,7 @@
 import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { PC, useMedia } from "../../lib/useMedia";
 import { HomeIcon, HourglassIcon, PassportIcon, PeopleIcon } from "../Icons";
+import { ScanDone } from "../scan/ScanDone";
 import { cx } from "../stamp/style";
 import styles from "./Nav.module.css";
 
@@ -37,6 +38,7 @@ export function Shell() {
           ))}
         </nav>
       )}
+      <ScanDone />
       <ScrollRestoration />
     </>
   );
