@@ -30,8 +30,8 @@ export type SubjectSummary = {
   topRepeatCount?: number;
 };
 
-/** alias and aura = this device's: null when it has no alias (or no session yet). accounts = students can log in. */
-export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null; aura: number; accounts: boolean };
+/** alias and aura = this device's: null when it has no alias (or no session yet). accounts = students can log in, signedIn = this one is. */
+export type SubjectsResponse = { subjects: SubjectSummary[]; alias: string | null; aura: number; accounts: boolean; signedIn: boolean };
 
 /** Comes back with everything that can earn aura: what it brought and where that leaves you. */
 export type AuraGain = { gained: number; total: number; stamps: StampId[] };

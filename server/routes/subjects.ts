@@ -24,6 +24,7 @@ export function subjectsRouter(db: DB, store: SubjectStore, networkHash: Network
       alias: req.device?.alias ?? null,
       aura: req.device ? auraTotal(db, req.device.id) : 0,
       accounts,
+      signedIn: accounts && !!req.device?.accountId,
     };
     res.set("Cache-Control", "private, no-cache").json(body);
   });
