@@ -119,6 +119,12 @@ export default function Privacy() {
                 totals like "14 opened a mock paper", never who. To count you once a day, this browser remembers the date and what you opened
                 that day, and only tells us "first time today". If your browser asks sites not to track, you aren't counted.
               </dd>
+              <dd>
+                Also counted, the same way: where a visit came from as one word (like "whatsapp", "google" or "typed in", never the address),
+                how long a page stayed open (under 10 seconds, under a minute, or longer), how fast the app showed up, and how often a page
+                didn't load or our code broke (never the error itself). Links the app shares end in "?from=share" for this, and the app
+                removes it from the address bar.
+              </dd>
             </div>
             <div>
               <dt>your network, briefly</dt>

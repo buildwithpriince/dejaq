@@ -6,7 +6,7 @@ import type { AdminCollegesResponse, College } from "@shared/account";
 import { CATALOG } from "@shared/catalog";
 import { SESSION_NAMES, type AdminPapersResponse } from "@shared/own";
 import { istDay } from "@shared/time";
-import type { NumbersResponse } from "@shared/numbers";
+import type { NumbersResponse, TrendResponse } from "@shared/numbers";
 import type { AdminQueueResponse } from "@shared/types";
 import { cx } from "../../components/stamp/style";
 import { dontCountMe } from "../../lib/count";
@@ -134,7 +134,10 @@ export default function Admin() {
           </button>
         </form>
       ) : tab === "numbers" ? (
-        <Numbers read={async (days) => (await (await call(token, `numbers?days=${days}`)).json()) as NumbersResponse} />
+        <Numbers
+          read={async (days) => (await (await call(token, `numbers?days=${days}`)).json()) as NumbersResponse}
+          trend={async (what, days) => (await (await call(token, `numbers/trend?what=${encodeURIComponent(what)}&days=${days}`)).json()) as TrendResponse}
+        />
       ) : (
         <>
           <p className={you.lead}>

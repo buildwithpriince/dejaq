@@ -209,7 +209,7 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
   the model must return JSON matching a zod schema or the result is discarded.
 - Invite and squad codes: `crypto.randomBytes`, at least 8 chars of base32 for
   squads and 10 for invites. Never sequential IDs in URLs.
-- Visitor numbers are totals only (`shared/numbers.ts`, `daily_counts`): a fixed list of pages and actions, no device, alias,
+- Visitor numbers are totals only (`shared/numbers.ts`, `daily_counts`): a fixed list of pages, actions, sources, time and speed bands and error kinds, no device, alias,
   account, address, own-subject code or typed text. The privacy page promises this: never add an id or a per-person log.
 - Errors: generic messages to the client, details only in server logs, and never
   log cookies, tokens or uploaded content.

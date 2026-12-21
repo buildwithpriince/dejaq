@@ -54,7 +54,7 @@ function Invite({ me }: { me: MeResponse }) {
   const maxed = counted >= INVITES_PER_UNLOCK * MAX_INVITE_UNLOCKS;
   const filled = ready > 0 || maxed ? INVITES_PER_UNLOCK : counted % INVITES_PER_UNLOCK;
   const path = `/i/${me.inviteCode}`;
-  const url = `${location.origin}${path}`;
+  const url = `${location.origin}${path}?from=share`;
 
   const copy = async () => {
     try {

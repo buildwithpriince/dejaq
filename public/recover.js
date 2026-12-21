@@ -73,6 +73,9 @@
       return false;
     }
     scheduled = true;
+    try {
+      sessionStorage.setItem("dq-reloading", "1"); // the app counts "recovered" when it then starts
+    } catch (e) {}
     if (tries.length > 0 && document.body && blank()) say("one sec, getting the newest version.");
     setTimeout(function () {
       if (to) location.assign(to);
@@ -82,6 +85,27 @@
   }
   window.dqRecover = recover;
 
+  /**
+   * Adds one "gave up" to the owner's totals (src/lib/count.ts does the rest, but it may be what is
+   * missing). Only the word: no cookie, nothing about the page. Not for browsers that ask not to be tracked.
+   */
+  function tellGaveUp() {
+    try {
+      if (navigator.webdriver || navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
+      if (localStorage.getItem("owner-not-counted") === "1") return;
+      fetch("/api/count", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "omit",
+        keepalive: true,
+        body: JSON.stringify({
+          screen: matchMedia("(min-width: 1024px)").matches ? "pc" : "phone",
+          counts: [{ what: "error:gave-up", times: 1, first: false }],
+        }),
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   // A file of the page itself didn't arrive. Only while the page is still empty: later on it can be a
   // page fetched ahead of time, and nobody should lose what they are reading or typing for that.
   window.addEventListener(
@@ -90,7 +114,9 @@
       var el = event.target;
       if (!el || (el.tagName !== "SCRIPT" && !(el.tagName === "LINK" && el.rel === "stylesheet"))) return;
       if (String(el.src || el.href).indexOf(location.origin + "/assets/") !== 0 || !blank()) return;
-      if (!recover() && document.body) say("this page didn't load. check your connection.", true);
+      if (recover() || !document.body) return;
+      say("this page didn't load. check your connection.", true);
+      if (navigator.onLine !== false) tellGaveUp();
     },
     true,
   );

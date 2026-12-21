@@ -7,6 +7,11 @@
   background: var(--violet);
 }
 
+/* The middle of red (left quickly) and violet (stayed): a grey, so the three read as an order. */
+.grey {
+  background: #8a8578;
+}
+
 .period {
   display: flex;
   flex-wrap: wrap;
@@ -258,6 +263,236 @@
   font-size: 18px;
   font-weight: var(--weight-black);
   letter-spacing: -0.03em;
+}
+
+/* ---- comparing with the period before: text in the text colours, the sign says which way */
+.change {
+  font-weight: 700;
+}
+
+.moved {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 12px 0 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ---- day by day */
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pick select {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.line {
+  position: relative;
+  height: 170px;
+  border-bottom: 1px solid var(--rule);
+  touch-action: pan-y;
+}
+
+.line svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.path {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cross {
+  stroke: var(--rule);
+  stroke-width: 1px;
+}
+
+.dot {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--violet);
+  pointer-events: none;
+}
+
+/* ---- what broke */
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.list li > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.list small {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.list li > span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- time on a page */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 3px;
+}
+
+.stays {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stays li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.stays li > span:last-child {
+  grid-column: 1 / -1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stays small {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+/* Segments with a 2 px gap between them. */
+.split {
+  display: flex;
+  gap: 2px;
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  width: min(46vw, 260px);
+  height: 10px;
+}
+
+.split i {
+  flex: var(--w) 1 0;
+  min-width: 2px;
+}
+
+.split i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.split i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.split i:only-child {
+  border-radius: 4px;
+}
+
+/* ---- speed */
+.speed + .speed {
+  margin-top: 18px;
+}
+
+.speed h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+}
+
+/* ---- the app so far */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 16px 20px;
+  margin: 0;
+}
+
+.totals dt {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.totals dd {
+  margin: 2px 0 0;
+}
+
+.totals b {
+  display: block;
+  font-size: 32px;
+  font-weight: var(--weight-black);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals span {
+  color: var(--ink-muted);
+  font-size: 14px;
 }
 
 @media screen and (min-width: 1024px) {

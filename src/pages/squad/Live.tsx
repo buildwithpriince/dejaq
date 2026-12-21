@@ -101,7 +101,7 @@ export function Live({ board, reload, onGone }: Props) {
 
 function InviteLink({ code, name }: { code: string; name: string }) {
   const [said, setSaid] = useState("");
-  const url = `${location.origin}/squad/join/${code}`;
+  const url = `${location.origin}/squad/join/${code}?from=share`;
   const share = async () => {
     try {
       if (navigator.share) return await navigator.share({ title: "déjà q", text: `come lock in with ${name}:`, url });
