@@ -24,6 +24,7 @@ import styles from "./Numbers.module.css";
 const PAGE: Partial<Record<PageName, string>> = {
   radar: "subject",
   papers: "own papers",
+  plan: "exam countdown",
   "add-paper": "add a paper",
   subjects: "your subjects",
   "new-subject": "new subject",

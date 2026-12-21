@@ -57,6 +57,7 @@ export function headFor(pathname: string, subjects: SubjectStore): Head {
       practice: [`practise ${entry.name} questions`, `Practise the ${entry.name} questions from ${papers}, the ones that repeat first.`],
       wrapped: [`${entry.name}, wrapped`, `The ${entry.name} exam in five slides, from ${papers}.`],
       receipt: [`${entry.name} receipt`, `What the ${entry.name} exam is made of, from ${papers}.`],
+      plan: [`${entry.name} exam countdown`, `Pick your exam date and get a day-by-day ${entry.name} plan, the topics asked most in ${papers} first.`],
     };
     const [title, description] = pages[at.page] ?? pages.radar!;
     return { title: `${title} · ${SITE}`, description: `${description} ${NOT_A_PREDICTION}`, index: open, status: 200 };
