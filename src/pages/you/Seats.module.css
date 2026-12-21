@@ -60,6 +60,42 @@
   }
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  .seats {
+    gap: 10px;
+  }
+
+  .seat {
+    width: min(29vw, 150px);
+    height: min(29vw, 150px);
+    border-color: currentColor;
+    border-width: 3px;
+    color: inherit;
+    font-size: min(9vw, 48px);
+  }
+
+  .full,
+  .you span {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .full {
+    color: var(--ink);
+    rotate: 0deg;
+  }
+
+  .you {
+    color: transparent;
+  }
+
+  .you span {
+    inset: -3px;
+    padding-bottom: 0.12em;
+  }
+}
+
 @media screen and (min-width: 1024px) {
   .seats {
     gap: 0.12em;

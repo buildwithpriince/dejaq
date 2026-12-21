@@ -1,5 +1,5 @@
 /* Shared by the screens about you: alias, invite link, unlocks, privacy.
-   Phones: the stamped paper look (docs/design/B2-Alias). PC: one colour per page. */
+   One flat colour per page, set by the page itself. */
 
 .page {
   display: flex;
@@ -141,6 +141,51 @@
 @media screen and (min-width: 700px) {
   .page {
     max-width: var(--page-tablet);
+  }
+}
+
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  .page {
+    --gutter: 14px;
+  }
+
+  .page > :is(h1, p) {
+    margin-inline: 4px;
+  }
+
+  .kicker {
+    color: inherit;
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+
+  .title {
+    font-size: min(13.6vw, 84px);
+    line-height: 0.92;
+    letter-spacing: -0.06em;
+  }
+
+  .lead {
+    color: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+  }
+
+  .problem {
+    color: inherit;
+    font-size: 15px;
+  }
+
+  .disclaimer {
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.35;
+    color: inherit;
   }
 }
 
