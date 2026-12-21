@@ -246,7 +246,7 @@ describe("POST /api/unlocks", () => {
     expect((await call("get", "/practice/cm", { cookie: mine })).status).toBe(200);
     const status = async (cookie?: string) =>
       ((await call("get", "/subjects", { cookie })).body as SubjectsResponse).subjects.find((s) => s.code === "cm");
-    expect(await status(mine)).toMatchObject({ status: "open", questions: 9 });
+    expect(await status(mine)).toMatchObject({ status: "open", questions: 9, mine: true }); // and it is on their list
     // Everyone else learns that there are papers, and nothing about what is in them.
     expect(await status()).toEqual({ code: "cm", name: "Combinatorial Methods", shortName: "CM", status: "locked", papers: 2 });
 
