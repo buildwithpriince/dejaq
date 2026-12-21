@@ -57,7 +57,7 @@ export default function RadarTab() {
 
         <Disclaimer className={styles.disclaimer} />
 
-        <Link to={own ? `/s/${entry.code}/add` : "/upload"} className={cx(styles.textLink, styles.ownPaper)}>
+        <Link to={own ? `/s/${entry.code}/add` : `/upload?subject=${entry.code}`} className={cx(styles.textLink, styles.ownPaper)}>
           {own ? "got another paper? add it" : "got a paper of your own? add it"}
         </Link>
       </div>

@@ -142,6 +142,14 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   await expect(done.getByRole("listitem")).toHaveCount(2);
   await expectClean(page, "scan done");
   await done.getByRole("button", { name: "later" }).click();
+
+  // ---- one way in for papers: the upload page knows this subject too, and leads to its own form
+  await page.goto("/upload");
+  await page.getByRole("combobox", { name: "subject" }).selectOption(code);
+  await expect(page.getByText("pick the file")).toHaveCount(0);
+  await expectClean(page, "upload for a subject of your own");
+  await page.getByRole("link", { name: "add the pages" }).click();
+  await expect(page).toHaveURL(new RegExp(`/s/${code}/add$`));
   await page.goto(`/s/${code}/papers`);
   const mine = page.getByRole("link", { name: /end sem 2024/ });
   await expect(mine).toBeVisible({ timeout: 20_000 });
@@ -248,6 +256,7 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   expect((await page.locator("[data-print=paper]").innerText()).replace(/\s+/g, " ")).toBe(paperText.replace(/\s+/g, " "));
   for (const path of ["wrapped", "receipt"]) {
     await page.goto(`/s/${code}/${path}`);
+    await expect(page.getByRole("heading", { name: /wrapped|receipt/ }).first()).toBeAttached(); // read, so its animations have begun
     await expect(page.getByText(/MSU/)).toHaveCount(0);
     await expectClean(page, path);
   }
