@@ -8,7 +8,7 @@ import { searchText } from "../server/lib/db/profiles.js";
 import { appUrl } from "../server/lib/login.js";
 import { LOGINS_PER_IP } from "../server/routes/account.js";
 import { COLLEGES_PER_ACCOUNT, keyOf, semesterIsOld, studyKey, type College } from "../shared/account.js";
-import { FOCUS_MAX_PER_DAY } from "../shared/aura.js";
+import { FOCUS_MAX_PER_DAY, MOCK_MIN_MS } from "../shared/aura.js";
 import { istDayStart } from "../shared/time.js";
 import { makeTestApp } from "./helpers.js";
 
@@ -434,6 +434,29 @@ describe("adding an anonymous device to an account", () => {
       { device_id: "acct", question_id: "q1", tries: 3 },
       { device_id: "acct", question_id: "q2", tries: 1 },
     ]);
+  });
+
+  it("mock papers written at the same time in two browsers earn aura once", () => {
+    const run = (id: string, deviceId: string, from: number, to: number | null) => {
+      sql("INSERT INTO mock_runs (id, device_id, subject, started_at, finished_at) VALUES (?, ?, 'ds', ?, ?)", id, deviceId, from, to);
+      if (to !== null && to - from >= MOCK_MIN_MS) addEvent(t.db, { deviceId, type: "mock", subject: "ds", value: 80, at: to });
+    };
+    const [ten, hour] = [MOCK_MIN_MS, 6 * MOCK_MIN_MS];
+    run("a1", "acct", now, now + ten);
+    run("b1", "anon", now + 1, now + ten + 1); // side by side with a1
+    run("b2", "anon", now + hour, now + hour + ten); // on its own
+    run("a2", "acct", now + hour + 5, now + hour + 10); // handed in after a moment: earned nothing, blocks nothing
+    run("b3", "anon", now + 2 * hour, null);
+    run("a3", "acct", now + 2 * hour + 1, null); // the newest one that is still running
+    mergeDevice(t.db, "anon", "acct", now);
+    expect(auraTotal(t.db, "acct")).toBe(80 + 80);
+    expect(t.db.prepare("SELECT id FROM mock_runs WHERE device_id = 'acct' ORDER BY id").pluck().all()).toEqual(["a1", "a2", "a3", "b1", "b2"]);
+  });
+
+  it("a mock paper left running can't be handed in after another one from the same time", () => {
+    sql("INSERT INTO mock_runs (id, device_id, subject, started_at, finished_at) VALUES ('done', 'acct', 'ds', 10, 20), ('open', 'anon', 'ds', 15, NULL)");
+    mergeDevice(t.db, "anon", "acct", now);
+    expect(t.db.prepare("SELECT id FROM mock_runs").pluck().all()).toEqual(["done"]);
   });
 
   it("keeps friends, and drops an invite between the two", () => {

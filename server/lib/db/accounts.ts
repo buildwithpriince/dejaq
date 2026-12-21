@@ -2,7 +2,7 @@
 // moving what an anonymous browser collected into it. The student's course and college are
 // at Supabase (profiles.ts).
 
-import { AURA, FOCUS_MAX_PER_DAY } from "../../../shared/aura.js";
+import { AURA, FOCUS_MAX_PER_DAY, MOCK_MIN_MS } from "../../../shared/aura.js";
 import { istDay } from "../../../shared/time.js";
 import { createDevice, type NewDevice, type SessionDevice } from "./devices.js";
 import { MINUTE_GUARD_MS } from "./focus.js";
@@ -73,13 +73,14 @@ export function mergeDevice(db: DB, from: string, to: string, now: number): void
     joinSquads(db, from, to, now);
     joinFocus(db, from, to);
     joinPractice(db, from, to);
+    joinMocks(db, from, to);
     joinInvites(db, from, to);
 
     run("DELETE FROM events WHERE device_id = ? AND type = 'stamp' AND meta IN (SELECT stamp FROM stamps WHERE device_id = ?)", from, to);
     run("DELETE FROM stamps WHERE device_id = ? AND stamp IN (SELECT stamp FROM stamps WHERE device_id = ?)", from, to);
     // Paid for twice: the unlock it cost here is free again.
     run("DELETE FROM unlocks WHERE device_id = ? AND subject IN (SELECT subject FROM unlocks WHERE device_id = ?)", from, to);
-    for (const table of ["stamps", "unlocks", "events", "mock_runs", "uploads", "reports"]) {
+    for (const table of ["stamps", "unlocks", "events", "uploads", "reports"]) {
       run(`UPDATE ${table} SET device_id = ? WHERE device_id = ?`, to, from); // names from the line above only
     }
 
@@ -151,6 +152,25 @@ function joinPractice(db: DB, from: string, to: string): void {
     both.length,
   );
   db.prepare("UPDATE practice_state SET device_id = ? WHERE device_id = ?").run(to, from);
+}
+
+/**
+ * One mock paper at a time (startMock), so papers written at the same moment in two browsers
+ * earn aura once. Of the papers still running only the newest stays, and none that began
+ * before another one was handed in.
+ */
+function joinMocks(db: DB, from: string, to: string): void {
+  db.prepare(
+    `DELETE FROM events WHERE device_id = ? AND type = 'mock' AND EXISTS (
+       SELECT 1 FROM mock_runs a JOIN mock_runs b ON b.device_id = ? AND b.started_at < a.finished_at AND b.finished_at > a.started_at
+        WHERE a.device_id = events.device_id AND a.finished_at = events.created_at AND b.finished_at - b.started_at >= ?)`,
+  ).run(from, to, MOCK_MIN_MS);
+  db.prepare("UPDATE mock_runs SET device_id = ? WHERE device_id = ?").run(to, from);
+  const newest = db.prepare("SELECT id FROM mock_runs WHERE device_id = ? AND finished_at IS NULL ORDER BY started_at DESC, id LIMIT 1").pluck().get(to) ?? "";
+  db.prepare(
+    `DELETE FROM mock_runs WHERE device_id = ? AND finished_at IS NULL
+       AND (id <> ? OR started_at < (SELECT MAX(finished_at) FROM mock_runs WHERE device_id = ?))`,
+  ).run(to, newest, to);
 }
 
 /** Friends this browser brought come along. Inviting yourself never counted, so that goes. */
