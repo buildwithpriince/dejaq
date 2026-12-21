@@ -1,22 +1,33 @@
 /* ---- coverage meter */
+.progress {
+  padding: 14px 16px 16px;
+  border-radius: 26px;
+  background: var(--sky);
+}
+
 .coverText {
   margin: 0;
-  font-size: 14px;
-  line-height: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .coverText b {
-  font-size: 22px;
-  letter-spacing: -0.5px;
+  margin-right: 2px;
+  font-size: 34px;
+  font-weight: var(--weight-black);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
 }
 
 .bar {
   display: block;
   width: 100%;
-  height: 14px;
-  margin-top: 6px;
+  height: 12px;
+  margin-top: 10px;
   appearance: none;
-  border: 2px solid var(--ink);
+  border: 0;
   border-radius: 999px;
   background: var(--white);
   overflow: hidden;
@@ -27,57 +38,72 @@
 }
 
 .bar::-webkit-progress-value {
-  background: var(--green-stamp);
+  background: var(--ink);
 }
 
 .bar::-moz-progress-bar {
-  background: var(--green-stamp);
+  background: var(--ink);
 }
 
 .save {
-  min-height: 18px;
-  margin: 8px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 18px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
   font-weight: 700;
-  color: var(--ink-soft);
+  letter-spacing: -0.01em;
 }
 
-.saveError {
-  color: var(--stamp-red-ink);
+.save:not(:empty) {
+  margin-top: 10px;
 }
 
 /* ---- the card */
 .card {
-  margin-top: 6px;
-  padding: 18px 16px 16px;
-  background: var(--white);
-  box-shadow: 0 1px 0 #cfcac0, 0 8px 18px rgba(18, 18, 18, 0.07);
+  margin-top: 10px;
+  padding: 18px 18px 20px;
+  border-radius: 26px;
+  background: var(--pink);
+  animation: deal 560ms var(--out) backwards;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(-3deg);
+  }
+}
+
+.done {
+  background: var(--lime);
 }
 
 .kicker {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 12px;
+  gap: 6px;
   margin: 0;
 }
 
-.again {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 14px;
-  color: var(--ink-muted);
+.kicker > span {
+  padding: 5px 12px 6px;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .text {
-  margin: 10px 0 0;
-  font-size: 21px;
-  line-height: 27px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
+  margin: 16px 0 0;
+  font-size: calc(min(9.6vw, 52px) * var(--fit, 1));
+  line-height: 1.06;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .text:focus,
@@ -86,10 +112,11 @@
 }
 
 .meta {
-  margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--ink-muted);
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 .flag {
@@ -107,19 +134,32 @@
 }
 
 .reveal {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 2px dashed var(--dash);
+  margin-top: 10px;
+  padding: 18px;
+  border-radius: 26px;
+  background: var(--white);
 }
 
 .revealTitle {
   margin: 0;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 27px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
 
 .doneStamp {
-  font-size: 16px;
+  width: fit-content;
+  margin: 0;
+  padding: 0.32em 0.72em 0.42em;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-transform: lowercase;
 }
 
 /* ---- rating */
@@ -131,14 +171,15 @@
 }
 
 .rateBtn {
-  height: 54px;
+  height: 58px;
   padding: 0 4px;
-  border: 2px solid var(--ink);
+  border: 0;
   border-radius: 999px;
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.035em;
   cursor: pointer;
 }
 
@@ -177,10 +218,10 @@
     border-radius: var(--panel);
     box-shadow: none;
     background: var(--pink);
-    animation: deal 560ms var(--out) backwards;
+    animation: toss 560ms var(--out) backwards;
   }
 
-  @keyframes deal {
+  @keyframes toss {
     from {
       opacity: 0;
       transform: translate(-30px, 90px) rotate(-4deg);

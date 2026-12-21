@@ -7,7 +7,6 @@ import type { SubjectFile } from "@shared/subject";
 import { FlapDigit, InkStamp, PassportStamp } from "../../components/stamp";
 import { deg, vars } from "../../components/stamp/style";
 import { marks, pct, plural, yy } from "../../lib/format";
-import { PC, useMedia } from "../../lib/useMedia";
 import { YearPath } from "../subject/OffenderCard";
 import styles from "./Wrapped.module.css";
 
@@ -84,7 +83,7 @@ export function MainCharacter({ d, ink }: Props) {
 
 /** 2. Repeat offender alert. */
 export function RepeatOffender({ d, ink }: Props) {
-  const pc = useMedia(PC) && ink === "live"; // share cards look the same everywhere
+  const live = ink === "live"; // share cards keep their stamps
   const o = d.radar.repeatOffenders[0];
   if (!o) return <p className={styles.lead}>no repeat offenders. every question was new.</p>;
   const latest = d.subject.questions.find((q) => q.text === o.latestText && o.questionIds.includes(q.id));
@@ -97,18 +96,18 @@ export function RepeatOffender({ d, ink }: Props) {
           Q{latest ? ` · ${latest.marks} MARKS · ${latest.unit.toUpperCase()}` : ""}
         </p>
         <p className={styles.qtext}>{o.latestText}</p>
-        {pc ? (
+        {live ? (
           <YearPath years={d.radar.basedOn.years} asked={o.years} />
         ) : (
           <div className={styles.qstamps}>
             {o.years.map((y, i) => (
-              <PassportStamp key={y} year={y} index={i} ink={ink} land={ink === "live"} size={64} />
+              <PassportStamp key={y} year={y} index={i} ink={ink} size={64} />
             ))}
           </div>
         )}
       </div>
       <p className={styles.note}>
-        Asked in {o.years.map(yy).join(", ")}. {pc ? "It keeps coming back." : "This question has more stamps than your passport."} Practise it once and it's yours.
+        Asked in {o.years.map(yy).join(", ")}. {live ? "It keeps coming back." : "This question has more stamps than your passport."} Practise it once and it's yours.
       </p>
     </>
   );

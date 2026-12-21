@@ -6,7 +6,6 @@ import { useFocus } from "../../lib/focus";
 import { useAlias } from "../../lib/subjects";
 import { CardFrame } from "../share/CardFrame";
 import { ShareSheet } from "../share/ShareSheet";
-import { InkStamp } from "../stamp";
 import styles from "./Aura.module.css";
 
 const LINE: Record<string, string> = {
@@ -41,11 +40,9 @@ function TierUp({ tier, total }: { tier: string; total: number }) {
   return (
     <>
       <dialog ref={dialog} className={styles.tier} aria-labelledby="tier-title" onClose={() => !sharing && closeTier()}>
-        <p className={styles.kicker}>{total.toLocaleString("en-IN")} aura</p>
+        <p>{total.toLocaleString("en-IN")} aura</p>
         <h2 id="tier-title">new tier just dropped.</h2>
-        <InkStamp shape="double" tone="red" rotate={-6} land className={styles.stamp}>
-          {tier}
-        </InkStamp>
+        <p className={styles.newTier}>{tier}</p>
         <p>{LINE[tier]}</p>
         <div className={styles.buttons}>
           <button

@@ -53,7 +53,7 @@ test("a personal paper: read, pick topics, see the radar, use it in a mock, dele
 
   await expect(page.getByRole("heading", { name: "reading it." })).toBeVisible();
   await expectClean(page, "reading");
-  await expect(page.getByRole("heading", { name: "your paper, stamped." })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "your paper, sorted." })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("the paper itself seems to say 2021")).toBeVisible();
   await expect(page.getByText(/patterns from past papers, not a prediction/)).toBeVisible();
 
@@ -185,7 +185,7 @@ test("an old paper: sent in, reviewed, approved, unlock earned", async ({ browse
   expect(approved.status()).toBe(204);
 
   await page.reload();
-  await expect(page.getByText("LEGEND", { exact: true })).toBeVisible();
+  await expect(page.getByText("legend", { exact: true })).toBeVisible();
   await expectClean(page, "approved");
   await page.getByRole("link", { name: "use my unlock" }).click();
   await expect(page.getByRole("heading", { name: "1 unlock ready." })).toBeVisible();

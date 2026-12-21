@@ -8,7 +8,6 @@ import { openPicks } from "@shared/upload";
 import { plural } from "../../lib/format";
 import { problemOf, useOwn } from "../../lib/own";
 import { seen, useLanded, type Landed } from "../../lib/reading";
-import { InkStamp } from "../stamp";
 import styles from "./ScanDone.module.css";
 
 /** Pages where something is being filled in or shown full screen. It waits until they are left. */
@@ -69,9 +68,6 @@ function Done({ paper: { id, code, problem } }: { paper: Landed }) {
   const look = `/s/${code}/papers/${id}`;
   return (
     <Window id={id} title="scan done">
-      <InkStamp shape="box" tone="green" rotate={-7} land className={styles.stamp}>
-        SCANNED
-      </InkStamp>
       <p className={styles.what}>{subject.name}</p>
       <p className={styles.text}>
         {examName(paper)}: {plural(content.questions.length, "question")}, {content.paper.maxMarks} marks.

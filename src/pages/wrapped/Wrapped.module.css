@@ -454,6 +454,352 @@
   letter-spacing: 1px;
 }
 
+/* ---------- phones and tablets: flat colour and big type, like on a PC. Scoped to .content for the
+   same reason as below: the share cards (.cardContent) keep their one look. */
+@media screen and (max-width: 1023px) {
+  .barOn,
+  .barOff {
+    height: 5px;
+    border-radius: 3px;
+  }
+
+  .kicker {
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+    color: inherit;
+  }
+
+  .mark {
+    letter-spacing: -0.06em;
+  }
+
+  .body {
+    margin-top: 10px;
+  }
+
+  .cta,
+  .share,
+  .next,
+  .arrow {
+    height: 54px;
+    border-radius: 99px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: var(--weight-black);
+    letter-spacing: -0.035em;
+  }
+
+  .share,
+  .night .share {
+    padding: 0 18px 1px;
+    border: 2.5px solid currentColor;
+    background: none;
+    color: inherit;
+  }
+
+  .arrows {
+    gap: 6px;
+  }
+
+  .arrow {
+    width: 54px;
+    border: 2.5px solid currentColor;
+  }
+
+  .arrow:disabled {
+    display: none;
+  }
+
+  .next,
+  .next:hover {
+    padding: 0 14px 1px 20px;
+    background: var(--bar);
+    color: var(--on-bar);
+  }
+
+  .night {
+    --on-bar: var(--ink);
+  }
+
+  .lime {
+    --on-bar: var(--lime);
+  }
+
+  .violet {
+    --on-bar: var(--ink);
+  }
+
+  .paper {
+    --on-bar: var(--white);
+  }
+
+  .night .cta,
+  .night .cta:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .ghost {
+    font-family: inherit;
+    font-size: 18px;
+  }
+
+  /* ---- slide content */
+  .content {
+    justify-content: center;
+    gap: clamp(14px, 2.6svh, 26px);
+  }
+
+  .content > * {
+    margin: 0;
+  }
+
+  .content .alert {
+    display: none; /* the headline says it */
+  }
+
+  .content .headline {
+    font-size: min(16vw, 9.6svh, 104px);
+    font-weight: var(--weight-black);
+    line-height: 0.92;
+    letter-spacing: -0.06em;
+    text-wrap: balance;
+  }
+
+  .content .lead {
+    font-size: min(9.4vw, 5.4svh, 60px);
+    font-weight: var(--weight-black);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .content .note {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  /* 1. the main character */
+  .content .bigWordWrap {
+    padding: 6px 0 30px;
+  }
+
+  .content .bigWord {
+    filter: none;
+    font-size: min(150vw / var(--chars, 5), 30svh / var(--lines, 2));
+    line-height: 0.86;
+    letter-spacing: -0.06em;
+    animation: star-phone 800ms 200ms var(--spring) backwards;
+  }
+
+  @keyframes star-phone {
+    from {
+      opacity: 0;
+      transform: rotate(8deg) scale(0.6);
+    }
+  }
+
+  .content .mainStamp {
+    right: 4%;
+    bottom: 0;
+    display: block;
+    padding: 0.32em 0.75em 0.44em;
+    border: 0;
+    border-radius: 99px;
+    background: var(--lime);
+    color: var(--ink);
+    filter: none;
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: var(--weight-black);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-transform: lowercase;
+  }
+
+  .mainStamp br {
+    display: none;
+  }
+
+  .content .stats {
+    gap: 6px;
+    color: var(--ink);
+  }
+
+  .content .stats div {
+    justify-content: flex-end;
+    gap: 5px;
+    padding: 12px 12px 14px;
+    border-radius: 20px;
+    background: var(--lime);
+  }
+
+  .content .stats div:nth-child(2) {
+    background: var(--pink);
+  }
+
+  .content .stats div:nth-child(3) {
+    background: var(--sky);
+  }
+
+  .content .stats dd {
+    font-size: min(10vw, 56px);
+    line-height: 0.95;
+    letter-spacing: -0.07em;
+  }
+
+  .content .stats dt {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  /* 2. the question and its years */
+  .content .qcard {
+    padding: 18px 18px 12px;
+    border-radius: 26px;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .content .qmeta {
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: -0.015em;
+    text-transform: lowercase;
+  }
+
+  .content .qtext {
+    font-size: min(6.4vw, 34px);
+    font-weight: var(--weight-black);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+
+  /* 3. every mark there is, as one tower */
+  .content .bars {
+    flex: 0 1 min(40svh, 420px);
+    gap: 6px;
+    min-height: 0;
+    color: var(--ink);
+  }
+
+  .content .bars li {
+    display: flex;
+    flex: var(--share) 1 0;
+    align-items: center;
+    min-height: 50px;
+    padding: 4px 18px 7px;
+    border-radius: 20px;
+    background: var(--lime);
+    transform-origin: 0 50%;
+    animation: tower 600ms 150ms var(--out) backwards;
+  }
+
+  @keyframes tower {
+    from {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+  }
+
+  .content .bars li:nth-child(2) {
+    background: var(--pink);
+  }
+
+  .content .bars li:nth-child(3) {
+    background: var(--sky);
+  }
+
+  .content .bars li:nth-child(4) {
+    background: var(--white);
+  }
+
+  .content .barLabel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .content .barLabel b {
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: -0.07em;
+  }
+
+  .content .barTrack {
+    display: none;
+  }
+
+  /* 4. the side quests */
+  .content .quests {
+    gap: 8px 6px;
+  }
+
+  .content .quest {
+    padding: 0.4em 0.8em 0.52em;
+    border-radius: 99px;
+    box-shadow: none;
+    font-size: min(4.4vw, 26px);
+    font-weight: var(--weight-black);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .content .quest:nth-child(4n + 1) {
+    background: var(--lime);
+  }
+
+  .content .quest:nth-child(4n + 2) {
+    background: var(--pink);
+  }
+
+  .content .quest:nth-child(4n + 4) {
+    background: var(--sky);
+  }
+
+  /* 5. the receipt stays a receipt */
+  .content .miniReceipt {
+    margin: 0 8px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .content .miniBrand {
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .content .clocked {
+    right: 14px;
+    top: 20px;
+    padding: 0.3em 0.75em 0.42em;
+    border: 0;
+    border-radius: 99px;
+    background: var(--stamp-red-fill);
+    color: var(--white);
+    filter: none;
+    mix-blend-mode: normal;
+    font-size: 19px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
+  }
+}
+
 /* ---------- PC: the same five slides, edge to edge. Everything is scoped to .content so
    the share cards (.cardContent) keep their one size. */
 @media screen and (min-width: 1024px) {

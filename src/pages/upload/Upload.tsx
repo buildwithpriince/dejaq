@@ -1,5 +1,6 @@
 // /upload: drop a paper in. Yours goes into your own radar; one from 2022 or earlier
-// can go to review instead and unlock a subject (SPEC §5 and §6).
+// can go to review instead and unlock a subject (SPEC §5 and §6). A paper for a subject the student
+// added has its own form, with every page on show: picking that subject here leads there.
 
 import { useState, type DragEvent, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -10,7 +11,8 @@ import type { UploadView } from "@shared/types";
 import { CONTRIBUTION_LAST_YEAR, UPLOAD_FIRST_YEAR, UPLOAD_MIMES, type UploadPurpose } from "@shared/upload";
 import { cx } from "../../components/stamp/style";
 import { yy } from "../../lib/format";
-import { useAccountsOn, useSubjects } from "../../lib/subjects";
+import { useOwnList } from "../../lib/own";
+import { useAccountsOn, useSignedIn, useSubjects } from "../../lib/subjects";
 import { removeUpload, UploadError, uploadPaper, useUploads } from "../../lib/uploads";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
@@ -36,28 +38,31 @@ export default function Upload() {
         <p className={cx(you.lead, styles.lead)}>
           {contributing
             ? "Got one from 2022 or earlier? If it's real and we don't have it, you unlock a subject. Legends only."
-            : "It gets read, sorted by topic and stamped into a radar only you can see."}
+            : "It gets read, sorted by topic and turned into a radar only you can see."}
         </p>
       </div>
 
-      <Form purpose={purpose} onPurpose={setPurpose} paused={paused} />
+      <Form purpose={purpose} onPurpose={setPurpose} paused={paused} first={params.get("subject") ?? ""} />
 
       {list.state === "ready" && list.data.uploads.length > 0 && <Mine uploads={list.data.uploads} onChange={reload} />}
     </main>
   );
 }
 
-type FormProps = { purpose: UploadPurpose; onPurpose: (p: UploadPurpose) => void; paused: boolean };
+type FormProps = { purpose: UploadPurpose; onPurpose: (p: UploadPurpose) => void; paused: boolean; first: string };
 
-function Form({ purpose, onPurpose, paused }: FormProps) {
+function Form({ purpose, onPurpose, paused, first }: FormProps) {
   const contributing = purpose === "contribution";
   const subjects = useSubjects();
   const accountsOn = useAccountsOn();
+  const signedIn = useSignedIn();
+  const [list] = useOwnList(signedIn);
+  const own = !contributing && list.state === "ready" ? list.data.mine : [];
   const ready = subjects.state === "ready" ? subjects.data.filter((s) => s.status === "open") : [];
   const choices = contributing ? CATALOG : ready;
   const years = yearsDown(contributing ? CONTRIBUTION_LAST_YEAR : THIS_YEAR);
 
-  const [pickedSubject, setSubject] = useState("");
+  const [pickedSubject, setSubject] = useState(first);
   const [pickedYear, setYear] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [over, setOver] = useState(false);
@@ -65,7 +70,8 @@ function Form({ purpose, onPurpose, paused }: FormProps) {
   const [problem, setProblem] = useState("");
   const navigate = useNavigate();
   // Switching between the two purposes keeps what still fits.
-  const subject = choices.some((s) => s.code === pickedSubject) ? pickedSubject : choices.length === 1 ? choices[0]!.code : "";
+  const theirs = own.find((s) => s.code === pickedSubject);
+  const subject = theirs || choices.some((s) => s.code === pickedSubject) ? pickedSubject : choices.length === 1 && own.length === 0 ? choices[0]!.code : "";
   const year = years.includes(Number(pickedYear)) ? pickedYear : "";
 
   const take = (f: File | undefined) => {
@@ -110,14 +116,21 @@ function Form({ purpose, onPurpose, paused }: FormProps) {
           <span>subject</span>
           <select value={subject} onChange={(e) => setSubject(e.target.value)}>
             <option value="">pick one</option>
-            {choices.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.name}
-              </option>
-            ))}
+            {own.length > 0 ? (
+              <>
+                <optgroup label="your subjects">
+                  <Choices of={own} />
+                </optgroup>
+                <optgroup label="ready to use">
+                  <Choices of={choices} />
+                </optgroup>
+              </>
+            ) : (
+              <Choices of={choices} />
+            )}
           </select>
         </label>
-        <label>
+        <label hidden={theirs !== undefined}>
           <span>year</span>
           <select value={year} onChange={(e) => setYear(e.target.value)}>
             <option value="">pick one</option>
@@ -130,41 +143,53 @@ function Form({ purpose, onPurpose, paused }: FormProps) {
         </label>
       </div>
 
-      <label
-        className={cx(styles.slot, over && styles.over, file && styles.fed)}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={drop}
-      >
-        <input type="file" accept={UPLOAD_MIMES.join(",")} onChange={(e) => take(e.target.files?.[0])} aria-describedby="file-rules" />
-        {/* a new key for every file, so the sheet slides in again */}
-        <span key={file ? `${file.name}-${file.lastModified}` : "none"} className={styles.sheet} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className={styles.mouth} aria-hidden="true" />
-        <span className={styles.slotText}>
-          <b>{file ? file.name : "pick the file"}</b>
-          <small id="file-rules">{file ? "not this one? swap it" : "one paper, PDF or photo, up to 12 pages and 10 MB"}</small>
-        </span>
-      </label>
+      {theirs ? (
+        <div className={styles.handover}>
+          <h2>{theirs.name}</h2>
+          <p>Every page, as a PDF or photos. You see each one before it's sent, can cover a name on it, and choose if your course gets it too.</p>
+          <Link to={`/s/${theirs.code}/add`} className={you.primary}>
+            add the pages
+          </Link>
+        </div>
+      ) : (
+        <>
+          <label
+            className={cx(styles.slot, over && styles.over, file && styles.fed)}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={drop}
+          >
+            <input type="file" accept={UPLOAD_MIMES.join(",")} onChange={(e) => take(e.target.files?.[0])} aria-describedby="file-rules" />
+            {/* a new key for every file, so the sheet slides in again */}
+            <span key={file ? `${file.name}-${file.lastModified}` : "none"} className={styles.sheet} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className={styles.mouth} aria-hidden="true" />
+            <span className={styles.slotText}>
+              <b>{file ? file.name : "pick the file"}</b>
+              <small id="file-rules">{file ? "not this one? swap it" : "one paper, PDF or photo, up to 12 pages and 10 MB"}</small>
+            </span>
+          </label>
 
-      <p className={cx(you.problem, styles.problem)} role="status">
-        {paused ? "the reader is off for now, so papers for your radar have to wait. old papers for an unlock still work." : problem}
-      </p>
-      <button type="submit" className={cx(you.primary, styles.send)} aria-disabled={busy || paused}>
-        {busy ? "sending…" : contributing ? "send it for review" : "read my paper"}
-      </button>
-      <p className={styles.fine}>
-        An AI ({AI_READER}) reads the file, so send question papers only: no answer sheets, nothing with a name or seat number on it.{" "}
-        {contributing ? "We keep it until it's reviewed, and after that only if it's approved." : "The file is deleted as soon as it's read."}{" "}
-        <Link to="/privacy" className={you.inText}>what we keep</Link>
-      </p>
+          <p className={cx(you.problem, styles.problem)} role="status">
+            {paused ? "the reader is off for now, so papers for your radar have to wait. old papers for an unlock still work." : problem}
+          </p>
+          <button type="submit" className={cx(you.primary, styles.send)} aria-disabled={busy || paused}>
+            {busy ? "sending…" : contributing ? "send it for review" : "read my paper"}
+          </button>
+          <p className={styles.fine}>
+            An AI ({AI_READER}) reads the file, so send question papers only: no answer sheets, nothing with a name or seat number on it.{" "}
+            {contributing ? "We keep it until it's reviewed, and after that only if it's approved." : "The file is deleted as soon as it's read."}{" "}
+            <Link to="/privacy" className={you.inText}>what we keep</Link>
+          </p>
+        </>
+      )}
       {accountsOn && !contributing && (
         <p className={styles.fine}>
           Is it for a subject that isn't here? <Link to="/subjects" className={you.inText}>add your own subject</Link>
@@ -173,6 +198,13 @@ function Form({ purpose, onPurpose, paused }: FormProps) {
     </form>
   );
 }
+
+const Choices = ({ of }: { of: readonly { code: string; name: string }[] }) =>
+  of.map((s) => (
+    <option key={s.code} value={s.code}>
+      {s.name}
+    </option>
+  ));
 
 type OptionProps = { value: UploadPurpose; now: UploadPurpose; onPick: (p: UploadPurpose) => void; title: string; note: string };
 

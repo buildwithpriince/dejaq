@@ -7,6 +7,7 @@ import { INVITE_CODE } from "../../shared/invites.js";
 import type { ClaimResponse, UnlockResponse } from "../../shared/types.js";
 import type { DB } from "../lib/db/index.js";
 import { findInviter, wasInvitedBy } from "../lib/db/invites.js";
+import { setMySubject } from "../lib/db/mySubjects.js";
 import { listUnlocks, spendUnlock, unlocksAvailable } from "../lib/db/unlocks.js";
 import type { Env } from "../lib/env.js";
 import { keepOldSession, requireSession, startSession } from "../lib/session.js";
@@ -64,6 +65,7 @@ export function invitesRouter(db: DB, env: Env, store: SubjectStore, newDeviceLi
       res.status(403).json({ error: "no unlocks" });
       return;
     }
+    setMySubject(db, id, subject, true, Date.now()); // you unlocked it to study it
     const body: UnlockResponse = { unlocked: listUnlocks(db, id), unlocksAvailable: unlocksAvailable(db, id) };
     res.set("Cache-Control", "no-store").json(body);
   });

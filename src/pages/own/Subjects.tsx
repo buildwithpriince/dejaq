@@ -230,7 +230,7 @@ export function NotNow({ status, next, onRetry }: { status: number; next: string
           : status === 404
             ? "This subject isn't on your list. If your course has it, you'll find it there."
             : status === 503
-              ? "Your own subjects are on a break right now. Data Structures and your practice there still work."
+              ? "Your own subjects are on a break right now. Try again in a while. The ready-made ones still work."
               : "That didn't load. Check your connection."}
       </p>
       {login ? (

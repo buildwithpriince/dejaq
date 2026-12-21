@@ -27,10 +27,17 @@
   margin-top: 22px;
 }
 
-.legend {
-  display: inline-block;
-  margin-top: 20px;
+.message .legend {
+  width: fit-content;
+  margin: 20px 0 0;
+  padding: 0.24em 0.7em 0.36em;
+  border-radius: 99px;
+  background: var(--lime);
+  color: var(--ink);
   font-size: 34px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
 
 .scan {
@@ -327,6 +334,184 @@
   overflow-wrap: anywhere;
 }
 
+/* ---------- phones and tablets */
+@media screen and (max-width: 1023px) {
+  .page {
+    --gutter: 14px;
+  }
+
+  .page > h1 {
+    margin-inline: 4px;
+    font-size: min(13.6vw, 84px);
+    line-height: 0.92;
+  }
+
+  .page > .kicker {
+    margin: 18px 4px 4px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: -0.015em;
+    text-transform: lowercase;
+  }
+
+  .heads {
+    padding: 11px 16px 13px;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* being read, failed or in review: the green of the upload page */
+  :global(body):has(.note) {
+    background: var(--green-stamp);
+  }
+
+  .note {
+    color: var(--white);
+  }
+
+  .note > header a {
+    min-height: 44px;
+    padding: 0 14px 4px;
+    margin: 2px 0 2px -2px;
+    border-radius: 14px;
+    background: var(--white);
+  }
+
+  .note h1 span {
+    color: var(--lime);
+  }
+
+  .message {
+    margin: auto 4px;
+  }
+
+  .message h1 {
+    font-size: min(19vw, 110px);
+    line-height: 0.9;
+  }
+
+  .message h1 + p {
+    color: inherit;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .scan {
+    gap: 14px;
+    width: 156px;
+    padding: 26px 22px 34px;
+    border-radius: 14px;
+    box-shadow: none;
+    rotate: 0deg;
+  }
+
+  .scan i {
+    height: 7px;
+    border-radius: 99px;
+  }
+
+  .scan::after {
+    height: 8px;
+    border-radius: 8px;
+    background: var(--lime);
+  }
+
+  .picks {
+    border-radius: 26px;
+  }
+
+  /* next to the radar the page behind it is paper */
+  .page > .picks {
+    background: var(--sky);
+  }
+
+  .page > .picks progress,
+  .page > .picks progress::-webkit-progress-bar {
+    background: var(--white);
+  }
+
+  .page > .picks .options > [aria-haspopup],
+  .page > .picks .turn > button:not(.on) {
+    background: var(--white);
+  }
+
+  .picks h2 {
+    font-size: 32px;
+    letter-spacing: -0.055em;
+  }
+
+  .question p {
+    font-size: 20px;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+
+  .options > button:not([aria-haspopup]) {
+    min-height: 56px;
+    padding: 8px 18px 10px;
+    border: 0;
+    border-radius: 18px;
+    font-size: 19px;
+    letter-spacing: -0.03em;
+  }
+
+  .small {
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .fact,
+  .actions {
+    margin: 0;
+    padding: 16px 18px 20px;
+    border-radius: 26px;
+  }
+
+  .fact p {
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  .fact b {
+    font-weight: var(--weight-black);
+  }
+
+  .fact p + p {
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .actions {
+    padding: 14px;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .actions a {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .actions p {
+    margin: 10px 4px 2px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .all li {
+    border-top: 2px solid var(--rule);
+  }
+}
+
 /* ---------- PC */
 @media screen and (min-width: 1024px) {
   .page > h1 {
@@ -385,13 +570,8 @@
   }
 
   .message .legend {
-    display: block;
-    width: fit-content;
     margin-top: 30px;
-    border-color: var(--lime);
-    color: var(--lime);
     font-size: clamp(44px, 5vw, 90px);
-    mix-blend-mode: normal;
   }
 
   .scan {

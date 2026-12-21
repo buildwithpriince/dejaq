@@ -8,7 +8,6 @@ import { requiredMarks, roundMarks, type SubjectFile } from "@shared/subject";
 import type { UploadView } from "@shared/types";
 import { alreadyHave, openPicks, personalRadar, topicOf, UPLOAD_ID, type UploadedPaper, type UploadedQuestion } from "@shared/upload";
 import { Disclaimer } from "../../components/Disclaimer";
-import { InkStamp } from "../../components/stamp";
 import { cx } from "../../components/stamp/style";
 import { marks, plural, yy } from "../../lib/format";
 import { useSubject } from "../../lib/subjects";
@@ -68,9 +67,7 @@ function Result({ id }: { id: string }) {
         )}
         {view?.status === "approved" && (
           <Message title="it's in" text="one unlock is yours, and so is this stamp.">
-            <InkStamp shape="box" tone="green" rotate={-7} className={styles.legend}>
-              LEGEND
-            </InkStamp>
+            <p className={styles.legend}>legend</p>
             <Link to="/unlock" className={you.primary}>
               use my unlock
             </Link>
@@ -127,14 +124,14 @@ function Ready({ view, paper, onChange }: ReadyProps) {
       <PageTop back={{ to: "/upload", label: "all my papers" }} />
       <p className={cx(you.kicker, styles.kicker)}>{kicker}</p>
       <h1 className={you.title}>
-        your paper, stamped<span>.</span>
+        your paper, sorted<span>.</span>
       </h1>
       {view.printedYear !== null && view.printedYear !== view.year && (
         <p className={styles.heads}>
           Heads up: the paper itself seems to say {view.printedYear}. We went with your {view.year}.
         </p>
       )}
-      {subject.state === "loading" && <p role="status">stamping…</p>}
+      {subject.state === "loading" && <p role="status">reading the papers…</p>}
       {subject.state === "error" && <p role="status">the {entry.shortName} papers didn't load. check your connection and refresh.</p>}
       {subject.state === "ready" && <PersonalRadar view={view} paper={paper} subject={subject.data.subject} onChange={onChange} />}
     </main>

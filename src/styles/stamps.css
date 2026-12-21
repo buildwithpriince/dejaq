@@ -1,4 +1,4 @@
-/* Signature pieces (CLAUDE.md "Design rules"): die-cut stickers, the SVG ink
+/* Signature pieces (CLAUDE.md "Design rules"): the SVG ink
    filter on stamps, torn and zigzag paper edges, split-flap digits, passport
    stamps. Used through src/components/stamp/*.tsx; rotation comes in as --rot. */
 
@@ -25,60 +25,6 @@
   pointer-events: none;
 }
 
-/* ---------- die-cut sticker */
-.dq-sticker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  outline: var(--sticker-outline);
-  box-shadow: var(--sticker-shadow);
-  transform: rotate(var(--rot, 0deg));
-  font-weight: 700;
-  text-decoration: none;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.dq-sticker--lime {
-  background: var(--lime);
-}
-.dq-sticker--violet {
-  background: var(--violet);
-  color: var(--white);
-}
-.dq-sticker--ink {
-  background: var(--ink);
-  color: var(--paper);
-}
-.dq-sticker--red {
-  background: var(--stamp-red-fill);
-  color: var(--white);
-}
-.dq-sticker--white {
-  background: var(--white);
-}
-.dq-sticker--pill {
-  border-radius: 999px;
-  padding: 5px 10px;
-}
-.dq-sticker--tag {
-  border-radius: 8px;
-  padding: 4px 10px 5px;
-}
-.dq-sticker--bubble {
-  border-radius: 14px 14px 14px 2px;
-  padding: 6px 12px;
-}
-.dq-sticker--mono {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
-}
-a.dq-sticker:hover {
-  color: inherit;
-  filter: brightness(1.05);
-}
-
-/* ---------- stamps (ink outline + text) */
 .dq-stamp {
   display: inline-flex;
   flex-direction: column;

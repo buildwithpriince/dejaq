@@ -75,8 +75,9 @@
   background: var(--ink);
   color: var(--paper);
   font: inherit;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.035em;
   text-decoration: none;
   cursor: pointer;
 }

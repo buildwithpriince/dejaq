@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from "react-router";
 import { MineButton } from "../../components/MineButton";
 import { TopLinks } from "../../components/nav/Nav";
-import { Sticker } from "../../components/stamp";
+import { ChevronRight } from "../../components/Icons";
 import { cx } from "../../components/stamp/style";
 import { Back, Steps } from "../../components/steps/Steps";
 import { Campus } from "../../components/stamp/PassportStamp";
@@ -19,8 +19,8 @@ import styles from "./Subject.module.css";
 
 type Tab = { to: string; label: string; short?: string; end: boolean; title: string; hint: string };
 const TABS: Tab[] = [
-  { to: "", label: "radar", end: true, title: "what keeps coming back", hint: "Every row is a topic, every column a paper. A darker square means more marks that year." },
-  { to: "repeats", label: "repeat offenders", short: "repeats", end: false, title: "seen these q’s before", hint: "Questions that came back in two or more papers. Stamps show which years." },
+  { to: "", label: "radar", end: true, title: "what keeps coming back", hint: "Every row is a topic, every column a paper. The numbers are its marks." },
+  { to: "repeats", label: "repeat offenders", short: "repeats", end: false, title: "seen these q’s before", hint: "Questions that came back in two or more papers, and when." },
   { to: "mock", label: "mock paper", short: "mock", end: false, title: "your practice paper", hint: "A practice paper built from the pattern. Time yourself, then check how you did." },
   { to: "practice", label: "practice", end: false, title: "lock in", hint: "One question at a time. Rate how it went and it comes back when you need it." },
 ];
@@ -67,6 +67,16 @@ export default function SubjectLayout() {
   const tab = tabList.find((t) => t.to && pathname.includes(`/${t.to}`)) ?? TABS[0]!;
 
   // The tabs are in the order you'd use them, so each one leads to the next.
+  const mineButton = listed && <MineButton code={entry.code} name={entry.name} mine={listed.mine === true} className={styles.mine} />;
+
+  // Wrapped, the receipt and the timer: in the row of the tabs on a PC, after the radar on a phone.
+  const focusNow = run?.kind === "focus" ? clock(run.shownMs) : run ? "on break" : "focus";
+  const extras = [
+    { to: `/s/${entry.code}/wrapped`, label: "play wrapped", what: "this pattern as a story, five slides" },
+    { to: `/s/${entry.code}/receipt`, label: "print receipt", what: "one page of it to keep or share" },
+    { to: "/focus", label: focusNow, what: run ? "your timer is running" : "a study timer that earns aura", state: { subject: entry.code } },
+  ];
+
   const at = tabList.indexOf(tab);
   const step = (i: number) => {
     const t = tabList[i];
@@ -89,15 +99,16 @@ export default function SubjectLayout() {
           <div className={styles.crumbs}>
             <Back to="/subjects" label="all subjects" />
             {pc && !empty && <span className={styles.badge}>{entry.name}</span>}
+            {!pc && mineButton}
           </div>
         </div>
 
-        <h1 className={cx(styles.title, empty && styles.wraps)}>
+        <h1 className={cx(styles.title, empty && styles.wraps, !pc && entry.name.length > 24 && styles.long)}>
           {pc && !empty ? tab.title : entry.name}
           <span className={styles.dot}>.</span>
         </h1>
 
-        {view.state === "loading" && <p className={styles.status}>stamping the papers…</p>}
+        {view.state === "loading" && <p className={styles.status}>reading the papers…</p>}
         {isOwn && own.state === "error" && <NotNow status={own.status} next={`/s/${entry.code}`} />}
         {empty && <Outlet />}
         {!isOwn && view.state === "error" && (
@@ -123,18 +134,16 @@ export default function SubjectLayout() {
 
         {view.state === "ready" && (
           <>
-            <div className={styles.extras}>
-              <Sticker tone="lime" mono rotate={-2} to={`/s/${entry.code}/wrapped`}>
-                PLAY WRAPPED
-              </Sticker>
-              <Sticker tone="white" mono rotate={1.5} to={`/s/${entry.code}/receipt`}>
-                PRINT RECEIPT
-              </Sticker>
-              <Sticker tone="ink" mono rotate={-1} to="/focus" state={{ subject: entry.code }}>
-                {run?.kind === "focus" ? clock(run.shownMs) : run ? "ON BREAK" : "FOCUS"}
-              </Sticker>
-              {listed && <MineButton code={entry.code} name={entry.name} mine={listed.mine === true} className={styles.mine} />}
-            </div>
+            {pc && (
+              <div className={styles.extras}>
+                {extras.map((x) => (
+                  <Link key={x.to} to={x.to} state={x.state}>
+                    {x.label}
+                  </Link>
+                ))}
+                {mineButton}
+              </div>
+            )}
 
             <nav ref={tabs} aria-label={`${entry.shortName} sections`} className={styles.tabs}>
               {tabList.map((t) => (
@@ -152,6 +161,20 @@ export default function SubjectLayout() {
             {!pc && <p className={styles.tabHint}>{tab.hint}</p>}
 
             <Outlet context={{ ...view.data, entry } satisfies SubjectContext} />
+            {!pc && tab === TABS[0] && (
+              <section aria-labelledby="extras" className={styles.extraCards}>
+                <h2 id="extras">more from this subject</h2>
+                {extras.map((x) => (
+                  <Link key={x.to} to={x.to} state={x.state}>
+                    <span>
+                      <b>{x.label}</b>
+                      <small>{x.what}</small>
+                    </span>
+                    <ChevronRight size={22} />
+                  </Link>
+                ))}
+              </section>
+            )}
             <Steps label="Before and after this page" back={step(at - 1)} next={step(at + 1)} />
           </>
         )}

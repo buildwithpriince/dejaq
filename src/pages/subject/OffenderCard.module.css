@@ -1,10 +1,10 @@
-/* PC only: see OffenderCard.tsx */
+/* See OffenderCard.tsx */
 
 .card {
   display: flex;
   flex-direction: column;
   padding: clamp(20px, 1.9vw, 34px);
-  border-radius: var(--panel);
+  border-radius: 26px;
   background: var(--pink);
   color: var(--ink);
 }
@@ -87,13 +87,15 @@
 }
 
 /* pointing at a card bounces its q again */
-.card:hover .line,
-.card:hover .outline {
-  animation-name: draw-again;
-}
+@media (hover: hover) {
+  .card:hover .line,
+  .card:hover .outline {
+    animation-name: draw-again;
+  }
 
-.card:hover .q {
-  animation-name: pop-again;
+  .card:hover .q {
+    animation-name: pop-again;
+  }
 }
 
 @keyframes draw {
@@ -117,5 +119,11 @@
 @keyframes pop-again {
   from {
     transform: scale(0);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .card {
+    border-radius: var(--panel);
   }
 }

@@ -75,6 +75,10 @@
   margin-top: 14px;
 }
 
+.fields:has(> [hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .fields label > span {
   display: block;
   margin-bottom: 4px;
@@ -210,6 +214,35 @@
   color: var(--ink-soft);
 }
 
+/* ---- a subject the student added: its own form takes over */
+.handover {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 20px 18px 18px;
+  border-radius: 26px;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.handover h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.handover p {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
 /* ---- earlier uploads */
 .papers {
   margin-top: 28px;
@@ -262,6 +295,186 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* ---------- phones and tablets: the same green desk, the slot first in size */
+@media screen and (max-width: 1023px) {
+  :global(body):has(.page) {
+    background: var(--green-stamp);
+  }
+
+  .page {
+    --gutter: 14px;
+    color: var(--white);
+  }
+
+  .page > header a {
+    min-height: 44px;
+    padding: 0 14px 4px;
+    margin: 2px 0 2px -2px;
+    border-radius: 14px;
+    background: var(--white);
+  }
+
+  .title span {
+    color: var(--lime);
+  }
+
+  .head {
+    margin-inline: 4px;
+  }
+
+  .page .title {
+    font-size: min(14.4vw, 88px);
+    line-height: 0.92;
+  }
+
+  .page .lead {
+    color: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+  }
+
+  .option {
+    padding: 13px 14px 15px;
+    border: 0;
+    border-radius: 22px;
+    background: rgba(0, 0, 0, 0.22);
+  }
+
+  .option.on {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .option b {
+    font-size: 20px;
+    letter-spacing: -0.045em;
+  }
+
+  .option small {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .option:has(:focus-visible),
+  .slot:has(:focus-visible) {
+    outline-color: var(--white);
+  }
+
+  .fields label > span {
+    margin-left: 4px;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .fields select {
+    height: 54px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 18px;
+    font-weight: 700;
+  }
+
+  .slot {
+    margin-top: 12px;
+    padding: 0 18px 20px;
+    border-radius: 26px;
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .over {
+    background: var(--white);
+  }
+
+  .sheet {
+    gap: 9px;
+    width: 118px;
+    height: 92px;
+    margin-bottom: -6px;
+    padding: 20px 16px 0;
+    border: 0;
+    background: var(--pink);
+  }
+
+  .sheet i {
+    height: 5px;
+  }
+
+  .fed .sheet {
+    height: 40px;
+    margin-top: 52px;
+    background: var(--pink);
+  }
+
+  .mouth {
+    position: relative; /* in front of the sheet */
+    width: min(100%, 230px);
+    height: 14px;
+  }
+
+  .slotText b {
+    font-size: 27px;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+  }
+
+  .slotText small {
+    margin-top: 4px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .problem:not(:empty) {
+    padding: 11px 16px 13px;
+    border-radius: 18px;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .page .send {
+    margin-top: 10px;
+    background: var(--ink);
+    color: var(--lime);
+  }
+
+  .fine {
+    margin-inline: 4px;
+    color: var(--white);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .fine a,
+  .papers a {
+    color: var(--white);
+  }
+
+  .papers {
+    margin-inline: 4px;
+  }
+
+  .papers h2 {
+    font-size: 27px;
+    letter-spacing: -0.05em;
+  }
+
+  .papers li {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .papers a {
+    font-size: 19px;
+  }
 }
 
 /* ---------- PC: a green desk with one big slot */
@@ -326,6 +539,26 @@
   .form > .slot:hover,
   .form > .over {
     background: var(--white);
+  }
+
+  .form > .handover {
+    grid-area: 1 / 1 / 6 / 2;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 18px;
+    min-height: min(62vh, 640px);
+    margin: 0;
+    padding: clamp(24px, 2.6vw, 52px);
+    border-radius: var(--panel);
+  }
+
+  .handover h2 {
+    font-size: clamp(38px, 4vw, 76px);
+  }
+
+  .handover p {
+    max-width: 30em;
+    font-size: clamp(19px, 1.5vw, 27px);
   }
 
   .sheet {

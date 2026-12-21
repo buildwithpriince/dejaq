@@ -5,7 +5,7 @@
   margin: auto;
   padding: 14px 16px 16px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 26px;
   background: var(--night-soft);
   color: var(--paper);
   overflow: auto;
@@ -23,11 +23,9 @@
 
 .title {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.05em;
 }
 
 .close {
@@ -96,8 +94,8 @@
 .status {
   min-height: 18px;
   margin: 10px 0 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 14px;
+  font-weight: 600;
   text-align: center;
   color: var(--on-night-muted);
 }
