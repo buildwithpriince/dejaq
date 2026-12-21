@@ -57,7 +57,7 @@ export default function MockTab() {
     const startedAt = Date.now();
     countAction("start-mock");
     go({ startedAt, papers, runId: null, aura: null });
-    void startFocus({ kind: "focus", subject: own ? null : entry.code });
+    void startFocus({ kind: "focus", subject: own ? null : entry.code, byMock: true });
     postMine<MockStartResponse>("/api/mock/start", { subject: entry.code }).then(
       // Only for this paper: you may have quit and started another meanwhile.
       ({ id }) => setAttempt((a) => (a.startedAt === startedAt ? { ...a, runId: id } : a)),

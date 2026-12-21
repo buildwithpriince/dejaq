@@ -118,7 +118,7 @@ async function report(end: boolean): Promise<void> {
 }
 
 /** Starts a timer, or changes the one that runs (another subject, phone face-down). False when it didn't start. */
-export function startFocus(want: { kind: "focus" | "break"; subject?: string | null; phoneDown?: boolean }): Promise<boolean> {
+export function startFocus(want: { kind: "focus" | "break"; subject?: string | null; phoneDown?: boolean; byMock?: boolean }): Promise<boolean> {
   const kind = want.kind;
   const subject = kind === "focus" ? (want.subject ?? null) : null;
   const phoneDown = want.phoneDown ?? false;
@@ -132,7 +132,7 @@ export function startFocus(want: { kind: "focus" | "break"; subject?: string | n
         await report(true); // don't lose the last half minute
       }
       const res = await postMine<FocusResponse>("/api/focus/start", { kind, subject, phoneDown });
-      if (kind === "focus" && !same) countAction("start-focus");
+      if (kind === "focus" && !same && !want.byMock) countAction("start-focus");
       showAura(res.aura);
       if (state.run && same && state.run.id === res.id) set({ run: { ...state.run, phoneDown } });
       else {
