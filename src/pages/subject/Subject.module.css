@@ -1053,3 +1053,23 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* a line under the tabs on phones: what this tab is for (a PC has a headline per tab) */
+.tabHint {
+  margin: 4px 0 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.retry {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
