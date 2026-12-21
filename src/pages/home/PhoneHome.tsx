@@ -51,6 +51,7 @@ export function FirstVisit({ start }: { start: string }) {
         <h2 className={styles.title}>
           seen this <span ref={q}>q</span> before?
         </h2>
+        <p className={styles.what}>déjà q finds exam questions that repeat.</p>
         <div className={styles.drop}>
           <Link to={start} className={styles.go}>
             add my papers

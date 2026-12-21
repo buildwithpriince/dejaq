@@ -50,6 +50,8 @@
 
 /* ---------- every question, read */
 .read {
+  margin-top: 0;
+  padding-top: 0;
   background: var(--violet);
   color: var(--white);
 }
@@ -140,8 +142,6 @@
 
 /* ---------- same question, three papers */
 .same {
-  margin-top: 0;
-  padding-top: 0;
   background: var(--pink);
   color: var(--ink);
 }
