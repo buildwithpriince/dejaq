@@ -1,9 +1,8 @@
 # Accounts, your own subjects, shared papers
 
 Decided with Prince on 20 Dec 2026. Items marked **(proposed)** are how we suggest doing it, not decided.
-Part 1 is built (21 Dec 2026) and SPEC.md and CLAUDE.md now describe it. It has not run against the real
-Supabase or Google yet: `docs/SETUP-ACCOUNTS.md` has Prince's steps. For parts 2 and 3 this file wins
-where it differs from those two.
+All three parts are built (21 Dec 2026), and SPEC.md and CLAUDE.md describe them. Nothing has run against the real
+Supabase or Google yet: `docs/SETUP-ACCOUNTS.md` has Prince's steps.
 
 ## Why
 
@@ -126,9 +125,22 @@ Each part is its own session and branch.
 2. **Subjects and sharing** (built, 21 Dec, branch `own-subjects`): add a subject, topics from a syllabus, uploads for any subject,
    matching, sharing, confirm and report. Changes the "only you see them" wording in the app, the privacy page
    and CLAUDE.md in the same release.
-3. **Screens** (Sonnet 5.5, medium): option 1 home with the full-width bar, subject cards, then the PC
-   home without Data Structures questions. Replaces the phone home and dock on branch `nav-and-home`;
-   the PC top links and the subject tabs there can stay.
+3. **Screens** (built, 21 Dec, branch `new-home`): see below.
+
+### Home, as built in part 3
+
+- **Phone, first visit** (`src/pages/home/PhoneHome.tsx`): "seen this q before?", drawn papers, "add my papers", and "try an
+  example" for the Data Structures radar. "add my papers" goes to the login, to `/subjects` when logged in, or to
+  `/upload` while logins are off.
+- **Phone, after that:** a stack of cards, yours first, then any of our subjects you have practised or written a mock in
+  (`started` in `GET /api/subjects`). A tap brings a card out: how many questions repeat, and the three ways in. The count
+  comes from the papers of the card that is out, so the others cost nothing.
+- **The bar** is full width. The Embarko badge sits in its foot, and `--badge-clear` grows to the bar's height, so every
+  page and every fixed button keeps clear of both.
+- **PC:** the same story as before, told with made-up questions from many subjects (`src/pages/home/example.ts`), and the
+  page says they are made up. The list has your subjects, one to add, and the example.
+- **`/subjects`** now also lists our own subjects, the locked ones and the way to send a paper. It works without a login.
+- The alias and aura chip is only on the PC home. On phones they are in the passport, one tap away in the bar.
 
 ### Security review of part 1 (21 Dec)
 

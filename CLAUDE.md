@@ -112,7 +112,8 @@ Live app: `dejaq` at https://dejaq.embarko.app, owned by our Embarko workspace
 - **The badge covers the bottom-left corner.** It is a fixed 98×36 px pill,
   12 px from the left and bottom edges (16 px from 768 px up), above every
   z-index, on every page.
-  Fixed bottom bars and page ends add `var(--badge-clear)` (56 px, tokens.css),
+  On phones it sits in the foot of our own full-width bar (`src/components/nav/`).
+  Fixed bottom bars and page ends add `var(--badge-clear)` (56 px, tokens.css; more where the bar shows),
   and `npm run e2e` fails if any link or button sits under it (a same-size
   stand-in locally, the real badge with `E2E_BASE_URL`).
 - **Two proxies sit in front of the app.** `X-Forwarded-For` arrives as

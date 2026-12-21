@@ -426,6 +426,7 @@ that need an id (`/upload/:id`, a real squad or invite link).
 
 Why: Prince found the phone home cluttered, and from most pages the only way on was back to home.
 
+- **The phone home and the dock below were replaced on 21 Dec** (`docs/PLAN-ACCOUNTS.md`, "Home, as built in part 3")
 - Every page leads to the same four places: subjects, focus, squad, passport
   (`src/components/nav/Nav.tsx`). Phones and tablets: a dock right of the Embarko badge, inside the
   strip `--badge-clear` keeps free. PC: links in the top row. Not on pages that are one task: alias,

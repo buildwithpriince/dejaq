@@ -6,7 +6,7 @@ Positioning: know the pattern, then cover the syllabus.
 ## 1. Scope
 
 ### In v1 (by 31 Dec 2026)
-- Home with subjects (3 open, 3 locked)
+- Home that starts with your own papers; our subjects (3 open, 3 locked) are on `/subjects`
 - Subject radar: topic × year heatmap, marks weight, repeat offenders, question style
 - Wrapped: tap-through story of a subject's radar
 - Receipt: printable radar + story share card
@@ -200,7 +200,7 @@ stays in `DATA_DIR/uploads` (download it from `/admin`) and goes through the off
 tools in `scripts/` like every other paper. At most 3 papers waiting per device, and the
 same file is taken once. An unlock earned by an invite is spent before one from a paper.
 
-Locked subjects on Home show as "classified" redaction bars with a **declassify** button.
+`/subjects` lists the locked subjects in one row with a **declassify** button that opens `/unlock`.
 
 ## 6. Feature details
 
@@ -333,7 +333,7 @@ to America/New_York to prove dates don't shift.
 
 ### Aura (lifetime points, never reset)
 Aura is a student's lifetime score for real study work. It is shown everywhere a
-student sees themselves: the Home header chip, the passport data page (with tier),
+student sees themselves: the header chip on the PC home, the passport data page (with tier),
 the squad board and share cards. It only ever goes up. Farming is the point:
 the more you practise, the more you earn.
 
@@ -536,13 +536,14 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 
 ## 9. Routes (client)
 
-`/` home · `/start` alias onboarding · `/account` login and profile · `/s/:code` radar ·
+`/` home · `/subjects` your subjects and ours · `/start` alias onboarding · `/account` login and profile · `/s/:code` radar ·
 `/s/:code/wrapped` · `/s/:code/receipt` · `/s/:code/mock` · `/s/:code/practice` ·
 `/upload` · `/upload/:id` · `/admin` · `/unlock` · `/i/:code` invite landing · `/squad` ·
 `/squad/join/:code` · `/focus` · `/passport` · `/passport/stamps` · `/break` · `/privacy`
 
 ## 10. Demo-readiness (judges open the link on a phone)
-- No login wall. First screen is Home with the big wordmark and a "try DS" path.
+- No login wall. First screen is Home with the wordmark, "add my papers" and "no papers on you? try an example",
+  which opens the Data Structures radar.
   The alias step can be skipped ("roll one for me").
 - DS, OOPJ and AM3 are fully usable without inviting anyone.
 - Works offline after first load for the open subjects (radar, repeat offenders, mock,
