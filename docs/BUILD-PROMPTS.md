@@ -506,6 +506,17 @@ Visits and taps as anonymous totals, so Prince can see what is used without foll
       an address that is no page answers 404
 - [ ] After the deploy: send the live link in WhatsApp and check the preview; add the site to Google Search Console (Prince)
 
+## Phase 8.9 — Deeper numbers (22 Dec)
+
+- [x] Still totals from a fixed list: where a visit came from (one word, worked out in the browser; app links carry
+      `?from=share`, which the app takes out of the address bar), time on a page in three bands, how fast the app
+      showed in four bands per screen, and five kinds of breakage (never the message)
+- [x] `/admin/numbers` also gives the period just before and the app's own totals (squads, papers, mocks, focus
+      minutes…); `/admin/numbers/trend` gives one thing day by day
+- [x] The numbers tab: "vs before" on every tile and bar, a day-by-day line for anything, and panels for sources,
+      what broke, time on a page, speed and the app so far. Privacy page lists every new thing
+- [ ] Prince: post links with `?from=instagram` (or whatsapp, youtube) where it helps tell the sources apart
+
 ## Phase 9 — Ship + submit (27–31 Dec)
 
 - Deploy the final build to the same Embarko app and test the live link on 2 phones.
