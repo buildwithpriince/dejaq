@@ -141,7 +141,7 @@
 .sheet > div {
   position: absolute;
   inset: 0 0 -40px;
-  padding: 11px 10px 0;
+  padding: 11px 8px 0;
   overflow: hidden;
   border-radius: 14px;
   background: var(--sky);
