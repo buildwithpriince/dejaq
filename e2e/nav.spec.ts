@@ -65,6 +65,69 @@ test("phone home: a first visit has one thing to do, and all of it fits the firs
   }
 });
 
+test("a subject of ours goes on your list with a tap, and is then there on every page", async ({ page, isMobile }) => {
+  await page.goto("/s/ds");
+  await page.getByRole("button", { name: "add to mine Data Structures" }).click();
+  await expect(page.getByRole("button", { name: "take off list Data Structures" })).toBeVisible();
+  await expectLayout(page, "subject page, on the list");
+  await main(page).getByRole("link", { name: "focus" }).click();
+  await expect(page.getByRole("radio")).toHaveCount(2); // DS and something else
+  await expect(page.getByRole("radio", { name: "DS" })).toBeAttached();
+  await expectLayout(page, "focus with a subject");
+  if (isMobile) {
+    await main(page).getByRole("link", { name: "home" }).click();
+    await expect(page.getByRole("button", { name: "Data Structures, 4 papers" })).toBeVisible();
+  }
+  await page.goto("/subjects");
+  const list = page.getByRole("region", { name: "on your list" });
+  await expect(list.getByRole("link", { name: /Data Structures/ })).toBeVisible();
+  await expectLayout(page, "subjects, one on the list");
+  await page.getByRole("button", { name: "take off list Data Structures" }).click();
+  await expect(list).toHaveCount(0);
+  await page.goto("/focus");
+  await expect(page.getByRole("link", { name: "add a subject" })).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(1);
+});
+
+test("phone home: the q plays once, cheaply, and then everything rests", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/");
+  const stage = page.locator("[data-phase]");
+  await expect(stage).toHaveAttribute("data-phase", "done", { timeout: 5000 }); // the flight has begun
+  const moving = () =>
+    page.evaluate(() =>
+      document.getAnimations().map((a) => ({
+        props: (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)),
+        endless: a.effect!.getComputedTiming().iterations === Infinity,
+      })),
+    );
+  const now = await moving();
+  expect(now.length).toBeGreaterThan(5);
+  expect(now.filter((a) => a.endless || a.props.some((p) => !/^(transform|opacity|translate|scale)$/.test(p)))).toEqual([]);
+  await expect.poll(async () => (await moving()).length, { timeout: 6000 }).toBe(0);
+  // Every q is on its own paper, and the line goes through all four.
+  const at = await stage.evaluate((el) => {
+    const top = el.getBoundingClientRect();
+    const line = el.querySelector("path")!;
+    const chips = [...el.querySelectorAll("[data-chip]")].map((c) => c.getBoundingClientRect());
+    const [a, b] = [line.getPointAtLength(0), line.getPointAtLength(line.getTotalLength())];
+    const off = (p: DOMPoint, c: DOMRect) => Math.hypot(p.x + top.left - c.x - c.width / 2, p.y + top.top - c.y - c.height / 2);
+    const panel = document.querySelector("main a")!.parentElement!.getBoundingClientRect().top;
+    return { ends: Math.max(off(a, chips[0]!), off(b, chips[3]!)), shown: chips.every((c) => c.bottom <= panel) };
+  });
+  expect(at.ends).toBeLessThan(1.5);
+  expect(at.shown).toBe(true);
+});
+
+test("phone home: with less motion asked for, the end is there at once", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "done");
+  await expect(page.locator("[data-ball]")).toHaveCSS("opacity", "0");
+  await expect(page.locator("[data-chip]").first()).toHaveCSS("opacity", "1");
+});
+
 const STUDENTS = { topics: 5, students: 1 };
 /** Someone who is logged in, with these subjects. The real thing is in own.spec.ts. */
 async function withSubjects(page: Page, mine: { code: string; name: string; papers: number }[] | null) {
