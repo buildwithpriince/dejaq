@@ -19,6 +19,7 @@ import { HeatTable } from "../subject/HeatTable";
 import radarStyles from "../subject/Subject.module.css";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
+import { AllQuestions, OpenPicks } from "./Picks";
 import styles from "./UploadResult.module.css";
 
 export default function UploadResult() {
@@ -174,16 +175,7 @@ function PersonalRadar({ view, paper, subject, onChange }: ReadyProps & { subjec
 
   return (
     <>
-      {open.length > 0 && (
-        <section className={styles.picks} aria-labelledby="picks-title">
-          <h2 id="picks-title">not sure about {open.length === 1 ? "this one" : `these ${open.length}`}</h2>
-          <ul>
-            {open.map((q) => (
-              <Pick key={q.id} q={q} options={(paper.matches[q.id]?.options ?? []).map((o) => o.topic)} topics={topics} onPick={(t) => void pick(q, t)} />
-            ))}
-          </ul>
-        </section>
-      )}
+      <OpenPicks paper={paper} topics={topics} onPick={(q, t) => void pick(q, t)} />
       <p className={you.problem} role="status">
         {problem}
       </p>
@@ -220,62 +212,7 @@ function PersonalRadar({ view, paper, subject, onChange }: ReadyProps & { subjec
         </div>
       </section>
 
-      <details className={styles.all}>
-        <summary>every question we read</summary>
-        <p>Wrong topic? Change it. Your pick always wins.</p>
-        <ol>
-          {paper.questions.map((q) => (
-            <li key={q.id}>
-              <p>
-                <b>{q.qno}</b> {q.text} <span>[{marks(q.marks)}]</span>
-              </p>
-              <TopicSelect q={q} value={topicOf(paper, q.id) ?? ""} topics={topics} onPick={(t) => void pick(q, t)} />
-            </li>
-          ))}
-        </ol>
-      </details>
+      <AllQuestions paper={paper} topics={topics} onPick={(q, t) => void pick(q, t)} />
     </>
-  );
-}
-
-type Topics = SubjectFile["syllabusTopics"];
-type PickProps = { q: UploadedQuestion; options: string[]; topics: Topics; onPick: (topic: string) => void };
-
-function Pick({ q, options, topics, onPick }: PickProps) {
-  return (
-    <li>
-      <p className={styles.question}>
-        <b>{q.qno}</b> {q.text}
-      </p>
-      <p className={styles.ask}>{options.length === 2 ? "is this…" : options.length === 1 ? "is this really…" : "what is this about?"}</p>
-      <div className={styles.options}>
-        {options.map((topic) => (
-          <button key={topic} type="button" onClick={() => onPick(topic)}>
-            {topic}
-          </button>
-        ))}
-        <TopicSelect q={q} value="" topics={topics} onPick={onPick} />
-      </div>
-    </li>
-  );
-}
-
-function TopicSelect({ q, value, topics, onPick }: { q: UploadedQuestion; value: string; topics: Topics; onPick: (topic: string) => void }) {
-  const units = [...new Set(topics.map((t) => t.unit))];
-  return (
-    <select aria-label={`Topic of question ${q.qno}`} value={value} onChange={(e) => e.target.value && onPick(e.target.value)} className={styles.select}>
-      {value === "" && <option value="">another topic</option>}
-      {units.map((unit) => (
-        <optgroup key={unit} label={unit}>
-          {topics
-            .filter((t) => t.unit === unit)
-            .map((t) => (
-              <option key={t.topic} value={t.topic}>
-                {t.topic}
-              </option>
-            ))}
-        </optgroup>
-      ))}
-    </select>
   );
 }
