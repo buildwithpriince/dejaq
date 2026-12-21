@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
-  cleanPhone, COURSE_MAX, COURSES, NEXT_PATH, PHONE, SEMESTER_MAX, yearOfStudy,
+  cleanPhone, COURSE_MAX, COURSES, LOGIN_PROBLEMS, NEXT_PATH, PHONE, SEMESTER_MAX, yearOfStudy,
   type AccountResponse, type College, type LoginProblem, type Profile,
 } from "@shared/account";
 import { ALIAS, ALIAS_MAX, rollAlias } from "@shared/alias";
@@ -32,6 +32,7 @@ export default function Account() {
   const [account, setAccount] = useState<Loadable<AccountResponse>>({ state: "loading" });
   const [params] = useSearchParams();
   const next = NEXT_PATH.test(params.get("next") ?? "") ? params.get("next")! : "/passport";
+  const why = LOGIN_PROBLEMS.find((p) => p === params.get("login"));
   const load = useCallback(() => {
     setAccount({ state: "loading" });
     getAccount().then(
@@ -59,7 +60,7 @@ export default function Account() {
           </button>
         </section>
       ) : !account.data.signedIn ? (
-        <Login next={next} problem={LOGIN_PROBLEM[params.get("login") as LoginProblem]} />
+        <Login next={next} problem={why ? LOGIN_PROBLEM[why] : ""} />
       ) : (
         <Details profile={account.data.profile} askSemester={account.data.askSemester} next={next} />
       )}

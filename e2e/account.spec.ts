@@ -113,6 +113,8 @@ test("stopping at Google says so, and a made-up way back goes nowhere", async ({
   await page.getByRole("button", { name: "continue with Google" }).click();
   await page.getByRole("button", { name: "cancel" }).click();
   await expect(page.getByText("you stopped at Google. nothing changed.")).toBeVisible();
+  await page.goto("/account?login=constructor"); // not one of ours: no message, and the page still opens
+  await expect(page.getByRole("button", { name: "continue with Google" })).toBeVisible();
   await page.goto("/api/auth/callback?s=abc&code=11111111-1111-1111-1111-111111111111");
   await expect(page.getByText("that login took too long or began in another tab. try again.")).toBeVisible();
 });
