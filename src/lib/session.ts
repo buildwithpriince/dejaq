@@ -34,7 +34,10 @@ export async function send<T>(method: "GET" | "POST" | "PUT" | "DELETE", url: st
     credentials: "same-origin",
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  if (!res.ok) throw new HttpError(res.status);
+  if (!res.ok) {
+    void res.body?.cancel(); // nobody reads it, and unread it keeps the connection busy
+    throw new HttpError(res.status);
+  }
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
