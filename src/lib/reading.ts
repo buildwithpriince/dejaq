@@ -30,6 +30,7 @@ function load(): Waiting[] {
 type State = { waiting: Waiting[]; landed: Landed[] };
 let state: State = { waiting: load(), landed: [] };
 const listeners = new Set<() => void>();
+const over = new Set<string>(); // seen since this page was opened: an old copy of the list can't bring them back
 
 function set(next: State): void {
   state = next;
@@ -47,12 +48,15 @@ function set(next: State): void {
 const drop = (list: Waiting[], id: string) => list.filter((w) => w.id !== id);
 
 export function waitFor(code: string, id: string): void {
-  if (state.waiting.some((w) => w.id === id) || state.landed.some((w) => w.id === id)) return;
+  if (over.has(id) || state.waiting.some((w) => w.id === id) || state.landed.some((w) => w.id === id)) return;
   set({ ...state, waiting: [...state.waiting, { id, code }] });
 }
 
 /** The student has seen it, or doesn't want to hear about it. */
-export const seen = (id: string): void => set({ waiting: drop(state.waiting, id), landed: state.landed.filter((l) => l.id !== id) });
+export function seen(id: string): void {
+  over.add(id);
+  set({ waiting: drop(state.waiting, id), landed: state.landed.filter((l) => l.id !== id) });
+}
 
 async function ask(w: Waiting): Promise<void> {
   let view: UploadView;

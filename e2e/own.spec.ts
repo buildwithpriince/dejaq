@@ -400,6 +400,20 @@ test("scan done: ten questions to sort, not on top of a form, and gone once you 
   expect(await page.evaluate(() => localStorage.getItem("dq-reading"))).toBeNull();
 });
 
+test("scan done: later counts at once, also when the page is left right then", async ({ page }) => {
+  await withBigSubject(page, { ...UPLOAD, status: "ready" });
+  await page.goto("/passport");
+  const later = page.getByRole("dialog", { name: "scan done." }).getByRole("button", { name: "later" });
+  await expect(later).toBeVisible();
+  // read in the same moment as the tap, before the browser says the window has closed (GitHub, 21 Dec)
+  const kept = await later.evaluate((el) => {
+    (el as HTMLButtonElement).click();
+    return localStorage.getItem("dq-reading");
+  });
+  expect(kept).toBeNull();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("a scan that failed says why", async ({ page }) => {
   await withBigSubject(page, { ...UPLOAD, status: "failed", problem: "marks" }, 0);
   await page.goto("/passport");

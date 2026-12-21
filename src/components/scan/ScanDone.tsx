@@ -58,7 +58,7 @@ function Done({ paper: { id, code, problem } }: { paper: Landed }) {
           <Link to={`/s/${code}/add`} onClick={() => seen(id)}>
             try again
           </Link>
-          <Close>not now</Close>
+          <Close id={id}>not now</Close>
         </div>
       </Window>
     );
@@ -97,7 +97,7 @@ function Done({ paper: { id, code, problem } }: { paper: Landed }) {
           {open.length > 0 ? "sort them now" : "see the radar"}
         </Link>
         {open.length > 0 ? (
-          <Close>later</Close>
+          <Close id={id}>later</Close>
         ) : (
           <Link to={look} onClick={() => seen(id)}>
             look at the paper
@@ -114,7 +114,7 @@ function Window({ id, title, children }: { id: string; title: string; children: 
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
   return (
-    <dialog ref={dialog} className={styles.window} aria-labelledby="scan-title" onClose={() => seen(id)}>
+    <dialog ref={dialog} className={styles.window} aria-labelledby="scan-title" onCancel={() => seen(id)} onClose={() => seen(id)}>
       <h2 id="scan-title">
         {title}
         <span>.</span>
@@ -124,8 +124,15 @@ function Window({ id, title, children }: { id: string; title: string; children: 
   );
 }
 
-const Close = ({ children }: { children: string }) => (
-  <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()}>
+/** Counts at once: the browser says "closed" a moment later, and by then the page may be gone. */
+const Close = ({ id, children }: { id: string; children: string }) => (
+  <button
+    type="button"
+    onClick={(e) => {
+      e.currentTarget.closest("dialog")?.close();
+      seen(id);
+    }}
+  >
     {children}
   </button>
 );
