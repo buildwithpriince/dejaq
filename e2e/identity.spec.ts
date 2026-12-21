@@ -26,9 +26,9 @@ async function phone(browser: Browser, options: BrowserContextOptions) {
   return { context, page: await context.newPage() };
 }
 
-test("alias: roll, steal, type, save, and see it on home", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "pick your alias" }).click();
+test("alias: roll, steal, type, save, and see it again", async ({ page, isMobile }) => {
+  await page.goto(isMobile ? "/passport" : "/");
+  await page.getByRole("link", { name: isMobile ? "pick an alias" : "pick your alias" }).click();
   const input = page.getByLabel("Alias");
   const first = await input.inputValue();
   expect(first).toMatch(ALIAS);
@@ -47,8 +47,8 @@ test("alias: roll, steal, type, save, and see it on home", async ({ page }) => {
   expect(await input.inputValue()).toMatch(ALIAS);
   await input.fill(alias);
   await page.getByRole("button", { name: "that's me" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("link", { name: alias }).click();
+  await expect(page).toHaveURL(isMobile ? /\/passport$/ : /\/$/);
+  if (!isMobile) await page.getByRole("link", { name: alias }).click();
   await page.getByRole("link", { name: "change alias" }).click();
   await expect(input).toHaveValue(alias); // changing it starts from the one you have
 });
@@ -155,12 +155,13 @@ test("unlock: an earned unlock opens a subject that has papers, and only that", 
   await expect(page.getByRole("button", { name: /^declassify/ })).toHaveCount(0);
 });
 
-test("privacy: deleting asks first, then the alias, the practice and the session are gone", async ({ page, context }) => {
+test("privacy: deleting asks first, then the alias, the practice and the session are gone", async ({ page, context, isMobile }) => {
   await page.goto("/start");
   const alias = unique();
   await page.getByLabel("Alias").fill(alias);
   await page.getByRole("button", { name: "that's me" }).click();
-  await expect(page.getByRole("link", { name: alias })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  if (!isMobile) await expect(page.getByRole("link", { name: alias })).toBeVisible();
   await page.goto("/s/ds/practice");
   await page.getByRole("button", { name: "show key points" }).click();
   await page.getByRole("button", { name: "nailed it" }).click();
@@ -176,7 +177,8 @@ test("privacy: deleting asks first, then the alias, the practice and the session
   expect((await context.cookies()).filter((c) => c.name.endsWith("dq_sid"))).toEqual([]);
 
   await page.getByRole("link", { name: "back to home", exact: true }).click();
-  await expect(page.getByRole("link", { name: "pick your alias" })).toBeVisible();
+  if (isMobile) await page.goto("/passport");
+  await expect(page.getByRole("link", { name: isMobile ? "pick an alias" : "pick your alias" })).toBeVisible();
   await page.goto("/s/ds/practice");
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "0");
 });

@@ -47,8 +47,10 @@ test("home: the first screen says what this is and has one clear button", async 
   await openHome(page);
   await page.waitForTimeout(7000); // the q has bounced through every paper
   await expect(page.getByRole("heading", { level: 1, name: "déjà q" })).toBeVisible();
-  const lockIn = page.getByRole("link", { name: "lock in" });
-  await expect(lockIn).toHaveAttribute("href", "/s/ds");
+  const addMine = page.getByRole("link", { name: "add my papers" });
+  await expect(addMine).toHaveAttribute("href", /^\/(account\?next=\/subjects|upload)$/);
+  const tryOne = page.getByRole("link", { name: "try one" });
+  await expect(tryOne).toHaveAttribute("href", "/s/ds/mock");
   await expect(page.getByText(DISCLAIMER).first()).toBeInViewport();
   for (const size of PC) {
     await page.setViewportSize(size);
@@ -62,7 +64,9 @@ test("home: the first screen says what this is and has one clear button", async 
     const q = await box(page.locator("[data-q]"));
     const intro = await box(page.getByText("Past papers repeat themselves."));
     expect(intro.y, `${at}: text clear of the headline`).toBeGreaterThanOrEqual(q.y + q.height - 4);
-    const l = await box(lockIn);
+    const s = await box(addMine);
+    expect(s.y, `${at}: button clear of the headline`).toBeGreaterThanOrEqual(q.y + q.height - 4);
+    const l = await box(tryOne);
     expect(l.y + l.height, `${at}: button visible without scrolling`).toBeLessThan(size.height);
     const note = await box(page.getByText(DISCLAIMER).first());
     expect(note.x + note.width, `${at}: the disclaimer never covers the button`).toBeLessThanOrEqual(l.x);
@@ -103,7 +107,7 @@ test("home: every scene has its text and no axe violations", async ({ page }) =>
     expect(axe.violations.map((v) => `${heading} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   }
   await expect(page.getByText(DISCLAIMER).first()).toBeInViewport(); // next to the pattern
-  await page.getByRole("link", { name: "open the DS radar" }).click();
+  await page.getByRole("link", { name: "try a real one" }).click();
   await expect(page).toHaveURL(/\/s\/ds$/);
 });
 
@@ -113,7 +117,7 @@ test("home: the repeats line up on their shared words, which become squares of t
     await page.setViewportSize(size);
     await toScene(page, 2, SCENES[1][1]);
     const words = page.locator("[data-words]");
-    await expect(words).toHaveText(["AVL tree", "AVL tree", "AVL tree"]);
+    await expect(words).toHaveText(["the law of demand", "the law of demand", "the law of demand"]);
     const lefts = await words.evaluateAll((all) => all.map((w) => w.getBoundingClientRect().left));
     expect(Math.max(...lefts) - Math.min(...lefts), `${size.width}px: one column`).toBeLessThan(1);
 
@@ -134,17 +138,24 @@ test("home: the repeats line up on their shared words, which become squares of t
 
 test("home: one click jumps to the subjects", async ({ page }) => {
   await openHome(page);
-  await page.getByRole("link", { name: "subjects" }).click();
-  const ds = page.getByRole("link", { name: /Data Structures/ });
-  await expect(ds).toBeInViewport();
-  await expect(page.getByRole("link", { name: "declassify" })).toBeVisible();
-  await ds.click();
+  await page.getByRole("link", { name: "subjects", exact: true }).click();
+  await expect(page.getByRole("link", { name: /^add yours/ })).toBeInViewport();
+  const example = page.getByRole("link", { name: /^an example/ });
+  await expect(example).toBeInViewport();
+  await example.click();
   await expect(page).toHaveURL(/\/s\/ds$/);
 });
 
 test("home: the copy is for students anywhere", async ({ page }) => {
   await openHome(page);
   expect(await page.locator("main").textContent()).not.toMatch(/msu|baroda/i);
+});
+
+test("subjects: ours are there without a login, the locked ones too", async ({ page }) => {
+  await page.goto("/subjects");
+  await expect(page.getByRole("link", { name: /^Data Structures/ })).toHaveAttribute("href", "/s/ds");
+  await page.getByRole("link", { name: /locked subjects.*declassify/ }).click();
+  await expect(page).toHaveURL(/\/unlock$/);
 });
 
 test("home: with reduced motion the scenes cut", async ({ page }) => {
@@ -180,7 +191,7 @@ test("radar: actions sit beside the heatmap and stay in view", async ({ page }) 
 
 // Every page but home, at every PC width: fills the window, headline in view, nothing
 // tappable under the badge or smaller than 44px, no sideways scroll, no axe violations.
-const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/upload", "/upload?for=unlock", "/admin", "/i/nope", "/nope"];
+const PAGES = ["/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/focus", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/subjects", "/upload", "/upload?for=unlock", "/admin", "/i/nope", "/nope"];
 for (const path of PAGES) {
   test(`${path}: has a PC layout at every width`, async ({ page }) => {
     await page.goto(path);

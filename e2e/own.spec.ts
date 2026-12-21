@@ -50,13 +50,13 @@ test("the pages say what is missing when you aren't logged in", async ({ page })
   }
   await expectClean(page, "not logged in");
   await page.goto("/");
-  await page.getByRole("link", { name: /another subject\?|add your own subject/ }).click();
+  await page.getByRole("link", { name: "all subjects" }).click();
   await expect(page).toHaveURL(/\/subjects$/);
   await page.goto("/s/ds/papers");
   await expect(page.getByRole("navigation", { name: "DS sections" })).toHaveCount(0); // ours has no such page
 });
 
-test("add a subject and a paper, use it, and share it with a classmate", async ({ browser, contextOptions }) => {
+test("add a subject and a paper, use it, and share it with a classmate", async ({ browser, contextOptions, isMobile }) => {
   const course = `B.Test ${unique()}`;
   const { context, page, refused } = await student(browser, contextOptions, course);
   await expectClean(page, "empty list");
@@ -188,7 +188,12 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
     await expectClean(page, path);
   }
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /Data Structures and Algorithms for Engineers/ })).toHaveAttribute("href", `/s/${code}`);
+  if (isMobile) {
+    await expect(page.getByRole("button", { name: "Data Structures and Algorithms for Engineers, 1 paper", expanded: true })).toBeVisible();
+    await expect(page.getByText("One paper in. Add another one to see what comes back.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "see what repeats" })).toHaveAttribute("href", `/s/${code}`);
+  } else await expect(page.getByRole("link", { name: /Data Structures and Algorithms for Engineers/ })).toHaveAttribute("href", `/s/${code}`);
+  await expectClean(page, "home with a subject");
 
   // ---- a classmate
   const other = await student(browser, contextOptions, course);

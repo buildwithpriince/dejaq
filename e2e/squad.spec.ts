@@ -133,7 +133,7 @@ test("focus: says so when the phone won't stay awake", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("aura: a rated question pops, and shows on home and in the passport", async ({ page }) => {
+test("aura: a rated question pops, and shows on the PC home and in the passport", async ({ page, isMobile }) => {
   await page.goto("/start");
   const alias = await pickAlias(page);
   await page.goto("/s/ds/practice");
@@ -146,7 +146,7 @@ test("aura: a rated question pops, and shows on home and in the passport", async
   await expect(page.getByText("+5 aura")).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("link", { name: `${alias} · 5` }).click();
+  await page.getByRole("link", { name: isMobile ? "passport" : `${alias} · 5` }).last().click();
   await expect(page.getByRole("heading", { name: "your study passport" })).toBeAttached();
   const cover = page.getByRole("button", { name: "Open passport" });
   if (await cover.count()) {
