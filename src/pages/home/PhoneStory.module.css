@@ -1,0 +1,325 @@
+/* The scroll story on phones and tablets. See PhoneStory.tsx.
+   Only transforms and opacity move, so a cheap phone keeps up. */
+
+.story {
+  --peek: 52px; /* how much of the first panel shows over the bar */
+  --round: 28px;
+  position: relative;
+  z-index: 5; /* over the papers that stand behind it */
+  view-timeline-name: --story;
+}
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--badge-clear));
+  margin-top: calc(-1 * var(--round));
+  padding: 34px var(--side, var(--gutter)) calc(var(--round) + 26px);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--round) var(--round) 0 0;
+}
+
+/* These two stay while the next panel slides over them. The others have links, which must not get covered.
+   On a short screen they are taller than what you see, so there they just scroll. */
+@media (min-height: 700px) {
+  .read,
+  .same {
+    position: sticky;
+    top: 0;
+  }
+}
+
+.scene h2 {
+  margin: 0;
+  font-size: min(13vw, 68px);
+  font-weight: var(--weight-black);
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+
+.scene > p {
+  max-width: 30em;
+  margin: 14px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* ---------- every question, read */
+.read {
+  margin-top: 0;
+  padding-top: 0;
+  background: var(--violet);
+  color: var(--white);
+}
+
+.how {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--peek);
+  margin-bottom: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wall {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px calc(-1 * var(--side, var(--gutter))) 0;
+}
+
+.wall div {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  transform: translateX(-22%);
+}
+
+.wall span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px 2px 8px;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.wall b {
+  padding: 4px 10px 5px;
+  border-radius: 99px;
+  background: var(--lime);
+  font-size: 14px;
+}
+
+.wall div:nth-child(3n + 2) b {
+  background: var(--pink);
+}
+
+.wall div:nth-child(3n) b {
+  background: var(--sky);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: --story) {
+    .wall div {
+      animation: drift linear both;
+      animation-timeline: --story;
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(var(--from));
+  }
+
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+/* ---------- same question, three years */
+.same {
+  background: var(--pink);
+  color: var(--ink);
+}
+
+.same ol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.same li {
+  padding: 12px 18px 16px;
+  border-radius: 20px;
+  background: var(--white);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  transition: transform 700ms calc(var(--i) * 130ms) cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.same[data-seen="false"] li {
+  transform: translateY(90px) rotate(calc(var(--side) * 7deg)) scale(0.84);
+}
+
+.same li > b {
+  display: block;
+  color: var(--stamp-red-ink);
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.same mark {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding: 0 5px;
+  margin: 0 -2px;
+  background: none;
+  color: inherit;
+}
+
+.same mark::before {
+  content: "";
+  position: absolute;
+  inset: 1px 0;
+  z-index: -1;
+  border-radius: 7px;
+  background: var(--lime);
+  transform-origin: 0 50%;
+  transition: transform 450ms calc(700ms + var(--i) * 200ms) var(--out);
+}
+
+.same[data-seen="false"] mark::before {
+  transform: scaleX(0);
+}
+
+/* ---------- the pattern */
+.pattern {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 52px));
+  align-content: center;
+  align-items: center;
+  gap: 7px;
+  max-width: 560px;
+  margin: 22px 0;
+}
+
+.grid > * {
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.grid > span {
+  text-align: start;
+}
+
+.grid i {
+  display: grid;
+  height: 46px;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lime) var(--light), var(--white));
+  color: var(--ink);
+  font-size: 17px;
+  transition: transform 480ms calc(var(--n) * 70ms) cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.grid .none {
+  border: 2px dashed #6b675f;
+  background: none;
+}
+
+.pattern[data-seen="false"] i {
+  transform: scale(0);
+}
+
+.real,
+.begin {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  transition: scale 140ms;
+}
+
+:is(.real, .begin):active {
+  scale: 0.95;
+}
+
+/* ---------- your turn */
+.end {
+  min-height: 0;
+  padding-bottom: 10px;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.end h2 {
+  font-size: min(19vw, 100px);
+}
+
+.begin {
+  margin: 20px 0 26px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.begin:hover {
+  color: var(--white);
+}
+
+.end footer {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+
+.end footer p {
+  flex: 1 0 100%;
+}
+
+.end footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media screen and (min-width: 700px) {
+  .scene > p {
+    font-size: 21px;
+  }
+
+  .same li {
+    font-size: 28px;
+  }
+}

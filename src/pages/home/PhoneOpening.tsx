@@ -1,5 +1,5 @@
 // The first thing a new student sees on a phone: a q jumps out of the headline, lands on every
-// past paper and drops in with yours. The same idea as on a PC (Opening.tsx), in its own size.
+// past paper and drops into the story below. The same idea as on a PC (Opening.tsx), in its own size.
 // It plays once and then rests; a tap on the papers plays it again.
 
 import { useEffect, useRef, type RefObject } from "react";
@@ -18,7 +18,7 @@ const SHEETS = [
 const LINES = 9;
 const DEALT = 1050; // ms: the papers are all there
 
-/** q = the q in the headline, go = the button it ends at. */
+/** q = the q in the headline, go = the tab it drops behind. */
 export function PhoneOpening({ q, go }: { q: RefObject<HTMLElement | null>; go: RefObject<HTMLElement | null> }) {
   const still = useMedia(STILL);
   const stage = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function PhoneOpening({ q, go }: { q: RefObject<HTMLElement | null>; go: 
       rest();
       const { first, hops } = path();
       const { clientWidth: width, clientHeight: height } = root;
-      const way: Hop[] = [{ ...first, top: -58, ms: 640 }, ...hops, { x: width / 2, y: height + 60, top: 20, ms: 520 }];
+      const way: Hop[] = [{ ...first, top: middle(q.current!, root).y - 24, ms: 680 }, ...hops, { x: width / 2, y: height + 60, top: 20, ms: 520 }];
       const { frames, ms, lands } = flight(middle(q.current!, root), way);
       const run = (el: Element | null, keys: Keyframe[], duration: number, delay = 0, easing = "ease-out") =>
         el && running.push(el.animate(keys, { duration, delay, easing, fill: "backwards" }));

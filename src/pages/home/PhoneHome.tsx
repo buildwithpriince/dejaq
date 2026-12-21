@@ -1,16 +1,16 @@
 // Home on phones and tablets ("Drop your papers", docs/PLAN-ACCOUNTS.md). A first visit has one
-// thing to do: add your papers. After that your subjects are a stack of cards.
+// thing to do: add your papers. After that your subjects are a stack of cards. Below both, the story.
 
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { APP_NAME } from "@shared/brand";
 import { EXAMPLE_CODE } from "@shared/catalog";
-import { Disclaimer } from "../../components/Disclaimer";
 import { cx, vars } from "../../components/stamp/style";
 import { plural } from "../../lib/format";
 import type { MySubject } from "../../lib/mine";
 import { useSubjectPage } from "../../lib/subjects";
 import { PhoneOpening } from "./PhoneOpening";
+import { PhoneStory } from "./PhoneStory";
 import { QuestionBack } from "./QuestionBack";
 import styles from "./PhoneHome.module.css";
 
@@ -20,14 +20,6 @@ const Logo = () => (
       déjà<span> q</span>
     </span>
   </h1>
-);
-
-const Foot = () => (
-  <footer className={styles.foot}>
-    <Disclaimer />
-    <Link to="/subjects">all subjects</Link>
-    <Link to="/privacy">privacy</Link>
-  </footer>
 );
 
 /** Until we know which of the two it is. */
@@ -46,10 +38,10 @@ export const Waiting = () => (
 
 // ---------------------------------------------------------------- first visit
 
-/** start = where adding papers begins for this student. */
+/** One screen with one thing to do; scroll for how it works. start = where adding papers begins for this student. */
 export function FirstVisit({ start }: { start: string }) {
   const q = useRef<HTMLElement>(null);
-  const go = useRef<HTMLAnchorElement>(null);
+  const how = useRef<HTMLButtonElement>(null);
   return (
     <main className={cx(styles.page, styles.first)}>
       <div className={styles.screen}>
@@ -59,18 +51,17 @@ export function FirstVisit({ start }: { start: string }) {
         <h2 className={styles.title}>
           seen this <span ref={q}>q</span> before?
         </h2>
-        <PhoneOpening q={q} go={go} />
         <div className={styles.drop}>
-          <p>Add your past papers. See which questions keep coming back.</p>
-          <Link ref={go} to={start} className={styles.go}>
+          <Link to={start} className={styles.go}>
             add my papers
           </Link>
           <Link to={`/s/${EXAMPLE_CODE}`} className={styles.example}>
-            no papers on you? try an example
+            try an example
           </Link>
         </div>
+        <PhoneOpening q={q} go={how} />
       </div>
-      <Foot />
+      <PhoneStory start={start} how={how} />
     </main>
   );
 }
@@ -132,7 +123,7 @@ export function Wallet({ cards, onRetry }: { cards: MySubject[]; onRetry: (() =>
           })}
         </div>
       </div>
-      <Foot />
+      <PhoneStory start={null} />
     </main>
   );
 }
