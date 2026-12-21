@@ -7,7 +7,7 @@ shows anywhere. Never paste a key in chat, in a file that git sees, or in the br
 
 1. Create a project at supabase.com. Pick the region **Mumbai (ap-south-1)**.
 2. **SQL Editor** > new query > paste all of `supabase/migrations/001_accounts.sql` > Run. It should say
-   "Success". Then the same with `002_subjects.sql`. Each one once only, in this order.
+   "Success". Then the same with `002_subjects.sql` and `003_college_search.sql`. Each one once only, in this order.
 3. **Authentication > URL Configuration**: Site URL `https://dejaq.embarko.app`. No redirect URLs needed: Google
    sends students straight back to us.
 4. **Authentication > Sign In / Providers**: turn **Email** off. Google comes next.

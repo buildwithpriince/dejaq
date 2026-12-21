@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { CLIENT, loginEnv, startFakeSupabase } from "../e2e/fake-supabase.mjs";
 import { MERGED_TABLES, mergeDevice, SESSIONS_PER_ACCOUNT } from "../server/lib/db/accounts.js";
 import { addEvent, auraTotal } from "../server/lib/db/events.js";
+import { readLists } from "../scripts/load-colleges.js";
 import { searchText } from "../server/lib/db/profiles.js";
 import { appUrl } from "../server/lib/login.js";
 import { LOGINS_PER_IP } from "../server/routes/account.js";
@@ -289,6 +290,29 @@ describe("colleges", () => {
     expect((await search(sid, "eng anand"))[0]).toMatchObject({ name: "Sardar Patel College of Engineering", university: { name: "Gujarat Technological University" } });
     expect(await search(sid, "100%_")).toEqual([]);
   });
+  it("puts the best match first, whatever short or old name was typed", async () => {
+    const { rows } = readLists(
+      [
+        "Aishe Code,Name,State,District,Website",
+        "U-901,University of Delhi,Delhi,North,www.du.ac.in",
+        "U-902,Durgapur Technical University,Bihar,Dumka,-",
+        'U-903,"Indian Institute of Technology, Mumbai",Maharashtra,Mumbai,www.iitb.ac.in',
+        "U-904,Sardar Vallabhbhai National Institute of Technology,Gujarat,Surat,www.svnit.ac.in",
+        ...Array.from({ length: 25 }, (_, i) => `U-95${i},Quartz University ${i},Kerala,Kollam,-`),
+      ].join("\n"),
+      "Aishe Code,Name,State,District,University Name\nC-901,DU Arts College,Delhi,North,",
+    );
+    await fake.rpc("college_import", { p_rows: rows });
+    const { sid } = await login(someone());
+    const names = async (q: string) => (await search(sid, q)).map((c) => c.name);
+    expect(await names("du")).toEqual(["University of Delhi", "Durgapur Technical University", "DU Arts College"]);
+    expect(await names("delhi university")).toEqual(["University of Delhi"]);
+    expect(await names("iit bombay")).toEqual(["Indian Institute of Technology, Mumbai"]);
+    expect(await names("nit surat")).toEqual(["Sardar Vallabhbhai National Institute of Technology"]);
+    expect(await names("quartz")).toHaveLength(20);
+    expect(await names("it's a 'quote' & | ! :*")).toEqual([]);
+  });
+
   it("needs a login and something to look for", async () => {
     await call("get", "/colleges?q=msu").expect(401);
     await call("get", "/colleges?q=msu", await anonymous()).expect(403);
@@ -312,7 +336,7 @@ describe("colleges", () => {
   it("refuses too many, an unknown university and bad input", async () => {
     const { sid } = await login(someone());
     const add = (over: object = {}) => call("post", "/colleges", sid, { name: `Hill College ${++n}`, city: "Nashik", universityId: null, ...over });
-    const [college] = await search(sid, "sardar");
+    const [college] = await search(sid, "sardar patel");
     await add({ universityId: college!.id }).expect(409); // not a university
     for (const bad of [{ name: "ab" }, { name: "<script>" }, { city: "" }, { state: "x" }]) await add(bad).expect(400);
     for (let i = 0; i < COLLEGES_PER_ACCOUNT; i++) await add().expect(201);
