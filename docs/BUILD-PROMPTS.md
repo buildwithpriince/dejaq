@@ -375,7 +375,7 @@ Looked at and left as it is:
 - [x] CSP in the browser console: no violations on any route (production build) or on the live home
       page with the badge; all three badge hashes match
 - [ ] After the deploy: open the live app on a phone that used it before. Alias and aura are still there
-- [ ] Delete old backup files from the laptop now and then: the privacy page says we do
+- [x] Delete old backup files from the laptop now and then: `npm run backup` keeps the last 14 (docs/BACKUPS.md)
 
 **Session 2, QA (done 20 Dec, branch `phase-8-qa`).**
 
