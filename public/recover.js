@@ -17,7 +17,20 @@
     return !root || !(root.textContent || "").trim();
   }
 
+  /**
+   * Night paper behind us? The stylesheet may be what is missing, and then the browser's own white
+   * page is behind the message, whatever theme.js chose. So this looks at what is there.
+   */
+  function onDark() {
+    var c = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+    if (c.length < 3 || c[3] === 0) return false;
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] < 128;
+  }
+
   function say(text, button) {
+    var dark = onDark();
+    var ink = dark ? "#EDE8DC" : "#121212";
+    var paper = dark ? "#1C1A17" : "#ECE9E1";
     var box = document.getElementById("recover") || document.createElement("div");
     box.id = "recover";
     box.setAttribute("role", "status");
@@ -27,7 +40,7 @@
     box.style.top = "0";
     box.style.left = "0";
     box.style.padding = "32px 18px";
-    box.style.color = "#121212";
+    box.style.color = ink;
     box.style.font = "800 24px/1.3 system-ui, sans-serif";
     var line = document.createElement("p");
     line.textContent = text;
@@ -41,8 +54,8 @@
       again.style.padding = "0 26px";
       again.style.border = "0";
       again.style.borderRadius = "999px";
-      again.style.background = "#121212";
-      again.style.color = "#ECE9E1";
+      again.style.background = ink;
+      again.style.color = paper;
       again.style.font = "inherit";
       again.style.fontSize = "18px";
       again.style.cursor = "pointer";

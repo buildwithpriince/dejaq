@@ -59,6 +59,7 @@
   font-size: 15px;
   line-height: 21px;
   color: #2b2b2b;
+  color: light-dark(#2b2b2b, #cfc9bc); /* --ink-soft at night, off a coloured surface */
   text-wrap: pretty;
 }
 
