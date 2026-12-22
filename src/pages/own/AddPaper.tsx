@@ -1,7 +1,7 @@
 // /s/:code/add: pick a PDF or photos, look at every page, cover what others shouldn't see, send.
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AI_READER } from "@shared/brand";
 import { OWN_CODE, SESSION_NAMES, type Session } from "@shared/own";
 import { SESSIONS } from "@shared/subject";
@@ -21,29 +21,32 @@ import you from "../you/You.module.css";
 import { CoverPage, Covers } from "./CoverPage";
 import { NotNow } from "./Subjects";
 import styles from "./Own.module.css";
+import { useSubjectBase, useSubjectCode } from "../../lib/subjectCode";
 
 const THIS_YEAR = Number(istDay().slice(0, 4));
 const YEARS = Array.from({ length: THIS_YEAR - UPLOAD_FIRST_YEAR + 1 }, (_, i) => THIS_YEAR - i);
 
 export default function AddPaper() {
-  const { code = "" } = useParams();
+  const code = useSubjectCode() ?? "";
+  const base = useSubjectBase();
   const own = useOwn(OWN_CODE.test(code) ? code : undefined);
   if (!OWN_CODE.test(code)) return <NotFound />;
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop back={{ to: `/s/${code}/papers`, label: "papers" }} />
+      <PageTop back={{ to: `${base}/papers`, label: "papers" }} />
       {own.state === "ready" && own.data.subject.papers.length === 0 && <Progress at={3} />}
       <h1 className={you.title}>
         add a paper<span>.</span>
       </h1>
       {own.state === "loading" && <p role="status">loading…</p>}
-      {own.state === "error" && <NotNow status={own.status} next={`/s/${code}/add`} />}
+      {own.state === "error" && <NotNow status={own.status} next={`${base}/add`} />}
       {own.state === "ready" && <Form code={code} name={own.data.subject.name} canRead={own.data.canRead} />}
     </main>
   );
 }
 
 function Form({ code, name, canRead }: { code: string; name: string; canRead: boolean }) {
+  const base = useSubjectBase();
   const [pages, setPages] = useState<Page[]>([]);
   const [year, setYear] = useState("");
   const [session, setSession] = useState<Session | "">("");
@@ -90,7 +93,7 @@ function Form({ code, name, canRead }: { code: string; name: string; canRead: bo
       for (const p of pages) pictures.push(await finished(p)); // one at a time: phones have little memory
       if (pictures.reduce((sum, p) => sum + p.size, 0) > UPLOAD_MAX_BYTES * 0.98) throw new UploadError("that's too much for one paper. leave out a page that isn't needed.");
       waitFor(code, await sendPaper({ code, pages: pictures, year: Number(year), session, shared: !secret }));
-      navigate(`/s/${code}/papers`);
+      navigate(`${base}/papers`);
     } catch (err) {
       setProblem(err instanceof UploadError ? err.message : "that didn't send. try again.");
       setState("idle");

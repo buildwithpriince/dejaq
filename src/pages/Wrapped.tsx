@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { ChevronLeft, ChevronRight, CloseIcon, ShareIcon } from "../components/Icons";
 import { CardFrame } from "../components/share/CardFrame";
 import { ShareSheet } from "../components/share/ShareSheet";
@@ -10,9 +10,11 @@ import { PC, useMedia } from "../lib/useMedia";
 import NotFound from "./NotFound";
 import { SLIDES, type WrappedData } from "./wrapped/content";
 import styles from "./wrapped/Wrapped.module.css";
+import { useSubjectBase, useSubjectCode } from "../lib/subjectCode";
 
 export default function Wrapped() {
-  const { code } = useParams();
+  const code = useSubjectCode();
+  const base = useSubjectBase();
   const { entry, view, isOwn } = useSubjectPage(code);
   if (!entry) return <NotFound />;
   if (view.state !== "ready") {
@@ -21,7 +23,7 @@ export default function Wrapped() {
         <p className={styles.lead}>
           {view.state === "loading" ? "loading your wrapped…" : "couldn't load this subject. head back and try again."}
         </p>
-        <Link to={`/s/${entry.code}`} className={styles.ghost}>
+        <Link to={base} className={styles.ghost}>
           back to radar
         </Link>
       </main>
@@ -35,6 +37,7 @@ export default function Wrapped() {
 }
 
 function Story({ d }: { d: WrappedData }) {
+  const base = useSubjectBase();
   const [{ i, from }, setAt] = useState({ i: 0, from: 0 });
   const pc = useMedia(PC);
   const [sharing, setSharing] = useState(false);
@@ -43,7 +46,7 @@ function Story({ d }: { d: WrappedData }) {
   const swiped = useRef(false);
   const last = SLIDES.length - 1;
   const slide = SLIDES[i]!;
-  const radarPath = `/s/${d.entry.code}`;
+  const radarPath = `${base}`;
 
   const go = useCallback(
     (n: number) =>

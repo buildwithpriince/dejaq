@@ -19,8 +19,10 @@ import { useSubjectContext } from "./context";
 import { Figure, KeyPoints, SourceTag } from "./QuestionBits";
 import styles from "./Mock.module.css";
 import shared from "./Subject.module.css";
+import { useSubjectBase } from "../../lib/subjectCode";
 
 export default function MockTab() {
+  const base = useSubjectBase();
   const { subject, radar, entry, own } = useSubjectContext();
   const [attempt, setAttempt] = useState<MockAttempt>(() => loadAttempt(entry.code));
   const { marks, seed, startedAt, endedAt, scored, scores } = attempt;
@@ -134,7 +136,7 @@ export default function MockTab() {
             </div>
             {!mock && (
               <p role="status" className={shared.status}>
-                not enough questions for a paper of {marks} marks yet. try fewer marks, or <Link to={`/s/${entry.code}/add`}>add another paper</Link>.
+                not enough questions for a paper of {marks} marks yet. try fewer marks, or <Link to={`${base}/add`}>add another paper</Link>.
               </p>
             )}
             {mock && <div className={`${shared.actions} ${styles.noPrint}`}>
@@ -187,7 +189,7 @@ export default function MockTab() {
           mock={mock}
           scores={scores}
           aura={attempt.aura}
-          practiceTo={`/s/${entry.code}/practice`}
+          practiceTo={`${base}/practice`}
           onEdit={() => go({ scored: false })}
           onNew={() => go(freshAttempt(marks))}
         />

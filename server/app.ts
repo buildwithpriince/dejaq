@@ -29,6 +29,7 @@ import { healthRouter } from "./routes/health.js";
 import { invitesRouter } from "./routes/invites.js";
 import { meRouter } from "./routes/me.js";
 import { ownRouter } from "./routes/own.js";
+import { plansRouter } from "./routes/plans.js";
 import { practiceRouter } from "./routes/practice.js";
 import { reportsRouter } from "./routes/reports.js";
 import { sessionRouter } from "./routes/session.js";
@@ -144,6 +145,7 @@ export function createApp({ db, env, spaDir = SPA_DIR, subjects = loadSubjects()
   api.use(invitesRouter(db, env, subjects, newDeviceLimit));
   api.use(subjectsRouter(db, subjects, networkHash, supabase !== null));
   api.use(practiceRouter(db, subjects, networkHash, own));
+  api.use(plansRouter(db));
   api.use(focusRouter(db, subjects, own));
   api.use(squadsRouter(db));
   api.use(reportsRouter(db, subjects));

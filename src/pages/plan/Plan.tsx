@@ -1,47 +1,95 @@
 // /s/<code>/plan: the exam countdown. Pick the exam date and the syllabus is spread over the days left,
 // the topics asked most often first and the never-asked ones last, with the day before for a mock.
-// It lives in this browser only (localStorage): no account, nothing sent anywhere.
+// It is kept on our server with the student's device (/api/plans), so it follows their account.
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router";
+import { Link } from "react-router";
 import { z } from "zod";
-import { addDays, buildPlan, daysBetween, isDay, PLAN_MAX_DAYS, rankTopics, type PlanDay, type PlanTopic } from "@shared/plan";
+import { addDays, buildPlan, daysBetween, isDay, PLAN_MAX_DAYS, rankTopics, SavedPlanSchema, type PlanDay, type PlanTopic, type SavedPlan } from "@shared/plan";
 import { istDay } from "@shared/time";
 import { Disclaimer } from "../../components/Disclaimer";
 import { CheckIcon, ChevronLeft } from "../../components/Icons";
 import { cx, vars } from "../../components/stamp/style";
 import { marks, pct, plural } from "../../lib/format";
-import { useSubjectPage } from "../../lib/subjects";
+import { ensureSession, putMine, send } from "../../lib/session";
+import { HttpError, useSubjectPage } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
 import styles from "./Plan.module.css";
+import { useSubjectBase, useSubjectCode } from "../../lib/subjectCode";
 
-const Day = z.string().refine(isDay);
-const Saved = z.object({ exam: Day, made: Day, skip: z.array(z.string()).max(500), done: z.array(z.string()).max(500) });
-type Saved = z.infer<typeof Saved>;
+// This browser keeps a copy (synced = the server has it too), so the page opens at once and works offline.
+const Local = SavedPlanSchema.extend({ synced: z.boolean().optional() });
+type Saved = SavedPlan;
 const keyOf = (code: string) => `dq-plan-${code}`;
 
-function load(code: string): Saved | null {
+function load(code: string): z.infer<typeof Local> | null {
   try {
-    return Saved.safeParse(JSON.parse(localStorage.getItem(keyOf(code)) ?? "null")).data ?? null;
+    return Local.safeParse(JSON.parse(localStorage.getItem(keyOf(code)) ?? "null")).data ?? null;
   } catch {
     return null;
   }
 }
 
-/** The plan of one subject, kept in this browser. */
+function keep(code: string, plan: Saved | null, synced = false): void {
+  try {
+    if (plan) localStorage.setItem(keyOf(code), JSON.stringify({ ...plan, synced }));
+    else localStorage.removeItem(keyOf(code));
+  } catch {
+    // storage full or blocked: the server still has it
+  }
+}
+
+const plain = ({ exam, made, skip, done }: Saved): Saved => ({ exam, made, skip, done });
+const url = (code: string) => `/api/plans/${code}`;
+
+async function upload(code: string, plan: Saved): Promise<void> {
+  try {
+    await putMine<void>(url(code), plain(plan));
+    keep(code, plan, true);
+  } catch {
+    // offline or refused: the copy here stays unsynced and goes up on the next visit
+  }
+}
+
+/**
+ * The plan of one subject. It lives on our server with this student's device, so every browser they
+ * log in on shows the same one; a copy made before it reached the server goes up on the next visit.
+ */
 function useSaved(code: string | undefined) {
   const [saved, setSaved] = useState<Saved | null>(() => (code ? load(code) : null));
-  useEffect(() => setSaved(code ? load(code) : null), [code]);
+  useEffect(() => {
+    if (!code) return;
+    setSaved(load(code));
+    let live = true;
+    send<unknown>("GET", url(code)).then(
+      (data) => {
+        const plan = SavedPlanSchema.safeParse(data).data;
+        if (!live || !plan) return;
+        setSaved(plan);
+        keep(code, plan, true);
+      },
+      (err: unknown) => {
+        if (!live || !(err instanceof HttpError) || (err.status !== 404 && err.status !== 401)) return;
+        const here = load(code);
+        if (here && !here.synced) void upload(code, here);
+        else if (here) {
+          // Removed in another browser.
+          keep(code, null);
+          setSaved(null);
+        }
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [code]);
   const save = (next: Saved | null) => {
     setSaved(next);
     if (!code) return;
-    try {
-      if (next) localStorage.setItem(keyOf(code), JSON.stringify(next));
-      else localStorage.removeItem(keyOf(code));
-    } catch {
-      // storage full or blocked: the plan still works until the page closes
-    }
+    keep(code, next);
+    if (next) void upload(code, next);
+    else void ensureSession().then(() => send<void>("DELETE", url(code)).catch(() => undefined), () => undefined);
   };
   return [saved, save] as const;
 }
@@ -57,7 +105,8 @@ function dayName(day: string): string {
 const KIND: Record<PlanDay["kind"], string> = { learn: "learn", revise: "go over it all", mock: "mock paper day", exam: "exam day" };
 
 export default function Plan() {
-  const { code } = useParams();
+  const code = useSubjectCode();
+  const base = useSubjectBase();
   const { entry, view } = useSubjectPage(code);
   const [saved, save] = useSaved(entry?.code);
   const [editing, setEditing] = useState(false);
@@ -69,7 +118,7 @@ export default function Plan() {
   }, [entry]);
 
   if (!entry) return <NotFound />;
-  const radarPath = `/s/${entry.code}`;
+  const radarPath = base;
 
   return (
     <main className={styles.page}>
@@ -174,7 +223,7 @@ function PickDate({
           </button>
         )}
       </div>
-      <p className={styles.small}>Kept in this browser only. Nothing about it is sent anywhere.</p>
+      <p className={styles.small}>Only you can see it. Logged in, it is the same on every device you use.</p>
     </form>
   );
 }

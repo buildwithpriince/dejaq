@@ -4,9 +4,11 @@ import { plural } from "../../lib/format";
 import { useSubjectContext } from "./context";
 import { OffenderCard } from "./OffenderCard";
 import styles from "./Subject.module.css";
+import { useSubjectBase } from "../../lib/subjectCode";
 
 export default function RepeatsTab() {
-  const { radar, entry } = useSubjectContext();
+  const base = useSubjectBase();
+  const { radar } = useSubjectContext();
   const list = radar.repeatOffenders;
   return (
     <section aria-label="Repeat offenders" className={styles.tabPanel}>
@@ -21,7 +23,7 @@ export default function RepeatsTab() {
           ))}
           <div className={styles.wallNext}>
             <p>know them. then cover the rest.</p>
-            <Link to={`/s/${entry.code}/practice`} className={styles.primary}>
+            <Link to={`${base}/practice`} className={styles.primary}>
               practise these
             </Link>
           </div>

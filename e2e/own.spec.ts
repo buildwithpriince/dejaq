@@ -11,6 +11,7 @@ import { test } from "./test";
 test.skip(/^https:/.test(process.env.E2E_BASE_URL ?? ""), "needs the stand-ins");
 test.setTimeout(120_000);
 
+const SLUG = "data-structures-and-algorithms-for";
 const unique = () => Math.random().toString(36).slice(2, 10);
 
 async function expectClean(page: Page, where: string) {
@@ -78,8 +79,10 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   await expectClean(page, "new subject");
   await page.getByRole("button", { name: "add the subject" }).click();
 
-  await expect(page).toHaveURL(/\/s\/my[a-z2-7]{10}\/papers$/); // nothing to count yet
-  const code = /my[a-z2-7]{10}/.exec(page.url())![0];
+  // The address shows a word made from the name, not the subject's code (src/lib/subjectCode.tsx).
+  await expect(page).toHaveURL(new RegExp(`/s/${SLUG}/papers$`)); // nothing to count yet
+  const code = await page.evaluate(async () => ((await (await fetch("/api/my/subjects")).json()) as { mine: { code: string }[] }).mine[0]!.code);
+  expect(code).toMatch(/^my[a-z2-7]{10}$/);
   await expect(page.getByText("no papers yet. add one and the radar starts.")).toBeVisible();
   await expectClean(page, "no papers");
 
@@ -149,8 +152,9 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   await expect(page.getByText("pick the file")).toHaveCount(0);
   await expectClean(page, "upload for a subject of your own");
   await page.getByRole("link", { name: "add the pages" }).click();
-  await expect(page).toHaveURL(new RegExp(`/s/${code}/add$`));
+  await expect(page).toHaveURL(new RegExp(`/s/${SLUG}/add$`));
   await page.goto(`/s/${code}/papers`);
+  await expect(page).toHaveURL(new RegExp(`/s/${SLUG}/papers$`)); // an address with the code swaps to the word
   const mine = page.getByRole("link", { name: /end sem 2024/ });
   await expect(mine).toBeVisible({ timeout: 20_000 });
   await expect(mine).toContainText("yours · shared · not checked yet");
@@ -190,7 +194,7 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   await topicList.getByRole("searchbox").fill("tree thread");
   await topicList.getByRole("button", { name: "Threaded binary trees" }).click();
   const sorted = page.getByRole("region", { name: "all sorted." });
-  await expect(sorted.getByRole("link", { name: "see the radar" })).toHaveAttribute("href", `/s/${code}`);
+  await expect(sorted.getByRole("link", { name: "see the radar" })).toHaveAttribute("href", `/s/${SLUG}`);
   await expectClean(page, "all sorted");
 
   // ---- page by page, and close up
@@ -229,9 +233,9 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
 
   // ---- the way back and the way on
   await page.getByRole("link", { name: "back to all papers" }).click();
-  await expect(page).toHaveURL(new RegExp(`/s/${code}/papers$`));
+  await expect(page).toHaveURL(new RegExp(`/s/${SLUG}/papers$`));
   await page.getByRole("navigation", { name: "Before and after this page" }).getByRole("link", { name: "practice" }).click();
-  await expect(page).toHaveURL(new RegExp(`/s/${code}/practice$`));
+  await expect(page).toHaveURL(new RegExp(`/s/${SLUG}/practice$`));
   await page.getByRole("link", { name: "back to all subjects" }).click();
   await expect(page).toHaveURL(/\/subjects$/);
 
@@ -271,7 +275,7 @@ test("add a subject and a paper, use it, and share it with a classmate", async (
   // ---- a classmate
   const other = await student(browser, contextOptions, course);
   await other.page.getByRole("button", { name: /Data Structures and Algorithms.*1 paper · 13 topics · 1 student/ }).click();
-  await expect(other.page).toHaveURL(new RegExp(`/s/${code}$`));
+  await expect(other.page).toHaveURL(new RegExp(`/s/${SLUG}$`));
   await other.page.goto(`/s/${code}/papers`);
   await expect(other.page.getByRole("link", { name: "change the topics" })).toHaveCount(0);
   await other.page.getByRole("link", { name: /end sem 2024.*from your course/ }).click();

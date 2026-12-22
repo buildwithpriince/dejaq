@@ -3,6 +3,7 @@
 // for a mock paper. A pattern from past papers, not a prediction: every topic of the syllabus is in it.
 // Pure and without a clock: "today" comes in as an IST day ("2026-12-22").
 
+import { z } from "zod";
 import type { Radar } from "./radar.js";
 
 export type PlanTopic = { key: string; unit: string; topic: string; yearsAsked: number; years: number; marks: number };
@@ -76,3 +77,22 @@ export function buildPlan(radar: Radar, from: string, exam: string, skip: readon
   days.push(examDay);
   return days;
 }
+
+// ---------------------------------------------------------------- the saved countdown
+
+/** Most topic keys one plan keeps, and the most countdowns one student keeps. */
+export const PLAN_KEYS_MAX = 500;
+export const PLANS_PER_DEVICE = 40;
+const Key = z.string().min(1).max(260);
+/**
+ * A student's countdown for one subject: the exam date, the day the plan was made, topics spread out
+ * of the plan again (skip) and topics ticked off (done). Kept on our server with the student's device,
+ * so it is the same in every browser they log in on (PUT /api/plans/:code).
+ */
+export const SavedPlanSchema = z.strictObject({
+  exam: z.string().refine(isDay),
+  made: z.string().refine(isDay),
+  skip: z.array(Key).max(PLAN_KEYS_MAX),
+  done: z.array(Key).max(PLAN_KEYS_MAX),
+});
+export type SavedPlan = z.infer<typeof SavedPlanSchema>;

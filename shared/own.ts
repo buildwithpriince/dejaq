@@ -214,3 +214,42 @@ function fileOf(own: Pick<OwnSubject, "code" | "name" | "topics">, papers: reado
 /** Questions of your own papers that still need a topic. */
 export const picksLeft = (own: OwnSubject) =>
   own.papers.filter((p) => p.mine).reduce((sum, p) => sum + openPicks(withTopics(p.content, own.topics)).length, 0);
+
+// ---------------------------------------------------------------- readable addresses
+
+const SLUG_MAX = 40;
+/** "OOPJ" → "oopj", "Object Oriented Programming (Java)" → "object-oriented-programming-java". */
+export function slugOf(name: string): string {
+  const words = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  let slug = "";
+  for (const word of words) {
+    const next = slug ? `${slug}-${word}` : word;
+    if (next.length > SLUG_MAX) break;
+    slug = next;
+  }
+  return slug || (words[0] ?? "").slice(0, SLUG_MAX) || "subject";
+}
+
+/**
+ * The address word of each subject a student added, from its name: /s/oopj instead of /s/myoxi2y4ldj6.
+ * Unique in this student's lists (their own first, then their course's), never one of our subject codes
+ * (`taken`) and never shaped like a subject's code, so a code in an address still means that subject.
+ */
+export function ownSlugs(rows: readonly { code: string; name: string }[], taken: readonly string[]): Map<string, string> {
+  const used = new Set(taken);
+  const slugs = new Map<string, string>();
+  for (const { code, name } of rows) {
+    if (slugs.has(code)) continue;
+    const base = slugOf(name);
+    let slug = base;
+    for (let n = 2; used.has(slug) || OWN_CODE.test(slug); n++) slug = `${base}-${n}`;
+    used.add(slug);
+    slugs.set(code, slug);
+  }
+  return slugs;
+}

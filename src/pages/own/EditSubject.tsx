@@ -1,7 +1,7 @@
 // /subjects/new: a name and a topic list. /s/:code/topics: the same list again, to change it.
 
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { OWN_CODE, parseTopics, SUBJECT_NAME_MAX, topicsAsText, type OwnSubject } from "@shared/own";
 import { cx } from "../../components/stamp/style";
 import { Progress } from "../../components/steps/Steps";
@@ -14,6 +14,7 @@ import you from "../you/You.module.css";
 import { NotNow, TellUsFirst } from "./Subjects";
 import { problemWith, TopicsEditor } from "./TopicsEditor";
 import styles from "./Own.module.css";
+import { useSubjectBase, useSubjectCode } from "../../lib/subjectCode";
 
 const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
@@ -93,21 +94,22 @@ const Send = ({ problem, busy, label }: { problem: string; busy: boolean; label:
 );
 
 export function EditTopics() {
-  const { code = "" } = useParams();
+  const code = useSubjectCode() ?? "";
+  const base = useSubjectBase();
   const own = useOwn(OWN_CODE.test(code) ? code : undefined);
   if (!OWN_CODE.test(code)) return <NotFound />;
   return (
     <main className={cx(you.page, styles.page)}>
-      <PageTop back={{ to: `/s/${code}/papers`, label: "papers" }} />
+      <PageTop back={{ to: `${base}/papers`, label: "papers" }} />
       <h1 className={you.title}>
         its topics<span>.</span>
       </h1>
       {own.state === "loading" && <p role="status">loading…</p>}
-      {own.state === "error" && <NotNow status={own.status} next={`/s/${code}/topics`} />}
+      {own.state === "error" && <NotNow status={own.status} next={`${base}/topics`} />}
       {own.state === "ready" && !own.data.subject.canEdit && (
         <section className={styles.gate}>
           <p role="status">Only the student who added {own.data.subject.name} can change its topics.</p>
-          <Link to={`/s/${code}/papers`} className={you.primary}>
+          <Link to={`${base}/papers`} className={you.primary}>
             back to it
           </Link>
         </section>
