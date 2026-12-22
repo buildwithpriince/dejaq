@@ -30,6 +30,12 @@
   mix-blend-mode: multiply;
 }
 
+/* night: multiply can't lighten, so the dots are screened on instead (still never on the letters' ink) */
+:root[data-theme="dark"] .dots {
+  background-image: radial-gradient(var(--paper-dot) 1.4px, transparent 1.6px);
+  mix-blend-mode: screen;
+}
+
 .dots,
 .intro,
 .disclaimer {
@@ -78,7 +84,7 @@
 
 .start:hover {
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 /* ---------- the panels. Their sizes use the room that is left under the headline (cqw/cqh). */
@@ -121,13 +127,13 @@
   overflow: hidden;
   border-radius: 34px 34px 0 0;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   animation: up 900ms calc(200ms + var(--i) * 110ms) var(--out) backwards;
 }
 
 .panel:nth-child(2) {
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .panel:nth-child(3) {
@@ -173,7 +179,7 @@
   font-size: min(8cqw, 22cqh);
   font-weight: var(--weight-black);
   line-height: 0.9;
-  -webkit-text-stroke: 0.09em var(--white);
+  -webkit-text-stroke: 0.09em var(--die-cut);
   paint-order: stroke fill;
 }
 
@@ -252,7 +258,7 @@
 
 .panels:is([data-landed="2"], [data-landed="3"]) .catch li[data-hit] {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   opacity: 1;
 }
 
@@ -270,7 +276,7 @@
   margin-top: 5cqh;
   padding-left: clamp(18px, 2cqw, 36px);
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   font-weight: var(--weight-black);
   letter-spacing: -0.03em;
 }

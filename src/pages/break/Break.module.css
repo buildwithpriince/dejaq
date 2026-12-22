@@ -132,6 +132,7 @@
 @media screen and (max-width: 1023px) {
   :global(body):has(.page) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .score {
@@ -143,6 +144,7 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .page .title {

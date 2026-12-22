@@ -6,7 +6,7 @@
   padding: clamp(20px, 1.9vw, 34px);
   border-radius: 26px;
   background: var(--pink);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .count,

@@ -19,7 +19,7 @@
 }
 
 .name:focus-within {
-  outline-color: var(--violet);
+  outline-color: var(--violet-ink);
 }
 
 .name input {
@@ -53,7 +53,7 @@
   border: 0;
   border-radius: 14px;
   background: var(--stamp-red);
-  color: var(--white);
+  color: var(--on-fill);
   cursor: pointer;
 }
 
@@ -127,6 +127,7 @@
 
 .chips button[aria-pressed="true"] {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 /* ---- the real-name switch, off by default */
@@ -194,6 +195,7 @@
 @media screen and (max-width: 1023px) {
   :global(body):has(.page) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
 
@@ -275,6 +277,7 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .page .kicker {

@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { nextTier, STAMPS, tierOf } from "@shared/aura";
 import type { MeResponse } from "@shared/types";
 import { cx } from "../../components/stamp/style";
+import { ThemeSwitch } from "../../components/ThemeSwitch";
 import { plural } from "../../lib/format";
 import { useMe } from "../../lib/me";
 import { useAccountsOn } from "../../lib/subjects";
@@ -92,6 +93,8 @@ export default function Passport() {
           {data && !data.alias ? "pick an alias" : "change alias"}
         </Link>
       </div>
+
+      <ThemeSwitch className={styles.paper} />
     </main>
   );
 }

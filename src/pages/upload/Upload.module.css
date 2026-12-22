@@ -63,7 +63,7 @@
 
 .option:has(:focus-visible),
 .slot:has(:focus-visible) {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--violet-ink);
   outline-offset: 2px;
 }
 
@@ -125,6 +125,7 @@
 
 .over {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .sheet {
@@ -168,6 +169,7 @@
   height: 30px;
   margin-top: 34px;
   background: var(--lime);
+  color: var(--on-bright);
   animation: feed 700ms var(--out);
 }
 
@@ -223,7 +225,7 @@
   padding: 20px 18px 18px;
   border-radius: 26px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .handover h2 {
@@ -384,7 +386,7 @@
     padding: 0 18px 20px;
     border-radius: 26px;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .over {
@@ -399,6 +401,7 @@
     padding: 20px 16px 0;
     border: 0;
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .sheet i {
@@ -409,6 +412,7 @@
     height: 40px;
     margin-top: 52px;
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .mouth {
@@ -440,7 +444,7 @@
 
   .page .send {
     margin-top: 10px;
-    background: var(--ink);
+    background: var(--board);
     color: var(--lime);
   }
 
@@ -481,7 +485,7 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--green-stamp);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .page > header a {
@@ -532,7 +536,7 @@
     padding: 0 24px clamp(22px, 3.4vh, 40px);
     border-radius: var(--panel);
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
     transition: background-color 200ms;
   }
 
@@ -570,6 +574,7 @@
     border: 0;
     border-radius: 12px 12px 0 0;
     background: var(--pink);
+    color: var(--on-bright);
     transition: height 400ms var(--out);
   }
 
@@ -588,6 +593,7 @@
     height: min(7vw, 10vh);
     margin-top: 0;
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   @keyframes feed {

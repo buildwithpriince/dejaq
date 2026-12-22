@@ -68,7 +68,7 @@
   border: 0;
   border-radius: 99px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -78,6 +78,7 @@
 
 .mine[data-on] {
   background: none;
+  color: var(--ink);
   text-decoration: underline 2px;
   text-underline-offset: 4px;
 }
@@ -169,7 +170,7 @@
   padding: 16px 12px 8px 14px;
   border-radius: 26px;
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .heat {
@@ -265,7 +266,20 @@
 
 .square {
   background: color-mix(in srgb, var(--lime) calc((var(--level) - 0.4) * 166%), var(--white));
-  color: var(--ink);
+  color: var(--on-bright);
+}
+
+:root[data-theme="dark"] .square {
+  /* Night: the two cool levels are dim lime with light ink, the three hot ones bright lime with
+     dark ink. A jump in between, so both kinds of number stay 4.5:1 (levels in HeatTable.tsx). */
+  --hot: clamp(0, (var(--level) - 0.62) * 1000, 1);
+  background: color-mix(in srgb, var(--lime) calc((1 - var(--hot)) * (var(--level) - 0.4) * 166% + var(--hot) * (58% + (var(--level) - 0.7) * 140%)), var(--white));
+  color: color-mix(in srgb, var(--on-bright) calc(var(--hot) * 100%), var(--ink));
+}
+
+:root[data-theme="dark"] .square.own {
+  background: var(--pink);
+  color: var(--on-bright);
 }
 
 .square b {
@@ -290,11 +304,12 @@
   padding: 2px 7px 3px;
   border-radius: 99px;
   background: var(--pink);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .square.own {
   background: var(--pink);
+  color: var(--on-bright);
 }
 
 .total {
@@ -335,7 +350,7 @@
   padding: 16px 18px 20px;
   border-radius: 26px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .clockLabel,
@@ -384,15 +399,17 @@
 
 .wallCard:nth-child(5n + 1) {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .wallCard:nth-child(5n + 3) {
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .wallCard:nth-child(5n + 4) {
   background: var(--sky);
+  color: var(--on-bright);
 }
 
 .wallCard:nth-child(5n + 5) {
@@ -454,16 +471,18 @@
   padding: 12px 16px 14px 18px;
   border-radius: 26px;
   background: var(--pink);
-  color: var(--ink);
+  color: var(--on-bright);
   text-decoration: none;
 }
 
 .extraCards a:nth-of-type(2) {
   background: var(--sky);
+  color: var(--on-bright);
 }
 
 .extraCards a:nth-of-type(3) {
   background: var(--white);
+  color: var(--ink);
 }
 
 .extraCards b {
@@ -499,7 +518,7 @@
   display: flex;
   gap: 8px;
   padding: 12px var(--gutter) calc(max(14px, env(safe-area-inset-bottom)) + var(--badge-clear));
-  background: linear-gradient(to top, var(--paper) 70%, rgba(236, 233, 225, 0));
+  background: linear-gradient(to top, var(--paper) 70%, transparent);
   z-index: 5;
 }
 
@@ -516,7 +535,7 @@
 
   .next .primary {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .next .secondary {
@@ -565,7 +584,7 @@
 .wallNext .primary,
 .wallNext .primary:hover {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .secondary {
@@ -696,7 +715,7 @@
   }
 
   .tab:not(.tabActive):hover {
-    background: rgba(18, 18, 18, 0.1);
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
     color: var(--ink);
   }
 
@@ -711,7 +730,7 @@
     display: inline-flex;
     align-items: center;
     border-radius: 999px;
-    color: var(--ink);
+    color: var(--on-bright);
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
@@ -731,6 +750,7 @@
   .extras .mine {
     border: 2px solid var(--ink);
     background: none;
+    color: var(--ink);
     letter-spacing: normal;
     text-decoration: none;
     min-height: var(--touch-min);
@@ -741,10 +761,11 @@
 
   .extras a + a {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .extras a + a + a {
-    background: var(--ink);
+    background: var(--board);
     color: var(--lime);
     font-variant-numeric: tabular-nums;
   }
@@ -789,7 +810,7 @@
     padding: 0 18px 2px;
     border-radius: 999px;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
     font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -864,7 +885,7 @@
 
   .primary {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .secondary {
@@ -902,11 +923,11 @@
     padding: clamp(14px, 2.2vh, 26px) clamp(20px, 2.2vw, 42px) clamp(8px, 1.2vh, 16px);
     border-radius: var(--panel);
     background: var(--violet);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .radar .basedOn {
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .radar .heat {
@@ -983,7 +1004,7 @@
 
   .radar .square {
     background: color-mix(in srgb, var(--lime) calc((var(--level) - 0.4) * 166%), var(--white));
-    color: var(--ink);
+    color: var(--on-bright);
     filter: none;
     mix-blend-mode: normal;
     opacity: 1;
@@ -993,11 +1014,12 @@
     padding: 2px 12px 4px;
     border-radius: 99px;
     background: var(--pink);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .radar .square.own {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .square b {

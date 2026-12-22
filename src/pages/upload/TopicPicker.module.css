@@ -81,6 +81,7 @@
 
 .window header button:hover {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .window input {
@@ -153,6 +154,7 @@
 
 .list section > :is(button:hover, [aria-pressed="true"]) {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .list > p {
@@ -171,6 +173,7 @@
 
   .open:hover {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .window {

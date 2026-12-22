@@ -33,7 +33,7 @@
   padding: 0.24em 0.7em 0.36em;
   border-radius: 99px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   font-size: 34px;
   font-weight: var(--weight-black);
   line-height: 1;
@@ -204,7 +204,7 @@
   border: 2px solid var(--ink);
   border-radius: 14px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   font: inherit;
   font-size: 17px;
   font-weight: 700;
@@ -260,7 +260,7 @@
 
 .turn > :hover {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 /* ---- next to the heatmap */
@@ -275,6 +275,7 @@
   margin-top: 16px;
   padding: 14px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .fact p {
@@ -418,6 +419,7 @@
     height: 8px;
     border-radius: 8px;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .picks {
@@ -427,6 +429,7 @@
   /* next to the radar the page behind it is paper */
   .page > .picks {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .page > .picks progress,
@@ -437,6 +440,7 @@
   .page > .picks .options > [aria-haspopup],
   .page > .picks .turn > button:not(.on) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .picks h2 {
@@ -497,7 +501,7 @@
 
   .actions a {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .actions p {
@@ -533,7 +537,7 @@
 
   .note {
     background: var(--green-stamp);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .note > header a {
@@ -595,6 +599,7 @@
     height: 12px;
     border-radius: 12px;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .picks {
@@ -606,6 +611,7 @@
   /* next to the radar: the page behind it is white-on-paper there already */
   .page > .picks {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .page > .picks progress,
@@ -616,6 +622,7 @@
   .page > .picks .options > [aria-haspopup],
   .page > .picks .turn > button:not(.on) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .picks h2 {
@@ -717,7 +724,7 @@
   .actions a {
     width: 100%;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .actions a:hover {

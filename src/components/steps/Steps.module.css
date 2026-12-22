@@ -53,6 +53,7 @@
 
 .steps a:hover {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .steps small {
@@ -73,7 +74,7 @@
 
 .steps .next:hover {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 @media screen and (min-width: 1024px) {

@@ -13,6 +13,7 @@
   padding: 18px 16px 16px;
   border-radius: 26px;
   background: var(--sky);
+  color: var(--on-bright);
 }
 
 .deskTitle,
@@ -59,12 +60,12 @@
 }
 
 .pill:has(:focus-visible) {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--violet-ink);
   outline-offset: 2px;
 }
 
 .pillOn {
-  background: var(--ink);
+  background: var(--board);
   color: var(--lime);
 }
 
@@ -228,7 +229,7 @@
   margin-bottom: 10px;
   padding: 10px 10px 10px 18px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   border-radius: 22px;
 }
 
@@ -247,7 +248,7 @@
 .clock > span {
   padding-block: 0.24em;
   border-radius: 7px;
-  background: var(--ink);
+  background: var(--board);
   color: var(--lime);
 }
 
@@ -256,7 +257,7 @@
   padding: 18px 18px 10px;
   border-radius: 26px;
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .stepNote {
@@ -354,6 +355,7 @@
 
 .markInput input:focus {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 /* ---- result: the score, as big as the screen allows */
@@ -364,15 +366,17 @@
   padding: 20px 18px 12px;
   border-radius: 26px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .result[data-tone="violet"] {
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .result[data-tone="red"] {
   background: var(--pink);
+  color: var(--on-bright);
 }
 
 .score {
@@ -482,6 +486,7 @@
     align-items: stretch;
     gap: clamp(14px, 1.3vw, 24px);
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .marksPick {
@@ -509,7 +514,7 @@
 
   .pillOn,
   .pillOn:hover {
-    background: var(--ink);
+    background: var(--board);
     color: var(--lime);
   }
 
@@ -643,7 +648,7 @@
     display: block;
     box-shadow: none;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .timerLabel {
@@ -667,7 +672,7 @@
     min-width: 0;
     padding: 0.36em 0;
     border-radius: 8px;
-    background: var(--ink);
+    background: var(--board);
     color: var(--lime);
   }
 
@@ -679,7 +684,7 @@
   .brief {
     display: block;
     background: var(--violet);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .stepNote {
@@ -756,6 +761,7 @@
 
   .markInput input:focus {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   /* ---- the score, as big as the screen allows */
@@ -774,15 +780,17 @@
     border-radius: var(--panel);
     box-shadow: none;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .result[data-tone="violet"] {
     background: var(--violet);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .result[data-tone="red"] {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .result .score {

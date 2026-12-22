@@ -9,7 +9,9 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 5px 8px 52px;
-  background: var(--ink);
+  /* a black board in both modes; on night paper a hairline marks its top edge */
+  background: var(--board);
+  box-shadow: 0 -1px 0 var(--slip-hairline);
 }
 
 .bar a {
@@ -20,7 +22,7 @@
   gap: 2px;
   height: 50px;
   border-radius: 14px;
-  color: var(--paper);
+  color: var(--on-night);
   font-size: 13px;
   font-weight: 600;
   line-height: 16px;

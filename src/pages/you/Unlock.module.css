@@ -144,7 +144,7 @@
 
 .mine .name {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .fact {
@@ -163,7 +163,7 @@
   outline: var(--sticker-outline);
   background: var(--stamp-red-fill);
   box-shadow: var(--sticker-shadow);
-  color: var(--white);
+  color: var(--on-fill);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -177,7 +177,7 @@
 }
 
 .open:focus-visible {
-  outline-color: var(--violet);
+  outline-color: var(--violet-ink);
 }
 
 .mine .open {
@@ -248,7 +248,7 @@
 
   .invite .send {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .copy {
@@ -278,19 +278,22 @@
     padding: 14px 16px 16px 18px;
     border-radius: 24px;
     background: var(--pink);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .vault li:nth-child(2) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .vault li:nth-child(3) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .vault .mine {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .name,
@@ -326,7 +329,7 @@
   }
 
   .open:focus-visible {
-    outline: 3px solid var(--violet);
+    outline: 3px solid var(--violet-ink);
   }
 
   .vault > p {
@@ -353,7 +356,7 @@
     grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
     gap: 0 clamp(20px, 2.4vw, 48px);
     background: var(--violet);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .page > header,
@@ -422,7 +425,7 @@
 
   .invite .send {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .copy {
@@ -465,20 +468,23 @@
     padding: 16px clamp(18px, 1.8vw, 34px) 20px;
     border-radius: var(--panel);
     background: var(--pink);
-    color: var(--ink);
+    color: var(--on-bright);
     overflow: hidden;
   }
 
   .vault li:nth-child(2) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .vault li:nth-child(3) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .vault .mine {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .name,
@@ -519,7 +525,7 @@
   }
 
   .open:focus-visible {
-    outline: 3px solid var(--violet);
+    outline: 3px solid var(--violet-ink);
   }
 
   /* the black bar slides off each file */

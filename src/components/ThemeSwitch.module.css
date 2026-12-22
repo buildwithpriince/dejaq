@@ -1,0 +1,71 @@
+/* The day / night switch. Inherits the text colour of the page it sits on; the chosen one is
+   filled with --switch-on (ink unless the page says otherwise). */
+.box {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  padding: 3px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+
+/* the radio stays in place for keys and readers; the label is what shows */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(.input:checked) {
+  background: var(--switch-on, var(--ink));
+  color: var(--switch-on-text, var(--paper));
+}
+
+.option:has(.input:focus-visible) {
+  outline: 3px solid var(--switch-focus, var(--violet-ink));
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .option {
+    transition: background-color 160ms var(--out), color 160ms var(--out);
+  }
+}

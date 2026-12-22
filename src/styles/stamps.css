@@ -7,8 +7,9 @@
   filter: url(#dq-ink);
   mix-blend-mode: multiply;
 }
-/* On dark backgrounds multiply would hide the colour. */
-.dq-ink--light {
+/* On dark backgrounds multiply would hide the colour: on night paper too. */
+.dq-ink--light,
+:root[data-theme="dark"] .dq-ink {
   filter: url(#dq-ink);
   mix-blend-mode: normal;
 }
@@ -120,7 +121,7 @@
   padding: 0.12em 0.14em;
   border-radius: 4px;
   background: var(--night);
-  color: var(--paper);
+  color: var(--on-night);
   line-height: 1;
   animation: dq-flap 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
   animation-delay: calc(var(--i, 0) * 70ms);

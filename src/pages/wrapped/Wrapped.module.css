@@ -15,19 +15,19 @@
 
 .night {
   background: var(--night);
-  color: var(--paper);
+  color: var(--on-night);
   --muted: var(--on-night-muted);
   --bar: var(--paper);
 }
 .lime {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   --muted: var(--ink-soft);
   --bar: var(--ink);
 }
 .violet {
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
   --muted: #e4e1ff;
   --bar: var(--white);
 }
@@ -129,7 +129,7 @@
   justify-content: center;
   height: 54px;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--board);
   color: var(--lime);
   font-size: 16px;
   font-weight: 700;
@@ -374,6 +374,7 @@
   height: 100%;
   border-radius: 7px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .quests {
@@ -538,7 +539,7 @@
   .night .cta,
   .night .cta:hover {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .ghost {
@@ -611,7 +612,7 @@
     border: 0;
     border-radius: 99px;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
     filter: none;
     font-family: inherit;
     font-size: 24px;
@@ -636,14 +637,17 @@
     padding: 12px 12px 14px;
     border-radius: 20px;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .stats dd {
@@ -700,6 +704,7 @@
     padding: 4px 18px 7px;
     border-radius: 20px;
     background: var(--lime);
+    color: var(--on-bright);
     transform-origin: 0 50%;
     animation: tower 600ms 150ms var(--out) backwards;
   }
@@ -713,14 +718,17 @@
 
   .content .bars li:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(4) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .content .barLabel {
@@ -760,14 +768,17 @@
 
   .content .quest:nth-child(4n + 1) {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 4) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   /* 5. the receipt stays a receipt */
@@ -790,7 +801,7 @@
     border: 0;
     border-radius: 99px;
     background: var(--stamp-red-fill);
-    color: var(--white);
+    color: var(--on-fill);
     filter: none;
     mix-blend-mode: normal;
     font-size: 19px;
@@ -930,6 +941,7 @@
   .night .cta,
   .night .cta:hover {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .cta:hover,
@@ -1021,7 +1033,7 @@
     border: 0;
     border-radius: 99px;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
     filter: none;
     font-family: var(--font-display);
     font-size: clamp(26px, 2.5vw, 46px);
@@ -1046,14 +1058,17 @@
     padding: 16px 18px 18px;
     border-radius: 24px;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .stats dd {
@@ -1122,6 +1137,7 @@
     padding: 16px 18px;
     border-radius: var(--panel);
     background: var(--lime);
+    color: var(--on-bright);
     overflow: hidden;
     animation: fill 800ms 350ms var(--out) backwards;
   }
@@ -1134,14 +1150,17 @@
 
   .content .bars li:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(4) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .content .barLabel {
@@ -1186,14 +1205,17 @@
 
   .content .quest:nth-child(4n + 1) {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 4) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   /* 5. the receipt */
@@ -1246,7 +1268,7 @@
     border: 0;
     border-radius: 99px;
     background: var(--stamp-red-fill);
-    color: var(--white);
+    color: var(--on-fill);
     filter: none;
     mix-blend-mode: normal;
     font-size: clamp(19px, 1.5vw, 27px);

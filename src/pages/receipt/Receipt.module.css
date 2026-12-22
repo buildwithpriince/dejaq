@@ -241,7 +241,7 @@
 .primary {
   flex: 1;
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .secondary {
@@ -344,6 +344,7 @@
     position: fixed;
     inset: 0 50% 0 0;
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .page::after {
@@ -352,6 +353,7 @@
     inset: 0 0 0 50%;
     z-index: -1;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .topBar,
@@ -488,7 +490,7 @@
     border: 0;
     border-radius: 99px;
     background: var(--stamp-red-fill);
-    color: var(--white);
+    color: var(--on-fill);
     filter: none;
     mix-blend-mode: normal;
     font-size: clamp(24px, 2vw, 34px);

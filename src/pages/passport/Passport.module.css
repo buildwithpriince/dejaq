@@ -301,13 +301,22 @@
   letter-spacing: -0.01em;
   text-align: center;
   text-wrap: pretty;
-  color: var(--ink);
+  color: var(--on-bright);
+}
+
+/* the day / night switch, on the gold page: dark text, navy when chosen (like the buttons) */
+.paper {
+  --switch-on: var(--passport-navy);
+  --switch-on-text: var(--on-fill);
+  --switch-focus: var(--passport-navy);
+  margin-top: 22px;
+  color: var(--on-bright);
 }
 
 /* ---------- phones and tablets */
 @media screen and (max-width: 1023px) {
   .page {
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .page::before {
@@ -316,7 +325,7 @@
 
   .page > header a,
   .gate {
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .gate {
@@ -332,7 +341,7 @@
   }
 
   .say p {
-    color: var(--ink);
+    color: var(--on-bright);
     font-family: var(--font-display);
     font-size: 16px;
     font-weight: 600;
@@ -340,7 +349,7 @@
   }
 
   .say p:first-child {
-    color: var(--ink);
+    color: var(--on-bright);
     font-size: 34px;
     line-height: 0.98;
     letter-spacing: -0.055em;
@@ -356,7 +365,7 @@
     padding: 0 12px 1px;
     border: 0;
     background: var(--passport-navy);
-    color: var(--white);
+    color: var(--on-fill);
     font-size: 18px;
     font-weight: var(--weight-black);
     letter-spacing: -0.035em;
@@ -368,7 +377,7 @@
   }
 
   .gold:hover {
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .line:hover {
@@ -376,14 +385,14 @@
   }
 
   :is(.gold, .line, .cover):focus-visible {
-    outline-color: var(--violet);
+    outline-color: var(--violet-ink);
   }
 }
 
 /* ---------- PC: cover on the left, data page on the right, as big as the window */
 @media screen and (min-width: 1024px) {
   .page {
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .page::before {
@@ -392,7 +401,7 @@
 
   .page > header a,
   .gate {
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .gate {
@@ -540,7 +549,7 @@
   }
 
   .say p {
-    color: var(--ink);
+    color: var(--on-bright);
     font-family: var(--font-display);
     font-size: clamp(17px, 1.2vw, 22px);
     font-weight: 600;
@@ -548,7 +557,7 @@
   }
 
   .say p:first-child {
-    color: var(--ink);
+    color: var(--on-bright);
     font-size: clamp(26px, 2.3vw, 44px);
     letter-spacing: -0.05em;
   }
@@ -558,6 +567,11 @@
     margin: 10px 0 0;
     font-size: 17px;
     text-align: left;
+  }
+
+  .paper {
+    width: min(420px, 100%);
+    margin-top: 18px;
   }
 
   .buttons {
@@ -573,7 +587,7 @@
     padding: 0 32px 2px;
     border: 0;
     background: var(--passport-navy);
-    color: var(--white);
+    color: var(--on-fill);
     font-size: clamp(19px, 1.4vw, 25px);
     font-weight: var(--weight-black);
     letter-spacing: -0.035em;
@@ -586,7 +600,7 @@
   }
 
   .gold:hover {
-    color: var(--white);
+    color: var(--on-fill);
     scale: 1.05;
   }
 
@@ -596,6 +610,6 @@
   }
 
   :is(.gold, .line):focus-visible {
-    outline-color: var(--violet);
+    outline-color: var(--violet-ink);
   }
 }

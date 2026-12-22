@@ -309,7 +309,7 @@
 
 .passes li:nth-child(3) {
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .passes li:nth-child(n + 4) {
@@ -323,7 +323,7 @@
   padding: 12px 98px 12px 14px;
   border-radius: 14px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .passes li:first-child .flyer {
@@ -395,7 +395,7 @@
   height: 42px;
   border-radius: 50%;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 /* ---- people */
@@ -477,6 +477,7 @@
 @media screen and (max-width: 1023px) {
   :global(body):has(.page) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
 
@@ -505,7 +506,7 @@
   .doors button,
   .doors button:hover {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .doors {
@@ -670,12 +671,12 @@
 
   .passes li:nth-child(2) {
     background: var(--violet);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .passes li:nth-child(3) {
     background: var(--sky);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .passes li:first-child {
@@ -745,6 +746,7 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .page .title {
@@ -783,7 +785,7 @@
   .needs a,
   .needs a:hover {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .doors {
@@ -823,7 +825,7 @@
   .doors button:hover {
     justify-self: start;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .live {
@@ -978,12 +980,12 @@
 
   .passes li:nth-child(2) {
     background: var(--violet);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .passes li:nth-child(3) {
     background: var(--sky);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .passes li:first-child {
