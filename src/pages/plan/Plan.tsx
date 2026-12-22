@@ -3,7 +3,7 @@
 // It is kept on our server with the student's device (/api/plans), so it follows their account.
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router";
+import { Link } from "react-router";
 import { z } from "zod";
 import { addDays, buildPlan, daysBetween, isDay, PLAN_MAX_DAYS, rankTopics, SavedPlanSchema, type PlanDay, type PlanTopic, type SavedPlan } from "@shared/plan";
 import { istDay } from "@shared/time";
@@ -16,6 +16,7 @@ import { HttpError, useSubjectPage } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import NotFound from "../NotFound";
 import styles from "./Plan.module.css";
+import { useSubjectBase, useSubjectCode } from "../../lib/subjectCode";
 
 // This browser keeps a copy (synced = the server has it too), so the page opens at once and works offline.
 const Local = SavedPlanSchema.extend({ synced: z.boolean().optional() });
@@ -104,7 +105,8 @@ function dayName(day: string): string {
 const KIND: Record<PlanDay["kind"], string> = { learn: "learn", revise: "go over it all", mock: "mock paper day", exam: "exam day" };
 
 export default function Plan() {
-  const { code } = useParams();
+  const code = useSubjectCode();
+  const base = useSubjectBase();
   const { entry, view } = useSubjectPage(code);
   const [saved, save] = useSaved(entry?.code);
   const [editing, setEditing] = useState(false);
@@ -116,7 +118,7 @@ export default function Plan() {
   }, [entry]);
 
   if (!entry) return <NotFound />;
-  const radarPath = `/s/${entry.code}`;
+  const radarPath = base;
 
   return (
     <main className={styles.page}>

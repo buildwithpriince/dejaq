@@ -18,22 +18,25 @@ import you from "../you/You.module.css";
 import { PaperPages } from "./PaperPages";
 import { NotNow } from "./Subjects";
 import styles from "./Own.module.css";
+import { useSubjectBase, useSubjectCode } from "../../lib/subjectCode";
 
 export default function OwnPaperPage() {
-  const { code = "", id } = useParams();
+  const { id } = useParams();
+  const code = useSubjectCode() ?? "";
+  const base = useSubjectBase();
   const own = useOwn(OWN_CODE.test(code) ? code : undefined);
   if (!OWN_CODE.test(code)) return <NotFound />;
   const paper = own.state === "ready" ? own.data.subject.papers.find((p) => p.id === id) : undefined;
   return (
     <main className={cx(you.page, styles.page, styles.paperPage)}>
-      <PageTop back={{ to: `/s/${code}/papers`, label: "all papers" }} />
+      <PageTop back={{ to: `${base}/papers`, label: "all papers" }} />
       {own.state === "loading" && <p role="status">finding the paper…</p>}
-      {own.state === "error" && <NotNow status={own.status} next={`/s/${code}/papers`} />}
+      {own.state === "error" && <NotNow status={own.status} next={`${base}/papers`} />}
       {own.state === "ready" && !paper && (
         <section className={styles.gate}>
           <h1 className={you.title}>gone.</h1>
           <p role="status">This paper isn't here anymore. It was taken back, or it's being checked after a report.</p>
-          <Link to={`/s/${code}/papers`} className={you.primary}>
+          <Link to={`${base}/papers`} className={you.primary}>
             the other papers
           </Link>
         </section>
@@ -44,14 +47,15 @@ export default function OwnPaperPage() {
 }
 
 function Paper({ subject, paper }: { subject: OwnSubject; paper: OwnPaper }) {
+  const base = useSubjectBase();
   const { code } = subject;
   const { id, mine } = paper;
   const navigate = useNavigate();
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const content = withTopics(paper.content, subject.topics);
-  const papers = `/s/${code}/papers`;
-  const radar = { to: `/s/${code}`, label: "the radar" };
+  const papers = `${base}/papers`;
+  const radar = { to: base, label: "the radar" };
 
   const run = async (work: () => Promise<void>) => {
     if (busy) return;

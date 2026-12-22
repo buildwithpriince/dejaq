@@ -1,7 +1,7 @@
 // /s/:code/papers: what the radar of a student's subject is built from.
 
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { countedPapers, examName, withTopics, type OwnSubject } from "@shared/own";
 import type { UploadView } from "@shared/types";
 import { openPicks } from "@shared/upload";
@@ -14,14 +14,16 @@ import { waitFor } from "../../lib/reading";
 import shared from "../subject/Subject.module.css";
 import you from "../you/You.module.css";
 import styles from "./Own.module.css";
+import { useSubjectBase, useSubjectCode } from "../../lib/subjectCode";
 
 export default function PapersTab() {
-  const { code } = useParams();
+  const code = useSubjectCode();
   const own = useOwn(code);
   return own.state === "ready" ? <Papers subject={own.data.subject} jobs={own.data.jobs} canRead={own.data.canRead} /> : null;
 }
 
 function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadView[]; canRead: boolean }) {
+  const base = useSubjectBase();
   const { code } = subject;
   const navigate = useNavigate();
   const [problem, setProblem] = useState("");
@@ -79,7 +81,7 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
           const picks = p.mine ? openPicks(withTopics(p.content, subject.topics)).length : 0;
           return (
             <li key={p.id}>
-              <Link to={`/s/${code}/papers/${p.id}`}>
+              <Link to={`${base}/papers/${p.id}`}>
                 <span>
                   <b>{examName(p)}</b>
                   <small>{standing(p)}</small>
@@ -100,7 +102,7 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
         {subject.papers.length === 0 && <Progress at={3} />}
         <h2>{subject.papers.length === 0 ? "start with one" : "got another one?"}</h2>
         <p>{subject.papers.length === 0 ? "Photos or a PDF. We read it and sort its questions by topic." : "Every paper makes the radar sharper."}</p>
-        <Link to={`/s/${code}/add`} className={you.primary}>
+        <Link to={`${base}/add`} className={you.primary}>
           add a paper
         </Link>
         {!canRead && <p>the reader is off for now, so new papers have to wait.</p>}
@@ -110,7 +112,7 @@ function Papers({ subject, jobs, canRead }: { subject: OwnSubject; jobs: UploadV
       </p>
       <p className={styles.links}>
         {subject.canEdit && (
-          <Link to={`/s/${code}/topics`} className={you.textLink}>
+          <Link to={`${base}/topics`} className={you.textLink}>
             change the topics
           </Link>
         )}

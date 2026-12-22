@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider, type RouteObject } from "react-rou
 import { Aura } from "./components/aura/Aura";
 import { Shell } from "./components/nav/Nav";
 import { InkFilter } from "./components/stamp";
+import { SubjectCode } from "./lib/subjectCode";
 import Home from "./pages/Home";
 import LoadFailed from "./pages/LoadFailed";
 import NotFound from "./pages/NotFound";
@@ -63,22 +64,28 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Home /> },
       {
+        // Every page of one subject: the address has its code, or a word made from its name (subjectCode.tsx).
         path: "/s/:code",
-        ...page(subject, (m) => m.SubjectLayout),
+        element: <SubjectCode />,
         children: [
-          { index: true, ...page(subject, (m) => m.RadarTab) },
-          { path: "repeats", ...page(subject, (m) => m.RepeatsTab) },
-          { path: "mock", ...page(subject, (m) => m.MockTab) },
-          { path: "practice", ...page(subject, (m) => m.PracticeTab) },
-          { path: "papers", ...page(own, (m) => m.PapersTab) },
+          {
+            ...page(subject, (m) => m.SubjectLayout),
+            children: [
+              { index: true, ...page(subject, (m) => m.RadarTab) },
+              { path: "repeats", ...page(subject, (m) => m.RepeatsTab) },
+              { path: "mock", ...page(subject, (m) => m.MockTab) },
+              { path: "practice", ...page(subject, (m) => m.PracticeTab) },
+              { path: "papers", ...page(own, (m) => m.PapersTab) },
+            ],
+          },
+          { path: "wrapped", ...page(() => import("./pages/Wrapped"), (m) => m.default) },
+          { path: "receipt", ...page(() => import("./pages/Receipt"), (m) => m.default) },
+          { path: "plan", ...page(() => import("./pages/plan/Plan"), (m) => m.default) },
+          { path: "papers/:id", ...page(own, (m) => m.OwnPaperPage) },
+          { path: "add", ...page(own, (m) => m.AddPaper) },
+          { path: "topics", ...page(own, (m) => m.EditTopics) },
         ],
       },
-      { path: "/s/:code/wrapped", ...page(() => import("./pages/Wrapped"), (m) => m.default) },
-      { path: "/s/:code/receipt", ...page(() => import("./pages/Receipt"), (m) => m.default) },
-      { path: "/s/:code/plan", ...page(() => import("./pages/plan/Plan"), (m) => m.default) },
-      { path: "/s/:code/papers/:id", ...page(own, (m) => m.OwnPaperPage) },
-      { path: "/s/:code/add", ...page(own, (m) => m.AddPaper) },
-      { path: "/s/:code/topics", ...page(own, (m) => m.EditTopics) },
       { path: "/subjects", ...page(own, (m) => m.Subjects) },
       { path: "/subjects/new", ...page(own, (m) => m.NewSubject) },
       { path: "/focus", ...page(focus, (m) => m.default) },

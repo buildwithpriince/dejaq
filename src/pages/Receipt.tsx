@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link } from "react-router";
 import type { Radar } from "@shared/radar";
 import { ChevronLeft, ShareIcon } from "../components/Icons";
 import { CardFrame } from "../components/share/CardFrame";
@@ -13,15 +13,17 @@ import NotFound from "./NotFound";
 import { printedMonth, unitLines } from "./receipt/model";
 import { ReceiptPaper } from "./receipt/ReceiptPaper";
 import styles from "./receipt/Receipt.module.css";
+import { useSubjectBase, useSubjectCode } from "../lib/subjectCode";
 
 export default function Receipt() {
-  const { code } = useParams();
+  const code = useSubjectCode();
+  const base = useSubjectBase();
   const { entry, view, isOwn } = useSubjectPage(code);
   const [sharing, setSharing] = useState(false);
   const pc = useMedia(PC);
   if (!entry) return <NotFound />;
   const campus = isOwn ? "" : " · MSU";
-  const radarPath = `/s/${entry.code}`;
+  const radarPath = base;
 
   return (
     <main className={styles.page}>

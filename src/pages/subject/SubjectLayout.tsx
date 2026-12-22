@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from "react-router";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 import { MineButton } from "../../components/MineButton";
 import { TopLinks } from "../../components/nav/Nav";
 import { ChevronRight } from "../../components/Icons";
@@ -16,6 +16,7 @@ import { NotNow } from "../own/Subjects";
 import { InviteStrip } from "../you/InviteStrip";
 import type { SubjectContext } from "./context";
 import styles from "./Subject.module.css";
+import { useSubjectBase, useSubjectCode } from "../../lib/subjectCode";
 
 type Tab = { to: string; label: string; short?: string; end: boolean; title: string; hint: string };
 const TABS: Tab[] = [
@@ -28,7 +29,8 @@ const TABS: Tab[] = [
 const PAPERS: Tab = { to: "papers", label: "papers", end: false, title: "what it's built on", hint: "The papers this radar is made from." };
 
 export default function SubjectLayout() {
-  const { code } = useParams();
+  const code = useSubjectCode();
+  const base = useSubjectBase();
   const { entry, view, isOwn } = useSubjectPage(code);
   const own = useOwn(isOwn ? code : undefined);
   const tabs = useRef<HTMLElement>(null);
@@ -58,7 +60,7 @@ export default function SubjectLayout() {
   if (!entry || (onPapers && !isOwn)) return <NotFound />;
   // Nothing to count yet: its papers page is the only page it has.
   const empty = isOwn && own.state === "ready" && view.state === "error";
-  if (empty && !onPapers) return <Navigate to={`/s/${entry.code}/papers`} replace />;
+  if (empty && !onPapers) return <Navigate to={`${base}/papers`} replace />;
 
   const listed = !isOwn && subjects.state === "ready" ? subjects.data.find((s) => s.code === entry.code) : undefined;
 
@@ -72,17 +74,17 @@ export default function SubjectLayout() {
   // Wrapped, the receipt and the timer: in the row of the tabs on a PC, after the radar on a phone.
   const focusNow = run?.kind === "focus" ? clock(run.shownMs) : run ? "on break" : "focus";
   const extras = [
-    { to: `/s/${entry.code}/wrapped`, label: "play wrapped", what: "this pattern as a story, five slides" },
-    { to: `/s/${entry.code}/receipt`, label: "print receipt", what: "one page of it to keep or share" },
+    { to: `${base}/wrapped`, label: "play wrapped", what: "this pattern as a story, five slides" },
+    { to: `${base}/receipt`, label: "print receipt", what: "one page of it to keep or share" },
     { to: "/focus", label: focusNow, what: run ? "your timer is running" : "a study timer that earns aura", state: { subject: entry.code } },
   ];
   // On a phone it's one more card; on a PC it sits next to the subject's name, where the row has room.
-  const countdown = { to: `/s/${entry.code}/plan`, label: "exam countdown", what: "pick your exam date, get a plan for every day" };
+  const countdown = { to: `${base}/plan`, label: "exam countdown", what: "pick your exam date, get a plan for every day" };
 
   const at = tabList.indexOf(tab);
   const step = (i: number) => {
     const t = tabList[i];
-    return t && { to: t.to ? `/s/${entry.code}/${t.to}` : `/s/${entry.code}`, label: t.label };
+    return t && { to: t.to ? `${base}/${t.to}` : base, label: t.label };
   };
 
   return (
@@ -116,7 +118,7 @@ export default function SubjectLayout() {
         </h1>
 
         {view.state === "loading" && <p className={styles.status}>reading the papers…</p>}
-        {isOwn && own.state === "error" && <NotNow status={own.status} next={`/s/${entry.code}`} />}
+        {isOwn && own.state === "error" && <NotNow status={own.status} next={base} />}
         {empty && <Outlet />}
         {!isOwn && view.state === "error" && (
           <p className={styles.status}>
@@ -156,7 +158,7 @@ export default function SubjectLayout() {
               {tabList.map((t) => (
                 <NavLink
                   key={t.label}
-                  to={t.to ? `/s/${entry.code}/${t.to}` : `/s/${entry.code}`}
+                  to={t.to ? `${base}/${t.to}` : base}
                   end={t.end}
                   className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}
                 >

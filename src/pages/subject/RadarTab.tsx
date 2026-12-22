@@ -6,8 +6,10 @@ import { useSubjectContext } from "./context";
 import { HeatTable } from "./HeatTable";
 import { OffenderCard } from "./OffenderCard";
 import styles from "./Subject.module.css";
+import { useSubjectBase } from "../../lib/subjectCode";
 
 export default function RadarTab() {
+  const base = useSubjectBase();
   const { radar, entry, own } = useSubjectContext();
   const years = radar.basedOn.years;
 
@@ -39,7 +41,7 @@ export default function RadarTab() {
         {top && (
           <OffenderCard o={top} years={years} className={styles.topOffender}>
             {radar.repeatOffenders.length > 1 && (
-              <Link to={`/s/${entry.code}/repeats`} className={styles.textLink}>
+              <Link to={`${base}/repeats`} className={styles.textLink}>
                 see all {radar.repeatOffenders.length} repeat offenders
               </Link>
             )}
@@ -47,17 +49,17 @@ export default function RadarTab() {
         )}
 
         <div className={cx(styles.actions, styles.next)}>
-          <Link to={`/s/${entry.code}/mock`} className={styles.primary}>
+          <Link to={`${base}/mock`} className={styles.primary}>
             print a mock paper
           </Link>
-          <Link to={`/s/${entry.code}/practice`} className={styles.secondary}>
+          <Link to={`${base}/practice`} className={styles.secondary}>
             practice
           </Link>
         </div>
 
         <Disclaimer className={styles.disclaimer} />
 
-        <Link to={own ? `/s/${entry.code}/add` : `/upload?subject=${entry.code}`} className={cx(styles.textLink, styles.ownPaper)}>
+        <Link to={own ? `${base}/add` : `/upload?subject=${entry.code}`} className={cx(styles.textLink, styles.ownPaper)}>
           {own ? "got another paper? add it" : "got a paper of your own? add it"}
         </Link>
       </div>
