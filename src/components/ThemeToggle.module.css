@@ -1,0 +1,41 @@
+/* The sun / moon button: a round 44px target in the colour of the header it sits in. */
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 200ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.toggle svg {
+  transition: rotate 360ms var(--out);
+}
+
+.toggle:active svg {
+  rotate: 40deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle svg {
+    transition: none;
+  }
+}
+
+@media print {
+  .toggle {
+    display: none;
+  }
+}

@@ -9,6 +9,7 @@ import { addDays, buildPlan, daysBetween, isDay, PLAN_MAX_DAYS, rankTopics, Save
 import { istDay } from "@shared/time";
 import { Disclaimer } from "../../components/Disclaimer";
 import { CheckIcon, ChevronLeft } from "../../components/Icons";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { cx, vars } from "../../components/stamp/style";
 import { marks, pct, plural } from "../../lib/format";
 import { ensureSession, putMine, send } from "../../lib/session";
@@ -127,7 +128,10 @@ export default function Plan() {
           <ChevronLeft />
           {pc && "back to radar"}
         </Link>
-        <span className={styles.kicker}>{entry.shortName} · exam countdown</span>
+        <span className={styles.topEnd}>
+          <span className={styles.kicker}>{entry.shortName} · exam countdown</span>
+          <ThemeToggle />
+        </span>
       </div>
       <h1 className={styles.title}>
         the countdown<span className={styles.accent}>.</span>

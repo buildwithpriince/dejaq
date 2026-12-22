@@ -17,6 +17,14 @@
   min-height: 48px;
 }
 
+/* the page's one thing on the right, then the day / night button */
+.end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;

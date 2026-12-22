@@ -98,6 +98,11 @@
   background: var(--paper);
 }
 
+.corner .paperSwitch {
+  background: var(--paper);
+  color: var(--ink);
+}
+
 .jump {
   display: inline-flex;
   align-items: center;

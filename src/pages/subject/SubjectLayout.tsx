@@ -3,6 +3,7 @@ import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 import { MineButton } from "../../components/MineButton";
 import { TopLinks } from "../../components/nav/Nav";
 import { ChevronRight } from "../../components/Icons";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { cx } from "../../components/stamp/style";
 import { Back, Steps } from "../../components/steps/Steps";
 import { Campus } from "../../components/stamp/PassportStamp";
@@ -110,6 +111,7 @@ export default function SubjectLayout() {
             )}
             {!pc && mineButton}
           </div>
+          <ThemeToggle className={styles.paperSwitch} />
         </div>
 
         <h1 className={cx(styles.title, empty && styles.wraps, !pc && entry.name.length > 24 && styles.long)}>

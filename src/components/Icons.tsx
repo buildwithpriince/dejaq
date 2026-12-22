@@ -77,6 +77,17 @@ export const PassportIcon = ({ size = 20 }: P) => (
     <path d="M9 17h6" />
   </svg>
 );
+export const SunIcon = ({ size = 22 }: P) => (
+  <svg {...base(size)} strokeWidth={2}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+  </svg>
+);
+export const MoonIcon = ({ size = 22 }: P) => (
+  <svg {...base(size)} strokeWidth={2}>
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+  </svg>
+);
 export const DiceIcon = ({ size = 26 }: P) => (
   <svg {...base(size)} strokeWidth={2}>
     <rect x="3.5" y="3.5" width="17" height="17" rx="4" />

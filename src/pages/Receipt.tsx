@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { Radar } from "@shared/radar";
 import { ChevronLeft, ShareIcon } from "../components/Icons";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { CardFrame } from "../components/share/CardFrame";
 import { ShareSheet } from "../components/share/ShareSheet";
 import { InkStamp } from "../components/stamp";
@@ -32,7 +33,10 @@ export default function Receipt() {
           <ChevronLeft />
           {pc && "back to radar"}
         </Link>
-        <span className={styles.printing}>PRINTING YOUR LORE…</span>
+        <span className={styles.topEnd}>
+          <span className={styles.printing}>PRINTING YOUR LORE…</span>
+          <ThemeToggle />
+        </span>
       </div>
       <h1 className={pc ? styles.title : "dq-sr"}>{pc ? "got the receipts." : `${entry.name} receipt`}</h1>
 
