@@ -17,7 +17,7 @@ type Props = {
  */
 export function CardFrame({ theme, kicker, children, cta = "get yours" }: Props) {
   return (
-    <div className={`${styles.card} ${styles[theme]}`} data-theme={theme}>
+    <div className={`dq-day ${styles.card} ${styles[theme]}`} data-theme={theme}>
       <div className={styles.dots} aria-hidden="true" />
       <p className={styles.kicker}>{kicker}</p>
       <div className={styles.body}>{children}</div>

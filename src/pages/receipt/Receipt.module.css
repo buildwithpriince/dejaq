@@ -241,7 +241,7 @@
 .primary {
   flex: 1;
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .secondary {
@@ -488,7 +488,7 @@
     border: 0;
     border-radius: 99px;
     background: var(--stamp-red-fill);
-    color: var(--white);
+    color: var(--on-fill);
     filter: none;
     mix-blend-mode: normal;
     font-size: clamp(24px, 2vw, 34px);

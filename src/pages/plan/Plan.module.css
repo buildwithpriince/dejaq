@@ -268,7 +268,7 @@
 }
 
 .mock :is(h2, h3) small {
-  color: var(--violet);
+  color: var(--violet-ink);
 }
 
 .exam {
@@ -347,7 +347,7 @@
 }
 
 .topics input:focus-visible + .box {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--violet-ink);
   outline-offset: 2px;
 }
 

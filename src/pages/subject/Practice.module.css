@@ -185,7 +185,7 @@
 
 .cooked {
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .kinda {

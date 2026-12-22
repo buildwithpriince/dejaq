@@ -7,7 +7,7 @@
   border: 0;
   border-radius: 26px;
   background: var(--night-soft);
-  color: var(--paper);
+  color: var(--on-night);
   overflow: auto;
 }
 
@@ -77,7 +77,7 @@
 
 .primary {
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .secondary {

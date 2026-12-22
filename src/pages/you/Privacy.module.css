@@ -97,7 +97,7 @@
 
 .yes {
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .about {
@@ -173,12 +173,12 @@
   .erase .choices a,
   .erase .choices button:first-child {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .erase .choices .yes:first-child {
     background: var(--stamp-red-fill);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .erase .choices button + button {
@@ -303,12 +303,12 @@
   .erase .choices a,
   .erase .choices button:first-child {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .erase .choices .yes:first-child {
     background: var(--stamp-red-fill);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .erase .choices button + button {

@@ -322,7 +322,7 @@
 
 .path {
   fill: none;
-  stroke: var(--violet);
+  stroke: var(--violet-ink);
   stroke-width: 2px;
   stroke-linejoin: round;
   stroke-linecap: round;

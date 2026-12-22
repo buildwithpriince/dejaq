@@ -356,7 +356,7 @@
     padding: 0 12px 1px;
     border: 0;
     background: var(--passport-navy);
-    color: var(--white);
+    color: var(--on-fill);
     font-size: 18px;
     font-weight: var(--weight-black);
     letter-spacing: -0.035em;
@@ -376,7 +376,7 @@
   }
 
   :is(.gold, .line, .cover):focus-visible {
-    outline-color: var(--violet);
+    outline-color: var(--violet-ink);
   }
 }
 
@@ -573,7 +573,7 @@
     padding: 0 32px 2px;
     border: 0;
     background: var(--passport-navy);
-    color: var(--white);
+    color: var(--on-fill);
     font-size: clamp(19px, 1.4vw, 25px);
     font-weight: var(--weight-black);
     letter-spacing: -0.035em;
@@ -596,6 +596,6 @@
   }
 
   :is(.gold, .line):focus-visible {
-    outline-color: var(--violet);
+    outline-color: var(--violet-ink);
   }
 }

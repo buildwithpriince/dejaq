@@ -7,6 +7,8 @@
 }
 
 html {
+  /* the canvas past the page's ends (overscroll, short pages) is paper too, in both modes */
+  background-color: var(--paper);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -32,7 +34,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--violet-ink);
   outline-offset: 2px;
 }
 

@@ -78,7 +78,7 @@
 
 .start:hover {
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 /* ---------- the panels. Their sizes use the room that is left under the headline (cqw/cqh). */
@@ -121,13 +121,13 @@
   overflow: hidden;
   border-radius: 34px 34px 0 0;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   animation: up 900ms calc(200ms + var(--i) * 110ms) var(--out) backwards;
 }
 
 .panel:nth-child(2) {
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .panel:nth-child(3) {
@@ -252,7 +252,7 @@
 
 .panels:is([data-landed="2"], [data-landed="3"]) .catch li[data-hit] {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   opacity: 1;
 }
 
@@ -270,7 +270,7 @@
   margin-top: 5cqh;
   padding-left: clamp(18px, 2cqw, 36px);
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   font-weight: var(--weight-black);
   letter-spacing: -0.03em;
 }

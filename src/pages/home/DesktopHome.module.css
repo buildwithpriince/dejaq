@@ -106,7 +106,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   font: inherit;
   font-size: 18px;
   font-weight: 700;
@@ -243,7 +243,7 @@
   height: 48px;
   border-radius: 50%;
   background: var(--stamp-red-fill);
-  color: var(--white);
+  color: var(--on-fill);
   transition: transform 400ms var(--spring);
 }
 
@@ -488,7 +488,7 @@
   height: min(6.4cqw, 9.6cqh);
   border-radius: 10px;
   background: color-mix(in srgb, var(--lime) var(--light), #d3cff8);
-  color: var(--ink);
+  color: var(--on-bright);
   font-size: min(1.7cqw, 3cqh);
   font-style: normal;
   font-weight: 800;

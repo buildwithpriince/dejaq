@@ -223,7 +223,7 @@
 
 .file:has(:focus-visible),
 .slot:has(:focus-visible) {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--violet-ink);
   outline-offset: 2px;
 }
 
@@ -564,7 +564,7 @@
 
 .sheet button:hover span {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .turn {

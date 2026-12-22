@@ -63,7 +63,7 @@
 
 .option:has(:focus-visible),
 .slot:has(:focus-visible) {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--violet-ink);
   outline-offset: 2px;
 }
 
@@ -223,7 +223,7 @@
   padding: 20px 18px 18px;
   border-radius: 26px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .handover h2 {
@@ -384,7 +384,7 @@
     padding: 0 18px 20px;
     border-radius: 26px;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .over {
@@ -440,7 +440,7 @@
 
   .page .send {
     margin-top: 10px;
-    background: var(--ink);
+    background: var(--board);
     color: var(--lime);
   }
 
@@ -481,7 +481,7 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--green-stamp);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .page > header a {
@@ -532,7 +532,7 @@
     padding: 0 24px clamp(22px, 3.4vh, 40px);
     border-radius: var(--panel);
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
     transition: background-color 200ms;
   }
 

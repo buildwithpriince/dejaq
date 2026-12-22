@@ -1,6 +1,6 @@
 .strip {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .strip p {

@@ -68,7 +68,7 @@
   border: 0;
   border-radius: 99px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -169,7 +169,7 @@
   padding: 16px 12px 8px 14px;
   border-radius: 26px;
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .heat {
@@ -265,7 +265,7 @@
 
 .square {
   background: color-mix(in srgb, var(--lime) calc((var(--level) - 0.4) * 166%), var(--white));
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .square b {
@@ -290,7 +290,7 @@
   padding: 2px 7px 3px;
   border-radius: 99px;
   background: var(--pink);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .square.own {
@@ -335,7 +335,7 @@
   padding: 16px 18px 20px;
   border-radius: 26px;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .clockLabel,
@@ -388,7 +388,7 @@
 
 .wallCard:nth-child(5n + 3) {
   background: var(--violet);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .wallCard:nth-child(5n + 4) {
@@ -454,7 +454,7 @@
   padding: 12px 16px 14px 18px;
   border-radius: 26px;
   background: var(--pink);
-  color: var(--ink);
+  color: var(--on-bright);
   text-decoration: none;
 }
 
@@ -516,7 +516,7 @@
 
   .next .primary {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .next .secondary {
@@ -565,7 +565,7 @@
 .wallNext .primary,
 .wallNext .primary:hover {
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .secondary {
@@ -711,7 +711,7 @@
     display: inline-flex;
     align-items: center;
     border-radius: 999px;
-    color: var(--ink);
+    color: var(--on-bright);
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
@@ -744,7 +744,7 @@
   }
 
   .extras a + a + a {
-    background: var(--ink);
+    background: var(--board);
     color: var(--lime);
     font-variant-numeric: tabular-nums;
   }
@@ -789,7 +789,7 @@
     padding: 0 18px 2px;
     border-radius: 999px;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
     font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -864,7 +864,7 @@
 
   .primary {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .secondary {
@@ -902,7 +902,7 @@
     padding: clamp(14px, 2.2vh, 26px) clamp(20px, 2.2vw, 42px) clamp(8px, 1.2vh, 16px);
     border-radius: var(--panel);
     background: var(--violet);
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .radar .basedOn {
@@ -983,7 +983,7 @@
 
   .radar .square {
     background: color-mix(in srgb, var(--lime) calc((var(--level) - 0.4) * 166%), var(--white));
-    color: var(--ink);
+    color: var(--on-bright);
     filter: none;
     mix-blend-mode: normal;
     opacity: 1;
@@ -993,7 +993,7 @@
     padding: 2px 12px 4px;
     border-radius: 99px;
     background: var(--pink);
-    color: var(--ink);
+    color: var(--on-bright);
   }
 
   .radar .square.own {

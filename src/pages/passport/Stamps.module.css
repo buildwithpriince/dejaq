@@ -281,11 +281,11 @@
 }
 
 .cardPage span[data-tone="violet"] {
-  color: var(--violet);
+  color: var(--violet-ink);
 }
 
 .cardPage span[data-tone="green"] {
-  color: var(--green-stamp);
+  color: var(--green-stamp-ink);
 }
 
 /* ---------- phones and tablets */
@@ -430,7 +430,7 @@
 
   .grid li[data-earned="true"] {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-bright);
     animation: arrive 560ms calc(var(--i) * 70ms) var(--spring) backwards;
   }
 

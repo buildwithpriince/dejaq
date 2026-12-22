@@ -25,7 +25,7 @@
   border: 3px solid var(--white);
   background: var(--lime);
   box-shadow: var(--sticker-shadow);
-  color: var(--ink);
+  color: var(--on-bright);
   rotate: -6deg;
 }
 
@@ -45,7 +45,7 @@
   border-radius: 50%;
   background: var(--stamp-red-fill);
   box-shadow: var(--sticker-shadow);
-  color: var(--white);
+  color: var(--on-fill);
   animation: roll-in 1100ms 200ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 

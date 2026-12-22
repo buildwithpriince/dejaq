@@ -1,6 +1,10 @@
 /* déjà q design tokens. Source: CLAUDE.md "Design rules" + docs/design mockups. */
 
-:root {
+/* .dq-day: share cards are pictures, so they stay on day paper even in night mode. */
+:root,
+.dq-day {
+  color-scheme: light;
+
   /* colour */
   --paper: #ece9e1;
   --paper-dot: #d6d2c6;
@@ -29,6 +33,17 @@
   --ink-faded: #5a564e; /* greyed-out rows: 6.0:1 on paper */
   --dash: #8c877c; /* dashed empty heatmap cells (decorative) */
 
+  /* roles that hold in both modes (the night block below keeps or swaps them):
+     --white is the slip surface, so text on coloured fills says --on-fill, not --white. */
+  --on-fill: #ffffff; /* text on red, violet, green and navy fills */
+  --on-bright: #121212; /* text on lime, pink and sky: always dark */
+  --on-night: #ece9e1; /* text on --night (split-flap digits, dark slides) */
+  --die-cut: #ffffff; /* the white outline of a sticker */
+  --board: #121212; /* lime readouts sit on a black board in both modes */
+  --violet-ink: #4b3fd6; /* violet text, outlines and the focus ring */
+  --green-stamp-ink: #1f7a4d; /* green text and marks */
+  --slip-hairline: transparent; /* night only: slips get an edge where the shadow can't show */
+
   /* type: self-hosted via @fontsource (see src/main.tsx) */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
@@ -43,7 +58,7 @@
   --paper-dots-size: 6px 6px;
 
   /* die-cut sticker: white outline + soft shadow */
-  --sticker-outline: 3px solid var(--white);
+  --sticker-outline: 3px solid var(--die-cut);
   --sticker-shadow: 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
 
   /* layout */
@@ -64,3 +79,41 @@
      that strip: fixed bottom bars and page ends add this much space. */
   --badge-clear: 56px;
 }
+
+/* Night paper: public/theme.js sets data-theme="dark" before the first paint (system choice or
+   the switch on /passport). Built from the tokens above: warm charcoal paper, light ink, and the
+   stamp colours lifted until text is 4.5:1 and marks 3:1 on paper and on slips (ratios below
+   are on paper / on a slip). Share cards don't follow: they are pictures, kept light. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #1c1a17;
+  --paper-dot: #2c2924;
+  --ink: #ede8dc; /* 14.2 / 12.2 */
+  --ink-soft: #cfc9bc; /* 10.5 / 9.0 */
+  --ink-muted: #c3bdb0; /* 9.3 / 8.0 */
+  --ink-faded: #a39d91; /* 6.4 / 5.5 */
+  --white: #2a2723; /* slips and cards: one step up from the paper */
+  --receipt: #262320;
+  --rule: #4a463f;
+  --dash: #6e695f;
+
+  --stamp-red: #f0604c; /* marks and big text: 5.4 / 4.6 */
+  --stamp-red-ink: #ff7d69; /* small text: 6.9 / 5.9 */
+  --stamp-red-fill: #d43827; /* unchanged: white text 4.8 */
+  --violet: #4b3fd6; /* fills keep white text (7.5) */
+  --violet-ink: #a99fff; /* 7.5 / 6.4 */
+  --green-stamp: #1f7a4d; /* fills keep white text */
+  --green-stamp-ink: #5fcf94; /* 9.0 / 7.7 */
+  --passport-navy: #24365f; /* lifted so the cover stands off the paper; gold on it 6.2 */
+  --passport-gold: #d8b86a;
+
+  --night: #0d0c0a;
+  --board: #0d0c0a;
+  --night-soft: #141311;
+  --die-cut: #f3efe6; /* still a white edge, just not a glare */
+  --slip-hairline: rgba(237, 232, 220, 0.1);
+
+  --sticker-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 10px 22px rgba(0, 0, 0, 0.5);
+}
+

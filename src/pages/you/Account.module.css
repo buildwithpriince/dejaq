@@ -103,7 +103,7 @@ fieldset > .label {
   border: 0;
   border-radius: 12px;
   background: var(--stamp-red);
-  color: var(--white);
+  color: var(--on-fill);
   cursor: pointer;
 }
 
