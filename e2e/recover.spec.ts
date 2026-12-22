@@ -40,6 +40,25 @@ test("it stops trying, and says so with a way out", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "déjà q" })).toBeVisible();
 });
 
+test("on night paper the message is light: our stylesheet still arrived, so the page behind it is dark", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("dq-recover")) sessionStorage.setItem("dq-recover", JSON.stringify(Array(6).fill(Date.now())));
+  });
+  await missing(page, ENTRY, 99);
+  await page.goto("/");
+  await expect(page.getByText("this page didn't load")).toBeVisible();
+  const [text, behind, button, label] = await page.evaluate(() => [
+    getComputedStyle(document.getElementById("recover")!).color,
+    getComputedStyle(document.body).backgroundColor,
+    getComputedStyle(document.querySelector("#recover button")!).backgroundColor,
+    getComputedStyle(document.querySelector("#recover button")!).color,
+  ]);
+  expect(behind).toBe("rgb(28, 26, 23)");
+  expect(text).toBe("rgb(237, 232, 220)");
+  expect([button, label]).toEqual(["rgb(237, 232, 220)", "rgb(28, 26, 23)"]);
+});
+
 test("a tab from before the deploy opens the page that was tapped", async ({ page }) => {
   // Saving data turns off fetching pages ahead, so the tap is what asks for the file.
   await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
