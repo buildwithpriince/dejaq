@@ -8,6 +8,7 @@ import { createDevice, type NewDevice, type SessionDevice } from "./devices.js";
 import { MINUTE_GUARD_MS } from "./focus.js";
 import type { DB } from "./index.js";
 import { joinMySubjects } from "./mySubjects.js";
+import { joinPlans } from "./plans.js";
 import { mySquad, removeMember } from "./squads.js";
 
 /** Logged-in browsers per account. The oldest one is logged out. */
@@ -50,7 +51,7 @@ export function endSession(db: DB, sessionHash: string): void {
 
 /** Every table that points at a device, so a new one can't be forgotten in the merge (tests/accounts.test.ts). */
 export const MERGED_TABLES = [
-  "account_sessions", "devices", "events", "invite_credits", "mock_runs", "my_subjects", "practice_state", "reports", "sessions_focus",
+  "account_sessions", "devices", "events", "invite_credits", "mock_runs", "my_subjects", "plans", "practice_state", "reports", "sessions_focus",
   "squad_members", "squads", "stamps", "unlocks", "uploads",
 ];
 
@@ -77,6 +78,7 @@ export function mergeDevice(db: DB, from: string, to: string, now: number): void
     joinMocks(db, from, to);
     joinInvites(db, from, to);
     joinMySubjects(db, from, to);
+    joinPlans(db, from, to);
 
     run("DELETE FROM events WHERE device_id = ? AND type = 'stamp' AND meta IN (SELECT stamp FROM stamps WHERE device_id = ?)", from, to);
     run("DELETE FROM stamps WHERE device_id = ? AND stamp IN (SELECT stamp FROM stamps WHERE device_id = ?)", from, to);
