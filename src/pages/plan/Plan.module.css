@@ -280,6 +280,8 @@
 .exam :is(h2, h3) small,
 .exam .note {
   color: var(--on-night-muted);
+  /* the ink card turns cream at night, so its quiet text turns dark: 5.9:1 */
+  color: light-dark(#bdb8ad, #5a564e);
 }
 
 .note {
