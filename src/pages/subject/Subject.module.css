@@ -715,7 +715,7 @@
   }
 
   .tab:not(.tabActive):hover {
-    background: rgba(18, 18, 18, 0.1);
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
     color: var(--ink);
   }
 
