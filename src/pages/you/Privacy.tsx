@@ -68,8 +68,8 @@ export default function Privacy() {
               <dd>A cookie tells the server it's the same browser. We only store a scrambled copy (a hash) of it. While you log in, a second cookie lives for up to 10 minutes.</dd>
             </div>
             <div>
-              <dt>your practice and your list</dt>
-              <dd>How you rated each question, when it comes back, and which subjects you put on your list.</dd>
+              <dt>your practice, your list and your countdowns</dt>
+              <dd>How you rated each question, when it comes back, which subjects you put on your list, and each exam countdown: the date and the topics you ticked. Only you see them.</dd>
             </div>
             <div>
               <dt>your focus time and aura</dt>
@@ -135,7 +135,7 @@ export default function Privacy() {
             </div>
           </dl>
           <p>
-            Your mock papers, the marks for each answer, your exam countdowns (the date and what you ticked), and copies of the open subjects and of the papers you added stay in this browser. Our host, Embarko, runs the server and handles the
+            Your mock papers, the marks for each answer, a copy of your exam countdowns, and copies of the open subjects and of the papers you added stay in this browser. Our host, Embarko, runs the server and handles the
             connection. We also download copies of the database as a backup. If you delete your data it is gone from the app at once, and from
             those copies when we delete them.
           </p>
@@ -188,7 +188,7 @@ function Delete() {
             : state === "failed"
               ? "that didn't work, nothing was deleted. check your connection and try again."
               : state === "idle"
-                ? `Login, course, phone number, alias, practice, aura, stamps, squad, invites, unlocks and papers, in one go.${accountsOn ? KEPT : ""}`
+                ? `Login, course, phone number, alias, practice, countdowns, aura, stamps, squad, invites, unlocks and papers, in one go.${accountsOn ? KEPT : ""}`
                 : `This can't be undone, and it counts for every device you're logged in on. Your alias becomes free for anyone, your aura, stamps and unlocks are gone, you leave your squad, and invites you counted for stop counting.${accountsOn ? KEPT : ""}`}
       </p>
       <div className={styles.choices}>
