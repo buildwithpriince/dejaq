@@ -39,7 +39,7 @@
   height: 12px;
   margin: 10px -4px -6px;
   border-radius: 6px;
-  background: var(--ink);
+  background: var(--board); /* a dark slit on both papers */
 }
 
 /* ---------- receipt paper (also used inside nothing else: the share card has its own) */
@@ -218,7 +218,7 @@
   display: flex;
   gap: 10px;
   padding: 12px var(--gutter) calc(max(14px, env(safe-area-inset-bottom)) + var(--badge-clear));
-  background: linear-gradient(to top, var(--paper) 70%, rgba(236, 233, 225, 0));
+  background: linear-gradient(to top, var(--paper) 70%, color-mix(in srgb, var(--paper) 0%, transparent));
   z-index: 5;
 }
 

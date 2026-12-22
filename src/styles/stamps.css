@@ -134,7 +134,7 @@
   right: 0;
   top: 50%;
   height: 1px;
-  background: rgba(236, 233, 225, 0.28);
+  background: color-mix(in srgb, var(--on-night) 28%, transparent);
 }
 @keyframes dq-flap {
   0% {
