@@ -1,7 +1,7 @@
 // POST /api/upload and everything behind it. The first block is the hostile part:
 // whatever is sent, nothing unchecked may be stored, run, shown or believed.
 
-import { existsSync, readdirSync, truncateSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -466,5 +466,30 @@ describe("contributing an old paper", () => {
     }).expect(200);
     expect((res.body as Buffer).subarray(0, 15).toString()).toBe("SQLite format 3");
     await vi.waitFor(() => expect(readdirSync(t.env.DATA_DIR).filter((f) => f.startsWith("backup-"))).toEqual([]));
+  });
+
+  it("lists the uploaded files for the backup and hands each one out as it is on disk", async () => {
+    const t = make();
+    const agent = await student(t);
+    await send(agent, pdf(["backup me"]), old).expect(202);
+    const dir = join(t.env.DATA_DIR, "uploads");
+    await agent.get("/api/admin/backup/files").expect(401);
+    await agent.get(`/api/admin/backup/files/${"a".repeat(32)}`).expect(401);
+    const [name] = readdirSync(dir);
+    const stored = readFileSync(join(dir, name!));
+    const token = (r: request.Test) => r.set("x-admin-token", ADMIN_TOKEN);
+    expect((await token(request(t.app).get("/api/admin/backup/files")).expect(200)).body).toEqual({ files: [{ name, size: stored.length }] });
+    const res = await token(request(t.app).get(`/api/admin/backup/files/${name}`))
+      .buffer(true)
+      .parse((r, cb) => {
+        const parts: Buffer[] = [];
+        r.on("data", (c: Buffer) => parts.push(c)).on("end", () => cb(null, Buffer.concat(parts)));
+      })
+      .expect(200);
+    expect(Buffer.compare(res.body as Buffer, stored)).toBe(0);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    await token(request(t.app).get(`/api/admin/backup/files/${"0".repeat(32)}`)).expect(404);
+    await token(request(t.app).get("/api/admin/backup/files/..%2Fdejaq.db")).expect(400);
+    await token(request(t.app).get("/api/admin/backup/files/ABC")).expect(400);
   });
 });
