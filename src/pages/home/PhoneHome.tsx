@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { APP_NAME } from "@shared/brand";
 import { EXAMPLE_CODE } from "@shared/catalog";
 import { cx, vars } from "../../components/stamp/style";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { plural } from "../../lib/format";
 import type { MySubject } from "../../lib/mine";
 import { useSubjectPage } from "../../lib/subjects";
@@ -28,6 +29,7 @@ export const Waiting = () => (
     <div className={styles.screen}>
       <header className={styles.head}>
         <Logo />
+        <ThemeToggle />
       </header>
       <p role="status" className={styles.status}>
         loading the lore…
@@ -47,6 +49,7 @@ export function FirstVisit({ start }: { start: string }) {
       <div className={styles.screen}>
         <header className={styles.head}>
           <Logo />
+          <ThemeToggle />
         </header>
         <h2 className={styles.title}>
           seen this <span ref={q}>q</span> before?
@@ -83,9 +86,12 @@ export function Wallet({ cards, onRetry }: { cards: MySubject[]; onRetry: (() =>
       <div className={styles.screen}>
         <header className={styles.head}>
           <Logo />
-          <Link to="/subjects" className={styles.add}>
-            + subject
-          </Link>
+          <span className={styles.end}>
+            <Link to="/subjects" className={styles.add}>
+              + subject
+            </Link>
+            <ThemeToggle />
+          </span>
         </header>
         <h2 className="dq-sr">your subjects</h2>
         {onRetry && (

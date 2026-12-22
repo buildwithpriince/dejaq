@@ -156,3 +156,61 @@ test("share cards stay on day paper in night mode (they are pictures)", async ({
   const tokens = await card.evaluate((el) => ["--paper", "--ink", "--white"].map((t) => getComputedStyle(el).getPropertyValue(t).trim()));
   expect(tokens).toEqual(["#ece9e1", "#121212", "#fff"]); // as the build writes them
 });
+
+// The sun / moon button at the top of the pages: one tap between day and night. Pages that are one
+// task (wrapped) or only a way out (not found) leave it off.
+const NO_TOGGLE = ["/s/ds/wrapped", "/upload/nope", "/nope"];
+const toggle = (page: Page) => page.getByRole("button", { name: /^switch to (night|day) paper$/ });
+
+test("the sun / moon button is at the top of every page but the one-task ones", async ({ page }) => {
+  const missing: string[] = [];
+  for (const path of ROUTES) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const shown = await toggle(page).first().isVisible();
+    if (shown === NO_TOGGLE.includes(path)) missing.push(`${path}: ${shown ? "shown" : "missing"}`);
+    if (shown) {
+      // at the top: in the first screen, above the page's own headline
+      const box = (await toggle(page).first().boundingBox())!;
+      expect(box.y, path).toBeLessThan(120);
+      expect(Math.min(box.width, box.height), path).toBeGreaterThanOrEqual(44);
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
+test("the sun / moon button flips the paper, keeps it across a reload, and /passport's switch agrees", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/s/ds");
+  await toggle(page).first().click();
+  await expect.poll(() => theme(page)).toBe("dark");
+  await expect(page.getByRole("button", { name: "switch to day paper" }).first()).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("dq-theme"))).toBe("dark");
+  expect(await themeColor(page)).toBe(NIGHT);
+
+  await page.reload();
+  expect(await theme(page)).toBe("dark");
+
+  // the two controls read one store: a tap on the button shows on the radios at once
+  await page.goto("/passport");
+  const paper = page.getByRole("group", { name: "paper" });
+  await expect(paper.getByRole("radio", { name: "night" })).toBeChecked();
+  await page.getByRole("button", { name: "switch to day paper" }).click();
+  await expect(paper.getByRole("radio", { name: "day" })).toBeChecked();
+  expect(await theme(page)).toBe("light");
+  await paper.getByRole("radio", { name: "night" }).check();
+  await expect(page.getByRole("button", { name: "switch to day paper" })).toBeVisible();
+});
+
+test("in auto the button shows the paper the system picked, and a tap picks the other", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/focus");
+  await expect(page.getByRole("button", { name: "switch to day paper" })).toBeVisible();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.getByRole("button", { name: "switch to night paper" })).toBeVisible(); // still auto: follows
+  expect(await page.evaluate(() => localStorage.getItem("dq-theme"))).toBeNull();
+  await page.getByRole("button", { name: "switch to night paper" }).click();
+  await expect.poll(() => theme(page)).toBe("dark");
+  await page.keyboard.press("Enter"); // the focus stays on it, and keys work
+  await expect.poll(() => theme(page)).toBe("light");
+});

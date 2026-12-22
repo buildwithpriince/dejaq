@@ -20,6 +20,12 @@
   margin-left: -12px;
 }
 
+.topEnd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .printing {
   font-family: var(--font-mono);
   font-size: 11px;

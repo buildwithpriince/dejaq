@@ -20,6 +20,7 @@ import { EXAMPLE_CODE } from "@shared/catalog";
 import { Disclaimer } from "../../components/Disclaimer";
 import { ArrowRight } from "../../components/Icons";
 import { TopLinks } from "../../components/nav/Nav";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { cx, vars } from "../../components/stamp/style";
 import { marks, plural } from "../../lib/format";
 import type { MySubject } from "../../lib/mine";
@@ -84,6 +85,7 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
                 {alias && <span className="dq-sr"> aura, open your passport</span>}
               </Link>
             )}
+            <ThemeToggle className={styles.paperSwitch} />
           </div>
         </div>
       </section>

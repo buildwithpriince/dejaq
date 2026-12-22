@@ -7,6 +7,7 @@ import { STAMPS, stampName, tierOf, type StampId } from "@shared/aura";
 import type { MeResponse } from "@shared/types";
 import { TopLinks } from "../../components/nav/Nav";
 import { ChevronLeft } from "../../components/Icons";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { CardFrame } from "../../components/share/CardFrame";
 import { ShareSheet } from "../../components/share/ShareSheet";
 import { InkStamp } from "../../components/stamp";
@@ -36,6 +37,7 @@ export default function Stamps() {
             {earned.size} of {STAMPS.length}
           </p>
         )}
+        <ThemeToggle />
       </header>
 
       <div className={styles.visa}>

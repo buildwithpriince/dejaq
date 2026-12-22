@@ -21,6 +21,12 @@
   gap: 12px;
 }
 
+.end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .mark {
   margin: 0;
   font-size: 60px;
