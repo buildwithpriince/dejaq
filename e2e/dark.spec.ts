@@ -3,10 +3,9 @@ import { expect, type Page } from "@playwright/test";
 import { test } from "./test";
 import { expectLayout } from "./layout";
 
-// Night paper (dark mode part 1): public/theme.js picks day or night before the first paint, the
-// switch on /passport changes it. Part 1 finishes home, the radar and the plan (and the switch's
-// own page); part 2 brings the other routes into this list.
-const ROUTES = ["/", "/s/ds", "/s/ds/plan", "/passport"];
+// Night paper: public/theme.js picks day or night before the first paint, the switch on /passport
+// changes it. Every route of routes.spec.ts, on both papers.
+const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/s/ds/plan", "/focus", "/break", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/subjects", "/upload", "/upload/nope", "/admin", "/i/nope", "/nope"];
 const DAY = "#ECE9E1";
 const NIGHT = "#1C1A17";
 
@@ -32,8 +31,9 @@ async function weakStamps(page: Page) {
       const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
       return (x! + 0.05) / (y! + 0.05);
     };
+    // A stamp can be a filled badge (the wrapped one on phones is a lime pill): then its own fill counts.
     const under = (el: Element) => {
-      for (let at = el.parentElement; at; at = at.parentElement) {
+      for (let at: Element | null = el; at; at = at.parentElement) {
         const c = rgb(getComputedStyle(at).backgroundColor);
         if (c.length === 3 || c[3] === 1) return c;
       }
