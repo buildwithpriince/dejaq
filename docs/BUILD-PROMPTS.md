@@ -523,9 +523,12 @@ Visits and taps as anonymous totals, so Prince can see what is used without foll
       never-asked ones last ("don't skip"), one day to go over it all from a week out, the mock the day before
       (`shared/plan.ts`, pure and tested)
 - [x] Tick topics off; missed days become "catch up", and "spread what's left from today" makes the plan again
-- [x] Kept in this browser only (`dq-plan-<code>`, cleared with the rest on delete); the privacy page says so;
-      the disclaimer is on the page
+- [x] Kept on the server with the device (`/api/plans/:code`, migration 010, merged on login), so it is the same in
+      every browser a student logs in on; this browser keeps a copy (`dq-plan-<code>`) for offline. The privacy page
+      says so; the disclaimer is on the page
 - [x] On phones it is a card under "more from this subject", on a PC a lime pill next to the subject's name
+- [x] Subjects students add show a word from their name in the address (`/s/oopj`, `src/lib/subjectCode.tsx`);
+      an address with the code still works and is swapped for the word
 
 ## Phase 9 — Ship + submit (27–31 Dec)
 
