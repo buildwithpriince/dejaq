@@ -2,7 +2,7 @@
 // outside anything the web server serves. The name a student's file had is never used.
 
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const NAME = /^[a-f0-9]{32}$/;
@@ -35,6 +35,16 @@ export function uploadFiles(dataDir: string) {
     },
 
     read: (name: string): Buffer => readFileSync(path(name)),
+
+    /** Every stored file with its size, for the backup (scripts/backup.mjs). */
+    list: (): { name: string; size: number }[] =>
+      readdirSync(dir)
+        .filter((f) => NAME.test(f))
+        .map((name) => ({ name, size: statSync(join(dir, name)).size }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+
+    /** Where a file is, for streaming it without holding it in memory. null = no such file. */
+    pathOf: (name: string): string | null => (NAME.test(name) && existsSync(path(name)) ? path(name) : null),
 
     /** Deletes a file. Never fails over a missing or odd one: "" means there was none. */
     remove(name: string): void {

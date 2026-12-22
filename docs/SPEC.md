@@ -537,6 +537,8 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 | POST | /squads/:id/rotate-code | creator only |
 | POST | /reports | { targetType, targetId, reason, note? } |
 | GET | /admin/backup | download a consistent copy of the database (admin token) |
+| GET | /admin/backup/files | the uploaded files: name and size (admin token) |
+| GET | /admin/backup/files/:id | one uploaded file as it is on disk (admin token) |
 | GET | /admin/queue | header `x-admin-token` |
 | GET | /admin/uploads/:id/file | download a contributed paper |
 | POST | /admin/uploads/:id | { decision: approve or reject } |
@@ -561,5 +563,5 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
   the app shell, self-hosted fonts and subject JSON. Proven by a test that loads
   the app, shuts the server down, goes offline and reloads. If that test isn't
   passing by Phase 8, remove every "works offline" claim.
-- No backups on Embarko: download `/api/admin/backup` daily during judging.
+- No backups on Embarko: `npm run backup` daily during judging (database and uploaded files, docs/BACKUPS.md).
 - Lighthouse mobile: Performance ≥ 85, Accessibility ≥ 95.

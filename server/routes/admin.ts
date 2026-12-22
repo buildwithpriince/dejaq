@@ -1,4 +1,4 @@
-// The review queue for contributed papers, and the database backup. Opened by the
+// The review queue for contributed papers, and the backup (database and uploaded files). Opened by the
 // ADMIN_TOKEN env var in an x-admin-token header; there is no admin account or cookie,
 // so another website can't make an admin's browser do anything here.
 
@@ -230,6 +230,24 @@ export function adminRouter({ db, env, files, reader, subjects, supabase }: Deps
     res.download(copy, `dejaq-${istDay()}.db`, { dotfiles: "allow", cacheControl: false }, (err) => {
       done();
       if (err) console.error("[admin] backup not sent:", err.name);
+    });
+  });
+
+  // The page pictures and other uploaded files, for scripts/backup.mjs. Listed, then fetched one at a
+  // time, so the server never holds more than one in memory (256 MB on Embarko).
+  router.get("/admin/backup/files", (_req, res) => {
+    res.json({ files: files.list() });
+  });
+
+  router.get("/admin/backup/files/:id", (req, res) => {
+    const params = Params.safeParse(req.params);
+    const path = params.success ? files.pathOf(params.data.id) : null;
+    if (!path) {
+      res.status(params.success ? 404 : 400).json({ error: params.success ? "not found" : "bad request" });
+      return;
+    }
+    res.type("application/octet-stream").sendFile(path, { dotfiles: "allow", cacheControl: false }, (err) => {
+      if (err && !res.headersSent) res.status(404).json({ error: "not found" });
     });
   });
 

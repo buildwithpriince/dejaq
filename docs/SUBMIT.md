@@ -18,8 +18,8 @@ Target: submit by **28 Dec**. Hard deadline 31 Dec. Results 9 Jan.
       a printed mock, Paper Toss flick, alias and aura still there on an old phone.
 - [ ] Shoot the video, post it, submit the app link and post link.
 - [ ] Claim points under "My points". Ask teammates to submit.
-- [ ] Every day until 9 Jan: open `/admin`, "download a backup". Keep the file private and
-      delete old ones now and then (the privacy page says we do).
+- [ ] Every day until 9 Jan: `npm run backup` (database and page pictures, keeps the last 14,
+      see docs/BACKUPS.md). Keep the folder private and don't copy it elsewhere.
 - [ ] Open the live link yourself before a demo or judging: after a quiet spell it can take
       about 40 s to wake.
 

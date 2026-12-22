@@ -19,7 +19,8 @@
     "e2e": "playwright test",
     "smoke": "playwright test e2e/smoke.spec.ts --project=390",
     "eval": "tsx scripts/eval-topics.ts",
-    "colleges:load": "tsx scripts/load-colleges.ts"
+    "colleges:load": "tsx scripts/load-colleges.ts",
+    "backup": "node scripts/backup.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
