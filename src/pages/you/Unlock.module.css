@@ -283,14 +283,17 @@
 
   .vault li:nth-child(2) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .vault li:nth-child(3) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .vault .mine {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .name,
@@ -471,14 +474,17 @@
 
   .vault li:nth-child(2) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .vault li:nth-child(3) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .vault .mine {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .name,

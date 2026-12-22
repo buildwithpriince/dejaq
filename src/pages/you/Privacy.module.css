@@ -120,6 +120,7 @@
 
   .panels .never {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .panels .erase {
@@ -214,6 +215,7 @@
 
   .panels .never {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .panels .kept {

@@ -477,6 +477,7 @@
 @media screen and (max-width: 1023px) {
   :global(body):has(.page) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
 
@@ -745,6 +746,7 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .page .title {

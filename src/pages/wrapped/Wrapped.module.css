@@ -374,6 +374,7 @@
   height: 100%;
   border-radius: 7px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .quests {
@@ -636,14 +637,17 @@
     padding: 12px 12px 14px;
     border-radius: 20px;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .stats dd {
@@ -700,6 +704,7 @@
     padding: 4px 18px 7px;
     border-radius: 20px;
     background: var(--lime);
+    color: var(--on-bright);
     transform-origin: 0 50%;
     animation: tower 600ms 150ms var(--out) backwards;
   }
@@ -713,14 +718,17 @@
 
   .content .bars li:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(4) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .content .barLabel {
@@ -760,14 +768,17 @@
 
   .content .quest:nth-child(4n + 1) {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 4) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   /* 5. the receipt stays a receipt */
@@ -930,6 +941,7 @@
   .night .cta,
   .night .cta:hover {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .cta:hover,
@@ -1046,14 +1058,17 @@
     padding: 16px 18px 18px;
     border-radius: 24px;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .stats div:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .stats dd {
@@ -1122,6 +1137,7 @@
     padding: 16px 18px;
     border-radius: var(--panel);
     background: var(--lime);
+    color: var(--on-bright);
     overflow: hidden;
     animation: fill 800ms 350ms var(--out) backwards;
   }
@@ -1134,14 +1150,17 @@
 
   .content .bars li:nth-child(2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(3) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .content .bars li:nth-child(4) {
     background: var(--white);
+    color: var(--ink);
   }
 
   .content .barLabel {
@@ -1186,14 +1205,17 @@
 
   .content .quest:nth-child(4n + 1) {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .content .quest:nth-child(4n + 4) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   /* 5. the receipt */

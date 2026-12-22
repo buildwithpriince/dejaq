@@ -85,6 +85,7 @@ fieldset > .label {
 
 .field select[data-ask] {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .row {
@@ -153,6 +154,7 @@ fieldset > .label {
 
 .found button:hover {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 :is(.found, .picked) small {
@@ -242,6 +244,7 @@ fieldset > .label {
 @media screen and (max-width: 1023px) {
   :global(body):has(.page) {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
 
@@ -290,6 +293,7 @@ fieldset > .label {
     border: 0;
     border-radius: 20px;
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .choice {
@@ -301,6 +305,7 @@ fieldset > .label {
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .login {

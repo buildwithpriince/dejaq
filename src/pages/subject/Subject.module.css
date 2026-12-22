@@ -78,6 +78,7 @@
 
 .mine[data-on] {
   background: none;
+  color: var(--ink);
   text-decoration: underline 2px;
   text-underline-offset: 4px;
 }
@@ -268,6 +269,19 @@
   color: var(--on-bright);
 }
 
+:root[data-theme="dark"] .square {
+  /* Night: the two cool levels are dim lime with light ink, the three hot ones bright lime with
+     dark ink. A jump in between, so both kinds of number stay 4.5:1 (levels in HeatTable.tsx). */
+  --hot: clamp(0, (var(--level) - 0.62) * 1000, 1);
+  background: color-mix(in srgb, var(--lime) calc((1 - var(--hot)) * (var(--level) - 0.4) * 166% + var(--hot) * (58% + (var(--level) - 0.7) * 140%)), var(--white));
+  color: color-mix(in srgb, var(--on-bright) calc(var(--hot) * 100%), var(--ink));
+}
+
+:root[data-theme="dark"] .square.own {
+  background: var(--pink);
+  color: var(--on-bright);
+}
+
 .square b {
   font-size: 16px;
   font-weight: var(--weight-black);
@@ -295,6 +309,7 @@
 
 .square.own {
   background: var(--pink);
+  color: var(--on-bright);
 }
 
 .total {
@@ -384,6 +399,7 @@
 
 .wallCard:nth-child(5n + 1) {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .wallCard:nth-child(5n + 3) {
@@ -393,6 +409,7 @@
 
 .wallCard:nth-child(5n + 4) {
   background: var(--sky);
+  color: var(--on-bright);
 }
 
 .wallCard:nth-child(5n + 5) {
@@ -460,10 +477,12 @@
 
 .extraCards a:nth-of-type(2) {
   background: var(--sky);
+  color: var(--on-bright);
 }
 
 .extraCards a:nth-of-type(3) {
   background: var(--white);
+  color: var(--ink);
 }
 
 .extraCards b {
@@ -499,7 +518,7 @@
   display: flex;
   gap: 8px;
   padding: 12px var(--gutter) calc(max(14px, env(safe-area-inset-bottom)) + var(--badge-clear));
-  background: linear-gradient(to top, var(--paper) 70%, rgba(236, 233, 225, 0));
+  background: linear-gradient(to top, var(--paper) 70%, transparent);
   z-index: 5;
 }
 
@@ -731,6 +750,7 @@
   .extras .mine {
     border: 2px solid var(--ink);
     background: none;
+    color: var(--ink);
     letter-spacing: normal;
     text-decoration: none;
     min-height: var(--touch-min);
@@ -741,6 +761,7 @@
 
   .extras a + a {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .extras a + a + a {
@@ -906,7 +927,7 @@
   }
 
   .radar .basedOn {
-    color: var(--white);
+    color: var(--on-fill);
   }
 
   .radar .heat {
@@ -998,6 +1019,7 @@
 
   .radar .square.own {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .square b {

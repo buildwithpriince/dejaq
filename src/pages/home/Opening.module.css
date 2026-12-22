@@ -173,7 +173,7 @@
   font-size: min(8cqw, 22cqh);
   font-weight: var(--weight-black);
   line-height: 0.9;
-  -webkit-text-stroke: 0.09em var(--white);
+  -webkit-text-stroke: 0.09em var(--die-cut);
   paint-order: stroke fill;
 }
 

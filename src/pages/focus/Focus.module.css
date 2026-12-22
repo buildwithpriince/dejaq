@@ -108,6 +108,7 @@
 
 .subjects .picked {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .subjects input {
@@ -155,10 +156,12 @@
 @media screen and (max-width: 1023px) {
   :global(body):has(.page) {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   :global(body):has(.page[data-mode="break"]) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .head {
@@ -259,11 +262,13 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--lime);
+    color: var(--on-bright);
     transition: background-color 500ms;
   }
 
   .page[data-mode="break"] {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .head {

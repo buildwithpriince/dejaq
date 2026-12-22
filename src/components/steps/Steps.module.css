@@ -53,6 +53,7 @@
 
 .steps a:hover {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .steps small {

@@ -160,7 +160,7 @@
 
 .copy {
   top: max(112px, 15cqh);
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 /* words rise out of their own line */
@@ -225,7 +225,7 @@
 }
 
 .lockIn:hover {
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .light {
@@ -286,7 +286,7 @@
 }
 
 .copy .disclaimer {
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 /* ---------- inside the q: the wall */
@@ -355,7 +355,7 @@
   inset: 0;
   margin: 0;
   padding: 0;
-  color: var(--white);
+  color: var(--on-fill);
   list-style: none;
   opacity: min(1, var(--t) * 2.2);
   transition: opacity 160ms;
@@ -406,13 +406,13 @@
 .twins p > span:nth-child(2) {
   flex: none;
   padding: 0.04em 0.16em 0.1em;
-  color: var(--ink);
+  color: var(--on-bright);
   font-weight: 800;
   transition: color 200ms;
 }
 
 .stage:is([data-scene="1"], [data-scene="1.5"]) .twins p > span:nth-child(2) {
-  color: var(--white);
+  color: var(--on-fill);
 }
 
 .twins p > span:last-child {
@@ -426,6 +426,7 @@
   width: 0;
   border-radius: 10px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 /* ---------- the pattern */
@@ -444,7 +445,7 @@
   gap: 1cqh 0.6cqw;
   --cell: min(6.4cqw, 10cqh);
   width: 51cqw;
-  color: var(--white);
+  color: var(--on-fill);
   visibility: hidden;
 }
 
@@ -556,6 +557,7 @@ a.subject::before {
   inset: 0;
   z-index: -1;
   background: var(--lime);
+  color: var(--on-bright);
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform 520ms var(--out);

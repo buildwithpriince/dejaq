@@ -13,6 +13,7 @@
   padding: 18px 16px 16px;
   border-radius: 26px;
   background: var(--sky);
+  color: var(--on-bright);
 }
 
 .deskTitle,
@@ -354,6 +355,7 @@
 
 .markInput input:focus {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 /* ---- result: the score, as big as the screen allows */
@@ -364,6 +366,7 @@
   padding: 20px 18px 12px;
   border-radius: 26px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .result[data-tone="violet"] {
@@ -373,6 +376,7 @@
 
 .result[data-tone="red"] {
   background: var(--pink);
+  color: var(--on-bright);
 }
 
 .score {
@@ -482,6 +486,7 @@
     align-items: stretch;
     gap: clamp(14px, 1.3vw, 24px);
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .marksPick {
@@ -756,6 +761,7 @@
 
   .markInput input:focus {
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   /* ---- the score, as big as the screen allows */
@@ -774,6 +780,7 @@
     border-radius: var(--panel);
     box-shadow: none;
     background: var(--lime);
+    color: var(--on-bright);
   }
 
   .result[data-tone="violet"] {
@@ -783,6 +790,7 @@
 
   .result[data-tone="red"] {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .result .score {

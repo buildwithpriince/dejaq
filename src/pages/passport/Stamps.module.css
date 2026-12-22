@@ -436,10 +436,12 @@
 
   .grid li[data-earned="true"]:nth-child(3n + 2) {
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .grid li[data-earned="true"]:nth-child(3n) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   @keyframes arrive {

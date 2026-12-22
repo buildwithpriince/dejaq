@@ -82,6 +82,7 @@
 
 .rows li > :is(a, button):hover {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .rows li > * > span:first-child {
@@ -339,6 +340,7 @@
   padding: 16px;
   border-radius: 16px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .sharing p:nth-child(2) {
@@ -611,6 +613,7 @@
 .turn button:hover,
 .pill:hover {
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .closer {
@@ -683,6 +686,7 @@
   padding: 18px 16px;
   border-radius: 22px;
   background: var(--lime);
+  color: var(--on-bright);
 }
 
 .more h2 {
@@ -707,6 +711,7 @@
 @media screen and (max-width: 1023px) {
   :global(body):has(.page) {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .page {
@@ -785,6 +790,7 @@
 
   .rows .pair > button[data-on] {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   /* on the subject's own page, between its other colours */
@@ -828,6 +834,7 @@
     border: 0;
     border-radius: 22px;
     background: var(--pink);
+    color: var(--on-bright);
   }
 
   .form .slot small {
@@ -896,6 +903,7 @@
 @media screen and (min-width: 1024px) {
   .page {
     background: var(--sky);
+    color: var(--on-bright);
   }
 
   .gate {
