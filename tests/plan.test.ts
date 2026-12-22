@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { addDays, buildPlan, daysBetween, isDay, PLAN_MAX_DAYS, rankTopics } from "../shared/plan.js";
 import { computeRadar, type Radar } from "../shared/radar.js";
 import { SubjectFileSchema } from "../shared/subject.js";
+import { ownSlugs, slugOf } from "../shared/own.js";
 
 const topic = (unit: string, name: string, yearsAsked: number, marks: number, inCurrentSyllabus = true) =>
   ({ unit, topic: name, yearsAsked, marks, inCurrentSyllabus }) as Radar["topics"][number];
@@ -86,5 +87,35 @@ describe("buildPlan", () => {
     expect(new Set(planned).size).toBe(planned.length);
     expect(planned.length).toBe(real.topics.filter((t) => t.inCurrentSyllabus).length);
     expect(plan.at(-2)!.kind).toBe("mock");
+  });
+});
+
+describe("readable addresses of added subjects", () => {
+  it("turns a name into an address word", () => {
+    expect(slugOf("OOPJ")).toBe("oopj");
+    expect(slugOf("Object Oriented Programming (Java)")).toBe("object-oriented-programming-java");
+    expect(slugOf("Théorie des Graphes")).toBe("theorie-des-graphes");
+    expect(slugOf("Data Structures and Algorithms for Engineers")).toBe("data-structures-and-algorithms-for");
+    expect(slugOf("गणित")).toBe("subject");
+    expect(slugOf("x".repeat(60))).toBe("x".repeat(40));
+  });
+
+  it("keeps each one unique, clear of our codes and of the shape of a code", () => {
+    const slugs = ownSlugs(
+      [
+        { code: "myaaaaaaaaaa", name: "OOPJ" },
+        { code: "mybbbbbbbbbb", name: "oopj" },
+        { code: "mycccccccccc", name: "DS" },
+        { code: "mydddddddddd", name: "myabcdefghij" },
+        { code: "myaaaaaaaaaa", name: "OOPJ" },
+      ],
+      ["ds", "cm"],
+    );
+    expect([...slugs]).toEqual([
+      ["myaaaaaaaaaa", "oopj"],
+      ["mybbbbbbbbbb", "oopj-2"],
+      ["mycccccccccc", "ds-2"],
+      ["mydddddddddd", "myabcdefghij-2"],
+    ]);
   });
 });
