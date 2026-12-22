@@ -92,3 +92,42 @@ test("a subject that doesn't exist", async ({ page }) => {
   await page.goto("/s/nope/plan");
   await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("the countdown.");
 });
+
+test("the countdown is the same in another browser of the same student, and so is taking it away", async ({ page, browser, contextOptions }) => {
+  await page.clock.setFixedTime(at("2026-12-22"));
+  await page.goto("/s/ds/plan");
+  await page.getByLabel("exam date").fill("2027-01-01");
+  await page.getByRole("button", { name: "make my plan" }).click();
+  await page.locator("section").filter({ has: page.getByRole("heading", { name: /^today/ }) }).getByRole("checkbox").first().check();
+  await expect(page.getByText(/^1 of \d+ topics done$/)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("dq-plan-ds") ?? "{}").synced)).toBe(true);
+
+  // A second browser with the same session (what logging in gives every browser) and nothing kept in it.
+  const other = await browser.newContext(contextOptions);
+  await other.addCookies(await page.context().cookies());
+  const there = await other.newPage();
+  await there.clock.setFixedTime(at("2026-12-22"));
+  await there.goto("/s/ds/plan");
+  await expect(there.getByText(/^1 of \d+ topics done$/)).toBeVisible();
+  await expect(there.getByText("exam on Fri 1 Jan")).toBeVisible();
+
+  // After the exam, "plan the next one" takes it away: in every browser.
+  await there.clock.setFixedTime(at("2027-01-02"));
+  await there.reload();
+  await there.getByRole("button", { name: "plan the next one" }).click();
+  await expect(there.getByRole("button", { name: "make my plan" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "make my plan" }), "gone here too").toBeVisible();
+  await other.close();
+});
+
+test("a countdown kept only in this browser from before goes up to the server", async ({ page }) => {
+  await page.clock.setFixedTime(at("2026-12-22"));
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("dq-plan-ds", JSON.stringify({ exam: "2027-01-01", made: "2026-12-22", skip: [], done: [] })));
+  await page.goto("/s/ds/plan");
+  await expect(page.getByText("exam on Fri 1 Jan")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("dq-plan-ds") ?? "{}").synced)).toBe(true);
+  const res = await page.request.get("/api/plans/ds");
+  expect(await res.json()).toEqual({ exam: "2027-01-01", made: "2026-12-22", skip: [], done: [] });
+});
