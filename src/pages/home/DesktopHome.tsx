@@ -79,6 +79,11 @@ export default function DesktopHome({ cards, alias, aura, start, onRetry }: Prop
           </h1>
           <div className={styles.corner}>
             <TopLinks className={styles.places} />
+            {!alias && (
+              <Link to="/judge" className={styles.jump}>
+                judging?
+              </Link>
+            )}
             {alias !== undefined && (
               <Link to={alias ? "/passport" : "/start"} className={styles.jump} viewTransition>
                 {alias ? `${alias} · ${aura.toLocaleString("en-IN")}` : "pick your alias"}

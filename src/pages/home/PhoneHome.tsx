@@ -49,7 +49,12 @@ export function FirstVisit({ start }: { start: string }) {
       <div className={styles.screen}>
         <header className={styles.head}>
           <Logo />
-          <ThemeToggle />
+          <span className={styles.end}>
+            <Link to="/judge" className={styles.judge}>
+              judging?
+            </Link>
+            <ThemeToggle />
+          </span>
         </header>
         <h2 className={styles.title}>
           seen this <span ref={q}>q</span> before?

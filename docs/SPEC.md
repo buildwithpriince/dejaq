@@ -551,12 +551,16 @@ The server writes `alias_key = alias.toLowerCase()` whenever it writes `alias`.
 `/` home · `/subjects` your subjects and ours · `/start` alias onboarding · `/account` login and profile · `/s/:code` radar ·
 `/s/:code/wrapped` · `/s/:code/receipt` · `/s/:code/mock` · `/s/:code/practice` ·
 `/upload` · `/upload/:id` · `/admin` · `/unlock` · `/i/:code` invite landing · `/squad` ·
-`/squad/join/:code` · `/focus` · `/passport` · `/passport/stamps` · `/break` · `/privacy`
+`/squad/join/:code` · `/focus` · `/passport` · `/passport/stamps` · `/break` · `/privacy` · `/judge` (+ `/upload`, `/squad`, `/passport`, `/stamps`)
 
 ## 10. Demo-readiness (judges open the link on a phone)
 - No login wall. First screen is Home with the wordmark, "add my papers" and "no papers on you? try an example",
   which opens the Data Structures radar.
   The alias step can be skipped ("roll one for me").
+- `/judge` ("judging?" on a first visit): a seven-stop tour with a bar on top, then how it is built. The radar,
+  repeats, Wrapped and mock are the live app. The upload is a replay of a paper we have (no file, no AI call), and
+  squad and passport show made-up people marked "sample data" (`src/pages/judge/sample.ts`), never sent to the server.
+  Anybody can open it, so it gives no access that other visitors don't have.
 - DS, OOPJ and AM3 are fully usable without inviting anyone.
 - Works offline after first load for the open subjects (radar, repeat offenders, mock,
   Wrapped, receipt; practice needs the server): a service worker caches

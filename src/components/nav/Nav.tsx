@@ -12,6 +12,7 @@ import { HomeIcon, HourglassIcon, PassportIcon, PeopleIcon } from "../Icons";
 import { ScanDone } from "../scan/ScanDone";
 import { cx } from "../stamp/style";
 import styles from "./Nav.module.css";
+import { TourBar } from "./TourBar";
 
 const PLACES = [
   // On a PC the home page opens with the story, so this goes straight to the list.
@@ -37,6 +38,7 @@ export function Shell() {
   if (typed) return <Navigate to={`/s/${typed[1]!.toLowerCase()}${typed[2] ?? ""}`} replace />;
   return (
     <>
+      <TourBar />
       <Outlet />
       {!pc && !ON_ITS_OWN.test(pathname) && (
         <nav className={styles.bar} aria-label="Main">
@@ -78,6 +80,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/unlock/, "declassify"],
   [/^\/upload/, "add a paper"],
   [/^\/privacy/, "privacy"],
+  [/^\/judge/, "judge's tour"],
   [/^\/admin/, "admin"],
   [/^\/s\/[^/]+\/wrapped/, "wrapped"],
   [/^\/s\/[^/]+\/receipt/, "receipt"],
