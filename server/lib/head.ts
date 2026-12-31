@@ -23,7 +23,7 @@ const HOME: Head = {
 };
 
 /** Pages that belong to one person or one link: fine to open and share, but not for search results. */
-const PRIVATE: ReadonlySet<PageName> = new Set(["papers", "add-paper", "subjects", "new-subject", "join-squad", "login", "invite", "unlock", "stamps"]);
+const PRIVATE: ReadonlySet<PageName> = new Set(["papers", "add-paper", "subjects", "new-subject", "join-squad", "login", "invite", "unlock", "stamps", "judge"]);
 
 const PLAIN: Partial<Record<PageName, [string, string]>> = {
   focus: ["lock in: a focus timer for studying", "A focus timer that counts your study time and keeps your streak."],
@@ -33,6 +33,7 @@ const PLAIN: Partial<Record<PageName, [string, string]>> = {
   privacy: ["privacy: what we keep", "What déjà q keeps about you, what it never asks for, and how to delete all of it."],
   "join-squad": ["join my squad", "A friend wants you in their study squad. Open it to lock in together."],
   invite: ["your friend saved you a seat", "A friend shared déjà q with you: the exam questions that keep coming back."],
+  judge: ["the judge's tour", "Seven short stops through déjà q: no login, nothing to add."],
   login: ["log in", "Log in to add your own subjects and papers."],
 };
 

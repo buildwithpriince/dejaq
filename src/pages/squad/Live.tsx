@@ -29,9 +29,10 @@ function statusText(m: SquadMember, sinceMs: number): string {
   return m.status.toUpperCase();
 }
 
-type Props = { board: Board; reload: () => void; onGone: () => void };
+/** sample = made-up people (the judge's tour): nothing to invite, report or leave. */
+type Props = { board: Board; reload: () => void; onGone: () => void; sample?: boolean };
 
-export function Live({ board, reload, onGone }: Props) {
+export function Live({ board, reload, onGone, sample = false }: Props) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
@@ -46,7 +47,7 @@ export function Live({ board, reload, onGone }: Props) {
   return (
     <main className={cx(you.page, styles.page, styles.live)}>
       <PageTop>
-        <InviteLink code={board.code} name={board.name} />
+        {sample ? <span className={styles.gate}>SAMPLE DATA</span> : <InviteLink code={board.code} name={board.name} />}
       </PageTop>
       <div className={styles.head}>
         <p className={styles.gate}>TERMINAL {board.code} · SQUAD ONLY</p>
@@ -93,7 +94,7 @@ export function Live({ board, reload, onGone }: Props) {
             <ArrowRight />
           </span>
         </Link>
-        <Manage board={board} reload={reload} onGone={onGone} />
+        {!sample && <Manage board={board} reload={reload} onGone={onGone} />}
       </div>
     </main>
   );

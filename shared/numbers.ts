@@ -6,7 +6,7 @@ import { CATALOG } from "./catalog.js";
 
 export const PAGES = [
   "home", "radar", "repeats", "mock", "practice", "papers", "wrapped", "receipt", "plan", "add-paper", "subjects", "new-subject",
-  "focus", "break", "squad", "join-squad", "passport", "stamps", "login", "invite", "unlock", "privacy", "not-found",
+  "focus", "break", "squad", "join-squad", "passport", "stamps", "login", "invite", "unlock", "privacy", "judge", "not-found",
 ] as const;
 export type PageName = (typeof PAGES)[number];
 
@@ -125,6 +125,7 @@ const ROUTES: [RegExp, PageName][] = [
   [/^\/i\/[^/]+$/, "invite"],
   [/^\/unlock$/, "unlock"],
   [/^\/privacy$/, "privacy"],
+  [/^\/judge(\/(upload|squad|passport|stamps))?$/, "judge"],
 ];
 
 /** What an address counts as: its page, and its subject if it has one. Null for the owner's own page. */

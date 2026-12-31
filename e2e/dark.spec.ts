@@ -5,7 +5,7 @@ import { expectLayout } from "./layout";
 
 // Night paper: public/theme.js picks day or night before the first paint, the switch on /passport
 // changes it. Every route of routes.spec.ts, on both papers.
-const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/s/ds/plan", "/focus", "/break", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/subjects", "/upload", "/upload/nope", "/admin", "/i/nope", "/nope"];
+const ROUTES = ["/", "/s/ds", "/s/ds/repeats", "/s/ds/mock", "/s/ds/practice", "/s/ds/wrapped", "/s/ds/receipt", "/s/ds/plan", "/focus", "/break", "/squad", "/squad/join/nope", "/squad/join/AAAAAAAA", "/passport", "/passport/stamps", "/start", "/account", "/unlock", "/privacy", "/judge", "/judge/upload", "/judge/squad", "/judge/passport", "/judge/stamps", "/subjects", "/upload", "/upload/nope", "/admin", "/i/nope", "/nope"];
 const DAY = "#ECE9E1";
 const NIGHT = "#1C1A17";
 

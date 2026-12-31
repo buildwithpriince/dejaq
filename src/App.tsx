@@ -38,6 +38,7 @@ const own = () => import("./pages/own/parts");
 const you = () => import("./pages/you/parts");
 const focus = () => import("./pages/focus/Focus");
 const squad = () => import("./pages/squad/Squad");
+const judge = () => import("./pages/judge/parts");
 const passport = () => import("./pages/passport/Passport");
 
 /**
@@ -101,6 +102,11 @@ const router = createBrowserRouter([
       { path: "/upload", ...page(() => import("./pages/upload/Upload"), (m) => m.default) },
       { path: "/upload/:id", ...page(() => import("./pages/upload/UploadResult"), (m) => m.default) },
       { path: "/admin", ...page(() => import("./pages/upload/Admin"), (m) => m.default) },
+      { path: "/judge", ...page(judge, (m) => m.Judge) },
+      { path: "/judge/upload", ...page(judge, (m) => m.JudgeUpload) },
+      { path: "/judge/squad", ...page(judge, (m) => m.JudgeSquad) },
+      { path: "/judge/passport", ...page(judge, (m) => m.JudgePassport) },
+      { path: "/judge/stamps", ...page(judge, (m) => m.JudgeStamps) },
       { path: "/privacy", ...page(you, (m) => m.Privacy) },
       { path: "*", element: <NotFound /> },
     ],

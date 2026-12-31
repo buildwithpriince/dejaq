@@ -8,6 +8,8 @@ Target: submit by **28 Dec**. Hard deadline 31 Dec. Results 9 Jan.
 - `npm run check:ip` passed (a) and (b).
 - The live build matches `main`, so no deploy was needed.
 
+Give judges https://dejaq.embarko.app/judge: seven stops, no login, nothing to add.
+
 ## Only you can do these
 
 - [ ] Read the challenge page: the **second hashtag**, video rules, and what the form asks.

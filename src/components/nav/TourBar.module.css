@@ -1,0 +1,105 @@
+/* On top of the page and in its flow, so it never covers anything; it stays while you scroll. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 60px;
+  padding: 0 6px 0 16px;
+  background: var(--board);
+  color: var(--on-night);
+  box-shadow: 0 1px 0 var(--slip-hairline);
+}
+
+.bar p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.bar b,
+.bar p span {
+  display: block;
+}
+
+.bar b {
+  color: var(--lime);
+  font-size: 15px;
+  font-weight: var(--weight-black);
+}
+
+.bar p span {
+  font-size: 13px;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--on-bright);
+  font-size: 16px;
+  font-weight: var(--weight-black);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.next:hover {
+  color: var(--on-bright);
+}
+
+.end {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--on-night);
+}
+
+.bar a:focus-visible {
+  outline-color: var(--sky);
+  outline-offset: -3px;
+}
+
+/* Wrapped fills the screen: it leaves this much for the bar */
+:global(html):has(.bar) {
+  --tour: 60px;
+}
+
+/* a running mock is one task until it is over */
+:global(body):has([data-one-task]) .bar {
+  display: none;
+}
+
+@media screen and (min-width: 1024px) {
+  .bar {
+    padding: 0 calc(var(--gutter-wide) - 10px) 0 var(--gutter-wide);
+  }
+
+  .bar p {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .bar b {
+    font-size: 18px;
+  }
+
+  .bar p span {
+    font-size: 16px;
+  }
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+}

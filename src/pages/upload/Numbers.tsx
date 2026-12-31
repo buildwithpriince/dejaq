@@ -33,6 +33,7 @@ const PAGE: Partial<Record<PageName, string>> = {
   stamps: "my stamps",
   login: "log in",
   invite: "opened an invite",
+  judge: "judge's tour",
   "not-found": "page not found",
 };
 const DID: Record<ActionName, string> = {

@@ -27,6 +27,21 @@
   gap: 6px;
 }
 
+/* the way into the judge's tour, for a first visit only */
+.judge {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 14px 2px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
 .mark {
   margin: 0;
   font-size: 60px;

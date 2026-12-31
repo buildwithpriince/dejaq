@@ -19,6 +19,7 @@ import radarStyles from "../subject/Subject.module.css";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
 import { AllQuestions, OpenPicks } from "./Picks";
+import { Scan } from "./Scan";
 import styles from "./UploadResult.module.css";
 
 export default function UploadResult() {
@@ -99,17 +100,6 @@ function Message({ title, text, children }: { title: string; text: string; child
     </div>
   );
 }
-
-/** A sheet with a line of light going over it. */
-const Scan = () => (
-  <span className={styles.scan} aria-hidden="true">
-    <i />
-    <i />
-    <i />
-    <i />
-    <i />
-  </span>
-);
 
 // ---------------------------------------------------------------- the radar
 
