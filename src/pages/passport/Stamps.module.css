@@ -2,6 +2,16 @@
 .page {
   position: relative;
   isolation: isolate;
+  /* Navy with a cream visa page, by day and by night, so what is on it keeps the day values of
+     tokens.css. Not .dq-day: that would also reset --badge-clear, which the bar raises. */
+  --paper: #ece9e1;
+  --ink: #121212;
+  --white: #ffffff;
+  --stamp-red: #e2412f;
+  --stamp-red-ink: #b8301f;
+  --violet-ink: #4b3fd6;
+  --green-stamp-ink: #1f7a4d;
+  --passport-navy: #1d2b4f;
   color: var(--paper);
 }
 
