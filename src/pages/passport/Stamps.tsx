@@ -13,12 +13,18 @@ import { ShareSheet } from "../../components/share/ShareSheet";
 import { InkStamp } from "../../components/stamp";
 import { cx, deg, vars } from "../../components/stamp/style";
 import { useMe } from "../../lib/me";
+import type { Loadable } from "../../lib/subjects";
 import you from "../you/You.module.css";
 import { stampDate, VISAS } from "./visas";
 import styles from "./Stamps.module.css";
 
 export default function Stamps() {
   const [me, reload] = useMe();
+  return <StampsView me={me} reload={reload} />;
+}
+
+/** sample = a made-up student (the judge's tour), so there is nothing to share. */
+export function StampsView({ me, reload, sample = false }: { me: Loadable<MeResponse>; reload: () => void; sample?: boolean }) {
   const [sharing, setSharing] = useState(false);
   const data = me.state === "ready" ? me.data : null;
   const failed = me.state === "error";
@@ -28,13 +34,13 @@ export default function Stamps() {
     <main className={cx(you.page, styles.page)}>
       <TopLinks className={styles.places} />
       <header className={styles.top}>
-        <Link to="/passport" aria-label="Back to passport" className={styles.back}>
+        <Link to={sample ? "/judge/passport" : "/passport"} aria-label="Back to passport" className={styles.back}>
           <ChevronLeft />
         </Link>
         <h1>my stamps</h1>
         {data && (
           <p>
-            {earned.size} of {STAMPS.length}
+            {sample ? "sample data" : `${earned.size} of ${STAMPS.length}`}
           </p>
         )}
         <ThemeToggle />
@@ -61,10 +67,12 @@ export default function Stamps() {
       </div>
 
       <div className={styles.buttons}>
-        <button type="button" className={styles.gold} aria-disabled={!data && !failed} onClick={() => (failed ? reload() : data && setSharing(true))}>
-          {failed ? "try again" : "flex my passport"}
-        </button>
-        <Link to="/squad" className={styles.line}>
+        {!sample && (
+          <button type="button" className={styles.gold} aria-disabled={!data && !failed} onClick={() => (failed ? reload() : data && setSharing(true))}>
+            {failed ? "try again" : "flex my passport"}
+          </button>
+        )}
+        <Link to={sample ? "/judge/squad" : "/squad"} className={styles.line}>
           squad
         </Link>
       </div>

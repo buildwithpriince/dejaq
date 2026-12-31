@@ -8,7 +8,7 @@ import { cx } from "../../components/stamp/style";
 import { ThemeSwitch } from "../../components/ThemeSwitch";
 import { plural } from "../../lib/format";
 import { useMe } from "../../lib/me";
-import { useAccountsOn } from "../../lib/subjects";
+import { useAccountsOn, type Loadable } from "../../lib/subjects";
 import { PC, useMedia } from "../../lib/useMedia";
 import { PageTop } from "../you/PageTop";
 import you from "../you/You.module.css";
@@ -19,6 +19,11 @@ const num = (n: number) => n.toLocaleString("en-IN");
 
 export default function Passport() {
   const [me, reload] = useMe();
+  return <PassportView me={me} reload={reload} />;
+}
+
+/** sample = a made-up student (the judge's tour). */
+export function PassportView({ me, reload, sample = false }: { me: Loadable<MeResponse>; reload: () => void; sample?: boolean }) {
   const pc = useMedia(PC);
   const accounts = useAccountsOn();
   const [tapped, setTapped] = useState(false);
@@ -30,12 +35,12 @@ export default function Passport() {
   return (
     <main className={cx(you.page, styles.page)}>
       <PageTop>
-        {accounts && data ? (
+        {accounts && data && !sample ? (
           <Link to="/account" className={cx(you.quiet, styles.account)}>
             {data.signedIn ? "my account" : "log in"}
           </Link>
         ) : (
-          <span className={styles.gate}>GATE 3 · IMMIGRATION</span>
+          <span className={styles.gate}>{sample ? "SAMPLE DATA" : "GATE 3 · IMMIGRATION"}</span>
         )}
       </PageTop>
       <h1 className="dq-sr">your study passport</h1>
@@ -85,13 +90,15 @@ export default function Passport() {
             try again
           </button>
         ) : (
-          <Link to="/passport/stamps" className={styles.gold}>
+          <Link to={sample ? "/judge/stamps" : "/passport/stamps"} className={styles.gold}>
             see my stamps
           </Link>
         )}
-        <Link to="/start" state="/passport" className={styles.line}>
-          {data && !data.alias ? "pick an alias" : "change alias"}
-        </Link>
+        {!sample && (
+          <Link to="/start" state="/passport" className={styles.line}>
+            {data && !data.alias ? "pick an alias" : "change alias"}
+          </Link>
+        )}
       </div>
 
       <ThemeSwitch className={styles.paper} />
